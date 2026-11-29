@@ -147,37 +147,6 @@ def store_dashboard(request):
   return render(request, 'stores/store_dashboard.html', context)
 
 
-@login_required
-def store_create(request):
-  
-  
-  return render(request, 'stores/store_form.html')
-
-
-@login_required
-def store_update(request, slug):
-  
-  return render(request, 'stores/store_form.html')
-
-
-@login_required
-def store_delete(request, slug):
-  
-  return render(request, 'stores/store_confirm_delete.html')
-
-
-@login_required
-def store_toggle_orders(request, slug):
-  """Operational helper function to toggle order acceptance on/off."""
-  filtered_store = Store.objects.filter(
-      slug=slug, owner=request.user
-  ).first()
-
-  if filtered_store:
-    filtered_store.is_accepting_orders = not filtered_store.is_accepting_orders
-    filtered_store.save(update_fields=['is_accepting_orders'])
-
-  return redirect('store-dashboard')
 
 def product_detail(request, slug):
   product = Product.objects.filter(slug=slug).first()
@@ -270,8 +239,3 @@ def submit_store_review(request, slug):
         "submitted_comment": existing_review.body if existing_review else "",
     }
     return render(request, "stores/review_form.html", context)
-
-
-def vendor_dashboard(request):
-    #vendor  = User.objects.filter(email=email).first(User.is_authenticated and User.is_vendor)
-    return render(request, "stores/vendor_dashboard.html") 

@@ -1,7 +1,10 @@
+from itertools import chain
+from operator import attrgetter
+
 from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, render
 from marketing.models import Advertisement, Announcement
-from stores.models import Category, Product, Review, Service, Store
+from stores.models import BusinessType, Category, Product, Review, Service, Store
 
 
 # --- Main & Static Pages ---
@@ -180,8 +183,79 @@ def service_detail(request, slug):
     
     return render(request, 'core/service_detail.html', context)
 
-def category_detail(request, slug):
-    return render(request, 'core/category_detail.html', {'category_slug': slug})
+def category_items_view(request, category_slug=None):
+    categories = BusinessType.objects.all().order_by("name")
+    business_type = None
+
+    if category_slug:
+        business_type = get_object_or_404(BusinessType, slug=category_slug)
+
+    # Optional ?type=products or ?type=services filter
+    requested_type = request.GET.get("type")
+    if requested_type not in (BusinessType.StoreType.PRODUCTS, BusinessType.StoreType.SERVICES):
+        requested_type = None
+
+    # Determine which catalogs to fetch based on BusinessType.store_type
+    if business_type:
+        allowed_store_type = business_type.store_type
+        if allowed_store_type == BusinessType.StoreType.PRODUCTS:
+            fetch_products, fetch_services = True, False
+        elif allowed_store_type == BusinessType.StoreType.SERVICES:
+            fetch_products, fetch_services = False, True
+        else:  # BusinessType.StoreType.BOTH
+            fetch_products = requested_type in (None, BusinessType.StoreType.PRODUCTS)
+            fetch_services = requested_type in (None, BusinessType.StoreType.SERVICES)
+    else:
+        fetch_products = requested_type in (None, BusinessType.StoreType.PRODUCTS)
+        fetch_services = requested_type in (None, BusinessType.StoreType.SERVICES)
+
+    products_list = []
+    services_list = []
+
+    if fetch_products:
+        products_qs = Product.objects.select_related("store", "store__business_type").filter(
+            is_available=True
+        )
+        if business_type:
+            # Adjust to .filter(business_type=business_type) if Product has a direct FK to BusinessType
+            products_qs = products_qs.filter(store__business_type=business_type)
+
+        for product in products_qs:
+            product.listing_kind = "product" # type: ignore
+            products_list.append(product)
+
+    if fetch_services:
+        services_qs = Service.objects.select_related("store", "store__business_type").filter(
+            is_available=True
+        )
+        if business_type:
+            # Adjust to .filter(business_type=business_type) if Service has a direct FK to BusinessType
+            services_qs = services_qs.filter(store__business_type=business_type)
+
+        for service in services_qs:
+            service.listing_kind = "service" # type: ignore
+            services_list.append(service)
+
+    # Merge and sort newest first by created_at
+    combined_items = sorted(
+        chain(products_list, services_list),
+        key=attrgetter("created_at"),
+        reverse=True,
+    )
+
+    paginator = Paginator(combined_items, 12)
+    page_number = request.GET.get("page")
+    page_obj = paginator.get_page(page_number)
+
+    context = {
+        "business_type": business_type,
+        "categories": categories,
+        "item_type": requested_type,
+        "items": page_obj,
+        "page_obj": page_obj,
+        "total_items": paginator.count,
+    }
+    return render(request, "core/category_detail.html", context)
 
 def store_list(request):
     stores = Store.objects.filter(status="active")

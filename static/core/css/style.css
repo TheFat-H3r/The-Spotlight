@@ -239,23 +239,7 @@ button {
   visibility: hidden;
   transition: all 0.4s;
 }
-.product-wrapper .product-img .product-cart-items .cart-item svg rect {
-  fill: currentColor;
-  fill: #FFFFFF;
-  transition: all 0.2s linear;
-}
-.product-wrapper .product-img .product-cart-items .cart-item svg path {
-  fill: currentColor;
-  fill: #232532;
-}
-.product-wrapper .product-img .product-cart-items .cart-item:hover svg rect {
-  fill: currentColor;
-  fill: #f7c18b;
-}
-.product-wrapper .product-img .product-cart-items .cart-item:hover svg path {
-  fill: currentColor;
-  fill: #FFFFFF;
-}
+
 .product-wrapper .product-info {
   margin: 1.5rem 3rem 3rem;
 }
@@ -313,18 +297,6 @@ button {
   }
 }
 
-.product-wrapper-two .product-img .product-cart-items .cart-item svg rect {
-  fill: #FFFFFF;
-}
-.product-wrapper-two .product-img .product-cart-items .cart-item svg path {
-  fill: #232532;
-}
-.product-wrapper-two .product-img .product-cart-items .cart-item:hover svg rect {
-  fill: #FF7062;
-}
-.product-wrapper-two .product-img .product-cart-items .cart-item:hover svg path {
-  fill: #FFFFFF;
-}
 .product-wrapper-two .price .new-price {
   color: #FF7062;
 }
@@ -340,18 +312,7 @@ button {
   border: 1px solid #FF7062;
 }
 
-.product-wrapper-three .product-img .product-cart-items .cart-item svg rect {
-  fill: #FFFFFF;
-}
-.product-wrapper-three .product-img .product-cart-items .cart-item svg path {
-  fill: #232532;
-}
-.product-wrapper-three .product-img .product-cart-items .cart-item:hover svg rect {
-  fill: #232532;
-}
-.product-wrapper-three .product-img .product-cart-items .cart-item:hover svg path {
-  fill: #FFFFFF;
-}
+
 .product-wrapper-three .price .new-price {
   color: #232532;
 }

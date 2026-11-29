@@ -65,7 +65,7 @@
                                                      class="rounded-circle"
                                                      style="width: 28px; height: 28px; object-fit: cover;">
                                             {% endif %}
-                                            <a href="{% url 'store:store-profile' booking.service.store.slug %}"
+                                            <a href="{% url 'core:store-profile' booking.service.store.slug %}"
                                                class="fw-semibold text-dark text-decoration-none">
                                                 {{ booking.service.store.name }}
                                             </a>

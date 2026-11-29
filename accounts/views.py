@@ -92,7 +92,7 @@ class RegisterView(View):
             if user.role == User.Role.VENDOR:
                 request.session['pending_vendor_id'] = user.pk
                 messages.success(request, "Account created! Please complete your vendor application below. Don't forget to verify your email via the link sent to your inbox.")
-                return redirect('store:store-create')
+                return redirect('core:store-create')
 
             messages.success(request, "Registration successful! Check your email to activate your account.")
             return redirect('accounts:resend_verification')

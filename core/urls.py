@@ -1,6 +1,6 @@
 from .views import (
-    home, about, contact, faq, privacy, report, terms,
-    product_list, product_detail, category_detail,
+    category_items_view, home, about, contact, faq, privacy, report, terms,
+    product_list, product_detail,
     service_list, service_detail, store_list, store_detail, flash_sale
 )
 
@@ -25,8 +25,8 @@ urlpatterns = [
     path('flash-sales/', product_list, name='flash_sale_list'),
     path('products/', product_list, name='product_list'),
     path('products/<slug:slug>/', product_detail, name='product_detail'),
-    path('categories/', category_detail, name='category_list'),
-    path('category/<slug:slug>/', category_detail, name='category_detail'),
+    path("categories/", category_items_view, name="categories"),
+    path("categories/<slug:category_slug>/", category_items_view, name="category_detail"),
     path('services/', service_list, name='service_list'),
     path('services/<slug:slug>/', service_detail, name='service_detail'),
     path('stores/', store_list, name='store_list'),

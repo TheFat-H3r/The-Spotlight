@@ -5,7 +5,7 @@
 
 {% block content %}
 <section class="container py-5">
-    <a href="{% url 'store:store-products-list' %}" class="text-cyan">
+    <a href="{% url 'core:product_list' %}" class="text-cyan">
         ← Back to All Products
     </a>
 
@@ -32,7 +32,7 @@
 
             <p>
                 <strong>Vendor:</strong>
-                <a href="{% url 'store:store-profile' product.store.slug %}">
+                <a href="{% url 'core:store-profile' product.store.slug %}">
                     {{ product.store.name }}
                 </a>
             </p>

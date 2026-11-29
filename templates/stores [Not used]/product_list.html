@@ -5,7 +5,7 @@
 
 {% block content %}
 <section class="container py-5">
-    <a href="{% url 'store:store-products-list' %}" class="text-cyan text-decoration-none">
+    <a href="{% url 'core:product_list' %}" class="text-cyan text-decoration-none">
         <i class="bi bi-arrow-left" aria-hidden="true"></i>
         Back to All Products
     </a>
@@ -19,14 +19,14 @@
     </div>
 
     <div class="d-flex flex-wrap gap-2 mb-4" role="tablist" aria-label="Product categories">
-        <a href="{% url 'store:store-products-list' %}"
+        <a href="{% url 'core:product_list' %}"
            class="btn btn-sm {% if not selected_category %}btn-spotlight{% else %}btn-outline-spotlight{% endif %}"
            role="tab"
            {% if not selected_category %}aria-selected="true"{% endif %}>
             All
         </a>
         {% for category in categories %}
-            <a href="{% url 'store:store-products-list' %}?category={{ category.slug|urlencode }}"
+            <a href="{% url 'core:product_list' %}?category={{ category.slug|urlencode }}"
                class="btn btn-sm {% if selected_category == category.slug %}btn-spotlight{% else %}btn-outline-spotlight{% endif %}"
                role="tab"
                {% if selected_category == category.slug %}aria-selected="true"{% endif %}>
@@ -64,7 +64,7 @@
 
                         <p class="small text-black">
                             Vendor:
-                            <a href="{% url 'store:store-profile' product.store.slug %}"
+                            <a href="{% url 'core:store-profile' product.store.slug %}"
                                class="fw-semibold text-gold-link text-decoration-none">
                                 {{ product.store.name }}
                             </a>
@@ -79,7 +79,7 @@
                         </div>
 
                         <div class="d-flex gap-2 mt-3">
-                            <a href="{% url 'store:product-detail' product.slug %}"
+                            <a href="{% url 'core:product-detail' product.slug %}"
                                class="btn btn-outline-spotlight btn-sm flex-fill">
                                 Details
                             </a>

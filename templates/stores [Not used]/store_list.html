@@ -19,14 +19,14 @@
     </div>
 
     <div class="d-flex flex-wrap gap-2 mb-4" role="tablist" aria-label="Store categories">
-        <a href="{% url 'store:store-list' %}"
+        <a href="{% url 'core:store_list' %}"
            class="btn btn-sm {% if not selected_category %}btn-spotlight{% else %}btn-outline-spotlight{% endif %}"
            role="tab"
            {% if not selected_category %}aria-selected="true"{% endif %}>
             All
         </a>
         {% for category in categories %}
-            <a href="{% url 'store:store-list' %}?category={{ category.slug|urlencode }}"
+            <a href="{% url 'core:store_list' %}?category={{ category.slug|urlencode }}"
                class="btn btn-sm {% if selected_category == category.slug %}btn-spotlight{% else %}btn-outline-spotlight{% endif %}"
                role="tab"
                {% if selected_category == category.slug %}aria-selected="true"{% endif %}>
@@ -39,7 +39,7 @@
         {% for store in stores %}
             <div class="col-12 col-md-6 col-lg-4">
                 <article class="market-card h-100">
-                    <a href="{% url 'store:store-profile' store.slug %}"
+                    <a href="{% url 'core:store-profile' store.slug %}"
                        class="text-decoration-none d-block p-3">
                         <div class="vendor-logo mx-auto mb-3">
                             {% if store.logo %}

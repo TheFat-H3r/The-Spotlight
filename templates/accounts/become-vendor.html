@@ -4,240 +4,219 @@
 {% block title %}Become a Seller | The Spotlight{% endblock %}
 
 {% block content %}
-<section class="container py-5">
-    <a href="{% url 'core:home' %}" class="text-cyan text-decoration-none">
-        <i class="bi bi-arrow-left" aria-hidden="true"></i>
-        Back to Marketplace
-    </a>
 
-    <div class="section-heading mt-4 mb-4">
-        <span class="section-label">START SELLING ON CAMPUS</span>
-        <h1 class="fw-bold text-black">Become A Seller!</h1>
-        <p class="text-muted">
-            Set up your storefront to sell products, offer services, and connect with customers across campus.
-        </p>
-    </div>
-
-    <form method="post" enctype="multipart/form-data">
-        {% csrf_token %}
-        <div class="row g-4">
-            <!-- Left Column: Seller & Store Details -->
-            <div class="col-12 col-lg-7">
-                <div class="d-flex flex-column gap-4">
-                    <!-- Contact Information Card -->
-                    <article class="market-card p-4">
-                        <span class="section-label">STEP 1</span>
-                        <h5 class="text-black fw-bold mt-1 mb-1">Seller Contact Information</h5>
-                        <p class="text-muted small mb-4">
-                            How customers and The Spotlight team can reach your store.
-                        </p>
-
-                        <div class="row g-3">
-                            <div class="col-12 col-md-6">
-                                <label for="contact_email" class="form-label text-black fw-semibold small">
-                                    Contact Email*
-                                </label>
-                                <input type="email" id="contact_email" name="contact_email"
-                                       class="form-control"
-                                       value="{{ form_data.contact_email|default:user.email }}"
-                                       placeholder="Enter your business email" required>
-                            </div>
-                            <div class="col-12 col-md-6">
-                                <label for="contact_phone" class="form-label text-black fw-semibold small">
-                                    Contact Phone*
-                                </label>
-                                <input type="tel" id="contact_phone" name="contact_phone"
-                                       class="form-control" maxlength="16"
-                                       value="{{ form_data.contact_phone|default:'' }}"
-                                       placeholder="+230 5*** ****" required>
-                            </div>
-                            <div class="col-12">
-                                <label for="whatsapp" class="form-label text-black fw-semibold small">
-                                    WhatsApp Number <span class="text-muted fw-normal">(Optional)</span>
-                                </label>
-                                <input type="tel" id="whatsapp" name="whatsapp"
-                                       class="form-control" maxlength="16"
-                                       value="{{ form_data.whatsapp|default:'' }}"
-                                       placeholder="+230 5*** ****">
-                            </div>
-                        </div>
-                    </article>
-
-                    <!-- Shop Information Card -->
-                    <article class="market-card p-4">
-                        <span class="section-label">STEP 2</span>
-                        <h5 class="text-black fw-bold mt-1 mb-1">Shop Information</h5>
-                        <p class="text-muted small mb-4">
-                            Configure your storefront identity, business type, and campus pickup point.
-                        </p>
-
-                        <div class="row g-3">
-                            <div class="col-12 col-md-6">
-                                <label for="name" class="form-label text-black fw-semibold small">
-                                    Shop Name*
-                                </label>
-                                <input type="text" id="name" name="name"
-                                       class="form-control" maxlength="150"
-                                       value="{{ form_data.name|default:'' }}"
-                                       placeholder="e.g. Campus Bites" required>
-                            </div>
-
-                            <div class="col-12 col-md-6">
-                                <label for="business_type" class="form-label text-black fw-semibold small">
-                                    Business Type*
-                                </label>
-                                <select id="business_type" name="business_type" class="form-select" required>
-                                    <option value="" disabled {% if not form_data.business_type %}selected{% endif %}>
-                                        Select business type...
-                                    </option>
-                                    {% for bt in business_types %}
-                                        <option value="{{ bt.id }}"
-                                                {% if form_data.business_type == bt.id|stringformat:"s" %}selected{% endif %}>
-                                            {{ bt.name }} ({{ bt.get_store_type_display }})
-                                        </option>
-                                    {% endfor %}
-                                </select>
-                            </div>
-
-                            <div class="col-12">
-                                <label for="tagline" class="form-label text-black fw-semibold small">
-                                    Tagline <span class="text-muted fw-normal">(Optional)</span>
-                                </label>
-                                <input type="text" id="tagline" name="tagline"
-                                       class="form-control" maxlength="160"
-                                       value="{{ form_data.tagline|default:'' }}"
-                                       placeholder="Short catchy summary of what you offer">
-                            </div>
-
-                            <div class="col-12">
-                                <label for="pickup_location" class="form-label text-black fw-semibold small">
-                                    Pickup Location / Campus Spot*
-                                </label>
-                                <input type="text" id="pickup_location" name="pickup_location"
-                                       class="form-control" maxlength="150"
-                                       value="{{ form_data.pickup_location|default:'' }}"
-                                       placeholder="e.g. Songhai Residence, Student Hub, or Maps" required>
-                            </div>
-
-                            {% if categories %}
-                            <div class="col-12">
-                                <label for="categories" class="form-label text-black fw-semibold small">
-                                    Categories
-                                </label>
-                                <select id="categories" name="categories" class="form-select" multiple size="4">
-                                    {% for cat in categories %}
-                                        <option value="{{ cat.id }}">{{ cat.name }}</option>
-                                    {% endfor %}
-                                </select>
-                                <div class="form-text text-muted small">
-                                    Hold Ctrl (Windows) or Cmd (Mac) to select multiple categories.
-                                </div>
-                            </div>
-                            {% endif %}
-
-                            <div class="col-12">
-                                <label for="description" class="form-label text-black fw-semibold small">
-                                    Store Description
-                                </label>
-                                <textarea id="description" name="description" class="form-control" rows="3"
-                                          placeholder="Tell students about your products, services, and hours...">{{ form_data.description|default:'' }}</textarea>
-                            </div>
-
-                            <div class="col-12">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="offers_delivery"
-                                           name="offers_delivery" {% if form_data.offers_delivery %}checked{% endif %}>
-                                    <label class="form-check-label text-black small" for="offers_delivery">
-                                        We offer campus delivery to customers
-                                    </label>
-                                </div>
-                            </div>
-
-                            <div class="col-12">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="agree_terms"
-                                           name="agree_terms" required>
-                                    <label class="form-check-label text-black small" for="agree_terms">
-                                        I agree to all
-                                        <a href="{% url 'core:terms' %}" class="text-gold-link text-decoration-underline">
-                                            terms and conditions
-                                        </a>
-                                        on The Spotlight*
-                                    </label>
-                                </div>
-                            </div>
-
-                            <div class="col-12 pt-2 d-flex flex-wrap align-items-center gap-3">
-                                <button type="submit" class="btn btn-spotlight">
-                                    Create Seller Account →
-                                </button>
-                                {% if not user.is_authenticated %}
-                                    <span class="text-muted small">
-                                        Already have an account?
-                                        <a href="{% url 'core:login' %}" class="text-gold-link fw-bold text-decoration-none">
-                                            Log in
-                                        </a>
-                                    </span>
-                                {% endif %}
-                            </div>
-                        </div>
-                    </article>
-                </div>
+    <!--------------- blog-tittle-section---------------->
+    <section class="blog about-blog">
+        <div class="container">
+            <div class="blog-bradcrum">
+                <span><a href="{% url 'core:home' %}">Home</a></span>
+                <span class="devider">/</span>
+                <span><a href="{% url 'accounts:become_vendor' %}">Seller Application</a></span>
             </div>
-
-            <!-- Right Column: Store Branding Uploads -->
-            <div class="col-12 col-lg-5">
-                <div class="d-flex flex-column gap-4">
-                    <!-- Logo Upload Card -->
-                    <article class="market-card p-4 text-center">
-                        <span class="section-label">STORE BRANDING</span>
-                        <h5 class="text-black fw-bold mt-1 mb-1">Store Logo</h5>
-                        <p class="text-muted small mb-3">
-                            Recommended at least 300×300px (JPG, PNG, or WebP, max 5MB).
-                        </p>
-
-                        <div class="vendor-logo mx-auto mb-3 overflow-hidden" style="width: 96px; height: 96px;">
-                            <img src="{% static 'core/images/homepage-one/sallers-cover.png' %}"
-                                 alt="Store logo preview"
-                                 id="upload-img"
-                                 class="w-100 h-100 object-fit-cover">
-                        </div>
-
-                        <label for="input-file" class="btn btn-sm btn-outline-spotlight">
-                            <i class="bi bi-upload me-1" aria-hidden="true"></i> Choose Logo
-                        </label>
-                        <input type="file" id="input-file" name="logo"
-                               accept="image/jpeg, image/jpg, image/png, image/webp"
-                               class="d-none">
-                    </article>
-
-                    <!-- Cover Banner Upload Card -->
-                    <article class="market-card p-4 text-center">
-                        <span class="section-label">STOREFRONT HEADER</span>
-                        <h5 class="text-black fw-bold mt-1 mb-1">Cover Banner</h5>
-                        <p class="text-muted small mb-3">
-                            Recommended at least 1170×920px (JPG, PNG, or WebP, max 5MB).
-                        </p>
-
-                        <div class="rounded overflow-hidden border mb-3" style="height: 180px;">
-                            <img src="{% static 'core/images/homepage-one/sallers-cover.png' %}"
-                                 alt="Store banner preview"
-                                 id="cover-img"
-                                 class="w-100 h-100 object-fit-cover">
-                        </div>
-
-                        <label for="cover-file" class="btn btn-sm btn-outline-spotlight">
-                            <i class="bi bi-image me-1" aria-hidden="true"></i> Choose Banner
-                        </label>
-                        <input type="file" id="cover-file" name="banner"
-                               accept="image/jpeg, image/jpg, image/png, image/webp"
-                               class="d-none">
-                    </article>
-                </div>
+            <div class="blog-heading about-heading">
+                <h1 class="heading">Become A Seller!</h1>
             </div>
         </div>
-    </form>
-</section>
+    </section>
+    <!--------------- blog-tittle-section-end---------------->
+
+    <!--------------- seller-application-section---------------->
+    <section class="seller-application product footer-padding">
+        <div class="container">
+            <div class="seller-application-section">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-lg-7">
+                            <div class="row gy-5">
+                                <!-- Seller & Contact Information -->
+                                <div class="col-lg-12">
+                                    <div class="seller-information" data-aos="fade-right">
+                                        <h5 class="comment-title">Seller Contact Information</h5>
+                                        <p class="paragraph">How customers and The Spotlight team can reach your store.</p>
+                                        <div class="review-form">
+                                            <div class="review-inner-form">
+                                                <div class="review-form-name">
+                                                    <label for="contact_email" class="form-label">Contact Email*</label>
+                                                    <input type="email" id="contact_email" name="contact_email" class="form-control"
+                                                        value="{{ form_data.contact_email|default:user.email }}"
+                                                        placeholder="Enter your business email" required>
+                                                </div>
+                                                <div class="review-form-name">
+                                                    <label for="contact_phone" class="form-label">Contact Phone*</label>
+                                                    <input type="tel" id="contact_phone" name="contact_phone" class="form-control"
+                                                        maxlength="16"
+                                                        value="{{ form_data.contact_phone|default:'' }}"
+                                                        placeholder="+230 5*** ****" required>
+                                                </div>
+                                                <div class="review-form-name">
+                                                    <label for="whatsapp" class="form-label">WhatsApp Number (Optional)</label>
+                                                    <input type="tel" id="whatsapp" name="whatsapp" class="form-control"
+                                                        maxlength="16"
+                                                        value="{{ form_data.whatsapp|default:'' }}"
+                                                        placeholder="+230 5*** ****">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Shop Information -->
+                                <div class="col-lg-12">
+                                    <div class="seller-information" data-aos="fade-right">
+                                        <h5 class="comment-title">Shop Information</h5>
+                                        <p class="paragraph">Set up your storefront details, business type, and campus pickup point.</p>
+                                        <div class="review-form">
+                                            <div class="review-inner-form">
+                                                <div class="review-form-name">
+                                                    <label for="name" class="form-label">Shop Name*</label>
+                                                    <input type="text" id="name" name="name" class="form-control"
+                                                        maxlength="150"
+                                                        value="{{ form_data.name|default:'' }}"
+                                                        placeholder="e.g. Campus Bites" required>
+                                                </div>
+
+                                                <div class="review-form-name">
+                                                    <label for="tagline" class="form-label">Tagline (Optional)</label>
+                                                    <input type="text" id="tagline" name="tagline" class="form-control"
+                                                        maxlength="160"
+                                                        value="{{ form_data.tagline|default:'' }}"
+                                                        placeholder="Short catchy summary of what you offer">
+                                                </div>
+
+                                                <div class="review-form-name">
+                                                    <label for="business_type" class="form-label">Business Type*</label>
+                                                    <select id="business_type" name="business_type" class="form-select" required>
+                                                        <option value="" disabled {% if not form_data.business_type %}selected{% endif %}>
+                                                            Select what your store offers...
+                                                        </option>
+                                                        {% for bt in business_types %}
+                                                        <option value="{{ bt.id }}" {% if form_data.business_type == bt.id|stringformat:"s" %}selected{% endif %}>
+                                                            {{ bt.name }} ({{ bt.get_store_type_display }})
+                                                        </option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+
+                                                {% if categories %}
+                                                <div class="review-form-name">
+                                                    <label for="categories" class="form-label">Categories</label>
+                                                    <select id="categories" name="categories" class="form-select" multiple size="4">
+                                                        {% for cat in categories %}
+                                                        <option value="{{ cat.id }}">{{ cat.name }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                    <small class="text-muted">Hold Ctrl (Windows) or Cmd (Mac) to select multiple categories.</small>
+                                                </div>
+                                                {% endif %}
+
+                                                <div class="review-form-name">
+                                                    <label for="pickup_location" class="form-label">Pickup Location / Campus Spot*</label>
+                                                    <input type="text" id="pickup_location" name="pickup_location" class="form-control"
+                                                        maxlength="150"
+                                                        value="{{ form_data.pickup_location|default:'' }}"
+                                                        placeholder="e.g. Songhai Residence, Student Hub, or Maps" required>
+                                                </div>
+
+                                                <div class="review-form-name">
+                                                    <label for="description" class="form-label">Store Description</label>
+                                                    <textarea id="description" name="description" class="form-control" rows="3"
+                                                        placeholder="Tell students about your products, services, and hours...">{{ form_data.description|default:'' }}</textarea>
+                                                </div>
+
+                                                <div class="review-form-name checkbox">
+                                                    <input type="checkbox" id="offers_delivery" name="offers_delivery"
+                                                        {% if form_data.offers_delivery %}checked{% endif %}>
+                                                    <label for="offers_delivery" class="form-label">
+                                                        We offer campus delivery to customers
+                                                    </label>
+                                                </div>
+
+                                                <div class="review-form-name checkbox">
+                                                    <input type="checkbox" id="agree_terms" name="agree_terms" required>
+                                                    <label for="agree_terms" class="form-label">
+                                                        I agree to all <a href="{% url 'core:terms' %}" class="text-decoration-underline">terms and conditions</a> on The Spotlight
+                                                    </label>
+                                                </div>
+
+                                                <div class="form-btn">
+                                                    <button type="submit" class="shop-btn border-0">Create Seller Account</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Logo & Banner Upload -->
+                        <div class="col-lg-5">
+                            <div class="img-upload-section" data-aos="fade-left">
+                                <div class="row">
+                                    <div class="col-lg-12">
+                                        <div class="logo-wrapper">
+                                            <h5 class="comment-title">Update Logo</h5>
+                                            <p class="paragraph">Profile of at least Size 300x300. Max 5MB.</p>
+                                            <div class="logo-upload">
+                                                <img src="{% static 'core/images/homepage-one/sallers-cover.png' %}" alt="upload"
+                                                    class="upload-img" id="upload-img">
+                                                <div class="input-item upload-input">
+                                                    <label for="input-file">
+                                                        <span>
+                                                            <svg width="32" height="32" viewBox="0 0 32 32" fill="none"
+                                                                xmlns="http://www.w3.org/2000/svg">
+                                                                <path
+                                                                    d="M16.5147 11.5C17.7284 12.7137 18.9234 13.9087 20.1296 15.115C19.9798 15.2611 19.8187 15.4109 19.6651 15.5683C17.4699 17.7635 15.271 19.9587 13.0758 22.1539C12.9334 22.2962 12.7948 22.4386 12.6524 22.5735C12.6187 22.6034 12.5663 22.6296 12.5213 22.6296C11.3788 22.6334 10.2362 22.6297 9.09365 22.6334C9.01498 22.6334 9 22.6034 9 22.536C9 21.4009 9 20.2621 9.00375 19.1271C9.00375 19.0746 9.02997 19.0109 9.06368 18.9772C10.4123 17.6249 11.7609 16.2763 13.1095 14.9277C14.2295 13.8076 15.3459 12.6913 16.466 11.5712C16.4884 11.5487 16.4997 11.5187 16.5147 11.5Z"
+                                                                    fill="white"></path>
+                                                                <path
+                                                                    d="M20.9499 14.2904C19.7436 13.0842 18.5449 11.8854 17.3499 10.6904C17.5634 10.4694 17.7844 10.2446 18.0054 10.0199C18.2639 9.76139 18.5261 9.50291 18.7884 9.24443C19.118 8.91852 19.5713 8.91852 19.8972 9.24443C20.7251 10.0611 21.5492 10.8815 22.3771 11.6981C22.6993 12.0165 22.7105 12.4698 22.3996 12.792C21.9238 13.2865 21.4443 13.7772 20.9686 14.2717C20.9648 14.2792 20.9536 14.2867 20.9499 14.2904Z"
+                                                                    fill="white"></path>
+                                                            </svg>
+                                                        </span>
+                                                    </label>
+                                                    <input type="file" name="logo" accept="image/jpeg, image/jpg, image/png, image/webp"
+                                                        id="input-file">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-12">
+                                        <div class="logo-wrapper cover">
+                                            <h5 class="comment-title">Update Cover Banner</h5>
+                                            <p class="paragraph">Cover of at least Size 1170x920. Max 5MB.</p>
+                                            <div class="cover-upload logo-upload">
+                                                <img src="{% static 'core/images/homepage-one/sallers-cover.png' %}" alt="upload"
+                                                    class="cover-img" id="cover-img">
+                                                <div class="input-item cover-input">
+                                                    <label for="cover-file">
+                                                        <span>
+                                                            <svg width="32" height="32" viewBox="0 0 32 32" fill="none"
+                                                                xmlns="http://www.w3.org/2000/svg">
+                                                                <path
+                                                                    d="M16.5147 11.5C17.7284 12.7137 18.9234 13.9087 20.1296 15.115C19.9798 15.2611 19.8187 15.4109 19.6651 15.5683C17.4699 17.7635 15.271 19.9587 13.0758 22.1539C12.9334 22.2962 12.7948 22.4386 12.6524 22.5735C12.6187 22.6034 12.5663 22.6296 12.5213 22.6296C11.3788 22.6334 10.2362 22.6297 9.09365 22.6334C9.01498 22.6334 9 22.6034 9 22.536C9 21.4009 9 20.2621 9.00375 19.1271C9.00375 19.0746 9.02997 19.0109 9.06368 18.9772C10.4123 17.6249 11.7609 16.2763 13.1095 14.9277C14.2295 13.8076 15.3459 12.6913 16.466 11.5712C16.4884 11.5487 16.4997 11.5187 16.5147 11.5Z"
+                                                                    fill="white"></path>
+                                                                <path
+                                                                    d="M20.9499 14.2904C19.7436 13.0842 18.5449 11.8854 17.3499 10.6904C17.5634 10.4694 17.7844 10.2446 18.0054 10.0199C18.2639 9.76139 18.5261 9.50291 18.7884 9.24443C19.118 8.91852 19.5713 8.91852 19.8972 9.24443C20.7251 10.0611 21.5492 10.8815 22.3771 11.6981C22.6993 12.0165 22.7105 12.4698 22.3996 12.792C21.9238 13.2865 21.4443 13.7772 20.9686 14.2717C20.9648 14.2792 20.9536 14.2867 20.9499 14.2904Z"
+                                                                    fill="white"></path>
+                                                            </svg>
+                                                        </span>
+                                                    </label>
+                                                    <input type="file" name="banner" accept="image/jpeg, image/jpg, image/png, image/webp"
+                                                        id="cover-file">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+    <!--------------- seller-application-section-end---------------->
+
 {% endblock %}
 
 {% block extra_js %}

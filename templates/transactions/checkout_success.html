@@ -96,11 +96,11 @@
 
             <!-- Store Action Links: Visit Store & Give Feedback -->
             <div class="d-flex flex-wrap gap-2">
-              <a href="{% url 'store:store-profile' order.store.slug %}"
+              <a href="{% url 'core:store-profile' order.store.slug %}"
                  class="btn btn-dark btn-sm px-3">
                 <i class="bi bi-shop-window me-1 text-warning"></i>Visit Store
               </a>
-              <a href="{% url 'store:submit-review' slug=order.store.slug %}"
+              <a href="{% url 'core:submit-review' slug=order.store.slug %}"
                  class="btn btn-outline-dark btn-sm px-3">
                 <i class="bi bi-star me-1"></i>Give Feedback
               </a>

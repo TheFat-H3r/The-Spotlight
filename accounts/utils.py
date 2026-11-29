@@ -109,7 +109,7 @@ def redirect_by_role(user):
 
         # Redirect to vendor application if not yet submitted
         if not has_store:
-            return redirect('store:create-store')
+            return redirect('core:become_vendor')
 
         return redirect('/shopkeeper/')
 

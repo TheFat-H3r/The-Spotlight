@@ -8,10 +8,10 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
     <title>{% block title %}{{ page_title|default:"Dashboard" }}{% endblock %} | The Spotlight</title>
-    <link rel="icon" type="image/png" href="{% static 'shopkeeper/assets/favicon/favicon-16x16.png' %}">
+    <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
     <link rel="manifest" href="{% static 'shopkeeper/assets/favicon/manifest.json' %}">
     <meta name="msapplication-TileColor" content="#ffffff">
-    <meta name="msapplication-TileImage" content="{% static 'shopkeeper/assets/favicon/ms-icon-144x144.png' %}">
+    <meta name="msapplication-TileImage" content="{% static 'img/favicon.png' %}">
     <meta name="theme-color" content="#ffffff">
     <!-- Vendors styles-->
     <link rel="stylesheet" href="{% static 'shopkeeper/vendors/simplebar/css/simplebar.css' %}">
@@ -21,7 +21,7 @@
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
     />
     <!-- DataTables Bootstrap 5 CSS -->
-<link rel="stylesheet" href="https://cdn.datatables.net/2.1.8/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.1.8/css/dataTables.bootstrap5.min.css">
     <!-- Main styles for this application-->
     <link href="{% static 'shopkeeper/css/style.css' %}" rel="stylesheet">
     {% block extra_css %}{% endblock %}
