@@ -36,7 +36,7 @@ class BusinessType(models.Model):
         BOTH = "both", "Products & services"
 
     name = models.CharField(max_length=100, unique=True)
-    slug = models.SlugField(max_length=110, unique=True, blank=True, null=True)
+    slug = models.SlugField(max_length=110, unique=True, blank=True)
     store_type = models.CharField(
         max_length=10,
         choices=StoreType.choices,
@@ -52,7 +52,7 @@ class BusinessType(models.Model):
                 self.slug = unique_slug(Category, self.name, self, max_length=110)
             super().save(*args, **kwargs)
 
-
+            
 class Category(models.Model):
     """Public browsing categories for stores."""
 

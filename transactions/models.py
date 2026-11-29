@@ -33,7 +33,7 @@ def generate_booking_reference():
 # ---------------------------------------------------------------------------
 class AvailabilitySlotQuerySet(models.QuerySet):
     def with_spots(self):
-        """Annotate `total_seats` and `taken_seats` for the slot."""
+        """Annotate `total_seats`, `taken_seats` for the slot."""
         return self.annotate(
             total_seats=Coalesce("capacity", Value(1)),
             taken_seats=Coalesce(
