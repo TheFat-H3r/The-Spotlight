@@ -267,8 +267,8 @@ def _build_order_email_payload(store, order, base_url: str, support_email: str) 
     review_url = _abs_url(
         base_url, reverse("store:submit-review", kwargs={"slug": store.slug})
     )
-    # Adjust 'accounts:profile' to your dedicated order-tracking URL if you add one later
-    track_url = f"{_abs_url(base_url, reverse('accounts:profile'))}?ref={order.checkout_reference}"
+    # Adjust 'accounts:user_profile' to your dedicated order-tracking URL if you add one later
+    track_url = f"{_abs_url(base_url, reverse('accounts:user_profile'))}?ref={order.checkout_reference}"
 
     vendor_email = getattr(store, "email", None) or getattr(store.owner, "email", "")
     vendor_phone = getattr(store, "contact_phone", "")
@@ -366,7 +366,7 @@ def _send_order_notifications(customer, customer_name, created_orders, request=N
         checkout_ref = first_order.checkout_reference
         grand_total = sum(p["order"].total for p in enriched_orders)
         global_track_url = (
-            f"{_abs_url(base_url, reverse('accounts:profile'))}?ref={checkout_ref}"
+            f"{_abs_url(base_url, reverse('accounts:user_profile'))}?ref={checkout_ref}"
         )
         global_report_url = (
             f"mailto:{support_email}?subject="

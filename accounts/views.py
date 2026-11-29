@@ -2,6 +2,8 @@ import re
 
 from django.contrib import messages
 from django.contrib.auth import logout, authenticate, login
+from django.contrib.auth.decorators import login_required
+from django.db import IntegrityError, transaction
 from django.shortcuts import redirect, render
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse
@@ -9,7 +11,7 @@ from django.views import View
 
 from accounts.models import User
 from accounts.utils import redirect_by_role, send_password_reset_email, send_verification_email
-from stores.models import Store
+from stores.models import BusinessType, Category, Store
 
 
 class RegisterView(View):
@@ -186,7 +188,7 @@ class LoginView(View):
                 elif request.user.role == "vendor":
                     return redirect('shopkeeper:home')
                 elif request.user.role == "admin":
-                    return redirect('operations:home')
+                    return redirect('operations:admin-home')
             return redirect('accounts:resend_verification')
         return render(request, self.template_name)
 
@@ -232,39 +234,45 @@ class ProfileView(LoginRequiredMixin, View):
     login_url = 'accounts:login'
 
     def _get_role_data(self, user):
-        
-        customer_profile = None
-        vendor_profile = None
+            
+            customer_profile = None
+            vendor_profile = None
+    
+            if user.role == User.Role.CUSTOMER:
+                customer_profile = user
+    
+            if user.role == User.Role.VENDOR:
+                default_name = user.full_name or user.email.split('@')[0]
+                vendor_profile, _ = Store.objects.get_or_create(
+                    owner=user,
+                    defaults={
+                        'name': default_name,
+                        'slug': Store.generate_unique_slug(default_name), # type: ignore
+                        'contact_email': user.email,
+                        'contact_phone': user.phone or '',
+                    }
+                )
+    
+            return customer_profile, vendor_profile
 
-        if user.role == User.Role.CUSTOMER:
-            customer_profile = user
-
-        if user.role == User.Role.VENDOR:
-            default_name = user.full_name or user.email.split('@')[0]
-            vendor_profile, _ = Store.objects.get_or_create(
-                owner=user,
-                defaults={
-                    'name': default_name,
-                    'slug': Store.generate_unique_slug(default_name), # type: ignore
-                    'contact_email': user.email,
-                    'contact_phone': user.phone or '',
-                }
-            )
-
-        return customer_profile, vendor_profile
-
+    @login_required
     def get(self, request):
-        user = request.user
-        customer_profile, vendor_profile = self._get_role_data(user)
-        edit_mode = request.GET.get('edit') == 'true'
+        if request.user.is_authenticated:
+            if request.user.is_email_verified:
+                if request.user.role == "customer":
+                    return redirect('core:home')
+                elif request.user.role == "vendor":
+                    return redirect('shopkeeper:home')
+                elif request.user.role == "admin":
+                    return redirect('operations:admin-home')
+            return redirect('accounts:resend_verification')
+        
+
 
         context = {
-            'user_obj': user,
-            'customer_profile': customer_profile,
-            'vendor_profile': vendor_profile,
+            'user_obj': request.user,
             'residence_choices': User.Residence.choices,
             'course_choices': User.Course.choices,
-            'edit_mode': edit_mode,
         }
         return render(request, self.template_name, context)
 
@@ -379,7 +387,7 @@ class ProfileView(LoginRequiredMixin, View):
         user.save(update_fields=['full_name', 'phone', 'avatar'])
 
         messages.success(request, "Your profile has been updated successfully.")
-        return redirect('accounts:profile')
+        return redirect('accounts:user_profile')
 
 class PasswordResetRequestView(View):
     
@@ -492,3 +500,91 @@ def user_settings(request):
         'user':request.user,
     }
     return render(request, 'accounts/user-settings.html', context)
+
+@login_required
+def become_vendor(request):
+    business_types = BusinessType.objects.all()
+    categories = Category.objects.all()
+
+    context = {
+        "business_types": business_types,
+        "categories": categories,
+    }
+
+    if request.method == "POST":
+        contact_email = request.POST.get("contact_email", "").strip() or request.user.email
+        contact_phone = request.POST.get("contact_phone", "").strip()
+        whatsapp = request.POST.get("whatsapp", "").strip()
+        name = request.POST.get("name", "").strip()
+        tagline = request.POST.get("tagline", "").strip()
+        description = request.POST.get("description", "").strip()
+        business_type_id = request.POST.get("business_type", "").strip()
+        category_ids = request.POST.getlist("categories")
+        pickup_location = request.POST.get("pickup_location", "").strip()
+        offers_delivery = request.POST.get("offers_delivery") == "on"
+        agree_terms = request.POST.get("agree_terms")
+        logo = request.FILES.get("logo")
+        banner = request.FILES.get("banner")
+
+        # Keep entered values on validation failure
+        context["form_data"] = request.POST
+
+        if not all([contact_email, contact_phone, name, business_type_id, pickup_location, agree_terms]):
+            messages.error(request, "Please fill in all required fields and accept the terms and conditions.")
+            return render(request, "core/become-vendor.html", context)
+
+        # Enforce unique_store_name_per_owner constraint cleanly
+        if Store.objects.filter(owner=request.user, name__iexact=name).exists():
+            messages.error(request, f"You already have a store named '{name}'. Please choose another name.")
+            return render(request, "core/become-vendor.html", context)
+
+        # Validate BusinessType
+        business_type = BusinessType.objects.filter(pk=business_type_id).first()
+        if not business_type:
+            messages.error(request, "Please select a valid business type.")
+            return render(request, "core/become-vendor.html", context)
+
+        # Validate file size (max 5MB)
+        max_size = 5 * 1024 * 1024
+        if (logo and logo.size > max_size) or (banner and banner.size > max_size):
+            messages.error(request, "Logo and cover images must be 5MB or smaller.")
+            return render(request, "core/become-vendor.html", context)
+
+        try:
+            with transaction.atomic():
+                store = Store.objects.create(
+                    owner=request.user,
+                    name=name,
+                    tagline=tagline,
+                    description=description,
+                    business_type=business_type,
+                    contact_email=contact_email,
+                    contact_phone=contact_phone,
+                    whatsapp=whatsapp,
+                    pickup_location=pickup_location,
+                    offers_delivery=offers_delivery,
+                    logo=logo,
+                    banner=banner,
+                    status=Store.Status.DRAFT,
+                )
+
+                if category_ids:
+                    valid_categories = Category.objects.filter(pk__in=category_ids)
+                    store.categories.set(valid_categories)
+
+                # Promote user role to vendor if currently a customer
+                if getattr(request.user, "role", None) == "customer":
+                    request.user.role = "vendor"
+                    request.user.save(update_fields=["role"])
+
+        except IntegrityError:
+            messages.error(request, "Could not create your store due to a duplicate name. Please try again.")
+            return render(request, "core/become-vendor.html", context)
+
+        messages.success(
+            request,
+            f"Your store '{store.name}' has been created as a draft and submitted for review!",
+        )
+        return redirect("shopkeeper:home")  # or redirect to your vendor dashboard URL
+
+    return render(request, "accounts/become-vendor.html", context)

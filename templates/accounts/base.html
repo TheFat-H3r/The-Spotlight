@@ -104,7 +104,7 @@
           <span>Browse</span>
         </a>
         {% if user.is_authenticated %}
-          <a id="tab-profile" href="{% url 'accounts:profile' %}" class="flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-[#ffffff]/75 hover:text-[#f7c18b]">
+          <a id="tab-profile" href="{% url 'accounts:user_profile' %}" class="flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-[#ffffff]/75 hover:text-[#f7c18b]">
             <i class="fa-solid fa-user text-xs text-[#f7c18b]"></i>
             <span>{{ user.full_name }}</span>
           </a>

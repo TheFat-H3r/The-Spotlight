@@ -1,6 +1,7 @@
 from .views import (
     RegisterView, 
-    LoginView, 
+    LoginView,
+    become_vendor, 
     logout_view, 
     PasswordResetConfirmView, 
     PasswordResetRequestView, 
@@ -21,9 +22,10 @@ urlpatterns = [
     path('resend-verification/', ResendVerificationEmailView.as_view(), name='resend_verification'),
     path("login/", LoginView.as_view(), name="login"),
     path("logout/", logout_view, name="logout"),
-    path('profile/', ProfileView.as_view(), name='profile'),
+    path('profile/', ProfileView.as_view(), name='user_profile'),
     path('password-reset/', PasswordResetRequestView.as_view(), name='password_reset'),
     path('password-reset/confirm/<str:token>/', PasswordResetConfirmView.as_view(), name='password_reset_confirm'),
-    path('user-settings/', user_settings, name='user-settings')
+    path('user-settings/', user_settings, name='user-settings'),
     
+    path('become-vendor/', become_vendor, name='become_vendor'),
 ]

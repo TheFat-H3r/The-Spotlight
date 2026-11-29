@@ -3,14 +3,32 @@
 
 {% block extra_css %}
 <style>
-    .reviews-prev.swiper-button-lock,
-    .reviews-next.swiper-button-lock {
-        display: none !important;
+    .reviews-carousel-track {
+        gap: 1.5rem; /* 24px on mobile */
+        transition: transform 0.45s cubic-bezier(0.25, 0.8, 0.25, 1);
+        will-change: transform;
     }
-    .reviews-prev.swiper-button-disabled,
-    .reviews-next.swiper-button-disabled {
-        opacity: 0.35;
-        pointer-events: none;
+
+    /* Mobile (< 768px): 1 card per view */
+    .reviews-carousel-item {
+        width: 100%;
+    }
+
+    /* Tablet (768px - 991px): 2 cards per view with g-5 (3rem / 48px) gap */
+    @media (min-width: 768px) {
+        .reviews-carousel-track {
+            gap: 3rem;
+        }
+        .reviews-carousel-item {
+            width: calc((100% - 3rem) / 2);
+        }
+    }
+
+    /* Desktop (>= 992px): 3 cards per view (matches col-lg-4) with g-5 (3rem / 48px) gap */
+    @media (min-width: 992px) {
+        .reviews-carousel-item {
+            width: calc((100% - 6rem) / 3);
+        }
     }
 </style>
 {% endblock %}
@@ -1281,31 +1299,109 @@
 {% block extra_js %}
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        new Swiper('.reviews-swiper', {
-            slidesPerView: 1.15,
-            spaceBetween: 24,
-            watchOverflow: true,
-            grabCursor: true,
-            autoplay: {
-                delay: 4500,
-                disableOnInteraction: false,
-                pauseOnMouseEnter: true,
-            },
-            navigation: {
-                nextEl: '.reviews-next',
-                prevEl: '.reviews-prev',
-            },
-            breakpoints: {
-                768: {
-                    slidesPerView: 2, // matches col-md-6
-                    spaceBetween: 48, // matches g-5 (3rem)
-                },
-                992: {
-                    slidesPerView: 3, // matches col-lg-4
-                    spaceBetween: 48, // matches g-5 (3rem)
-                }
+        const viewport = document.getElementById('reviewsViewport');
+        const track = document.getElementById('reviewsTrack');
+        const navControls = document.getElementById('reviewsNavControls');
+        const prevBtn = document.getElementById('reviewsPrevBtn');
+        const nextBtn = document.getElementById('reviewsNextBtn');
+
+        if (!viewport || !track) return;
+
+        const items = track.querySelectorAll('.reviews-carousel-item');
+        let currentIndex = 0;
+        let autoSlideTimer = null;
+
+        function getVisibleCount() {
+            if (window.innerWidth >= 992) return 3; // col-lg-4
+            if (window.innerWidth >= 768) return 2; // col-md-6
+            return 1;
+        }
+
+        function updateCarousel() {
+            const visibleCount = getVisibleCount();
+            const maxIndex = Math.max(0, items.length - visibleCount);
+
+            // Hide navigation arrows if all reviews fit on screen
+            if (items.length <= visibleCount) {
+                navControls.classList.add('d-none');
+                navControls.classList.remove('d-flex');
+                currentIndex = 0;
+                track.style.transform = 'translateX(0px)';
+                return;
+            } else {
+                navControls.classList.remove('d-none');
+                navControls.classList.add('d-flex');
             }
+
+            if (currentIndex > maxIndex) currentIndex = maxIndex;
+            if (currentIndex < 0) currentIndex = 0;
+
+            const gap = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap) || 0;
+            const itemWidth = items[0].getBoundingClientRect().width;
+            const offset = currentIndex * (itemWidth + gap);
+
+            track.style.transform = `translateX(-${offset}px)`;
+
+            prevBtn.disabled = currentIndex === 0;
+            nextBtn.disabled = currentIndex >= maxIndex;
+        }
+
+        function slideNext() {
+            const visibleCount = getVisibleCount();
+            const maxIndex = Math.max(0, items.length - visibleCount);
+            currentIndex = currentIndex >= maxIndex ? 0 : currentIndex + 1;
+            updateCarousel();
+        }
+
+        function slidePrev() {
+            const visibleCount = getVisibleCount();
+            const maxIndex = Math.max(0, items.length - visibleCount);
+            currentIndex = currentIndex <= 0 ? maxIndex : currentIndex - 1;
+            updateCarousel();
+        }
+
+        function startAutoPlay() {
+            stopAutoPlay();
+            if (items.length > getVisibleCount()) {
+                autoSlideTimer = setInterval(slideNext, 4500);
+            }
+        }
+
+        function stopAutoPlay() {
+            if (autoSlideTimer) {
+                clearInterval(autoSlideTimer);
+                autoSlideTimer = null;
+            }
+        }
+
+        nextBtn.addEventListener('click', () => { slideNext(); startAutoPlay(); });
+        prevBtn.addEventListener('click', () => { slidePrev(); startAutoPlay(); });
+
+        viewport.addEventListener('mouseenter', stopAutoPlay);
+        viewport.addEventListener('mouseleave', startAutoPlay);
+
+        // Touch swipe support for mobile
+        let touchStartX = 0;
+        viewport.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+            stopAutoPlay();
+        }, { passive: true });
+
+        viewport.addEventListener('touchend', (e) => {
+            const diff = touchStartX - e.changedTouches[0].screenX;
+            if (Math.abs(diff) > 40) {
+                diff > 0 ? slideNext() : slidePrev();
+            }
+            startAutoPlay();
+        }, { passive: true });
+
+        window.addEventListener('resize', () => {
+            updateCarousel();
+            startAutoPlay();
         });
+
+        updateCarousel();
+        startAutoPlay();
     });
 </script>
 
