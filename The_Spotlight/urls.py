@@ -4,7 +4,7 @@ from django.conf.urls.static import static
 from The_Spotlight import settings # type: ignore
 
 urlpatterns = [
-    path('', include('markethome.urls')),
+    path('', include('core.urls')),
     path('admin/', admin.site.urls),
     path('portal/', include('operations.urls')),
     # path('', include('accounts.urls')),
