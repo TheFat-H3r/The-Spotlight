@@ -1,0 +1,357 @@
+
+{% extends 'core/base2.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} | The Spotlight{% endblock %}
+
+{% block content %}
+
+<!-- Product information -->
+<section class="product product-info">
+    <div class="container">
+
+        <!-- Breadcrumb -->
+        <div class="blog-bradcrum">
+            <span><a href="{% url 'core:home' %}">Home</a></span>
+            <span class="devider">/</span>
+            <span><a href="{% url 'core:product_list' %}">Products</a></span>
+            <span class="devider">/</span>
+            <span><a>{{ product.name }}</a></span>
+        </div>
+
+        <div class="product-info-section">
+            <div class="row">
+
+                <!-- Product image gallery -->
+                <div class="col-md-6">
+                    <div class="product-info-img" data-aos="fade-right">
+
+                        <div class="swiper product-top">
+                            <div class="swiper-wrapper">
+
+                                {% if product.image %}
+                                    <div class="swiper-slide slider-top-img">
+                                        <img src="{{ product.image.url }}"
+                                             alt="{{ product.name }}">
+                                    </div>
+                                {% endif %}
+
+                                {% if product.image2 %}
+                                    <div class="swiper-slide slider-top-img">
+                                        <img src="{{ product.image2.url }}"
+                                             alt="{{ product.name }} - Image 2">
+                                    </div>
+                                {% endif %}
+
+                                {% if product.image3 %}
+                                    <div class="swiper-slide slider-top-img">
+                                        <img src="{{ product.image3.url }}"
+                                             alt="{{ product.name }} - Image 3">
+                                    </div>
+                                {% endif %}
+
+                                {% if not product.image and not product.image2 and not product.image3 %}
+                                    <div class="swiper-slide slider-top-img">
+                                        <img src="{% static 'core/images/homepage-one/product-img/product-img-14.webp' %}"
+                                             alt="Product image unavailable">
+                                    </div>
+                                {% endif %}
+
+                            </div>
+                        </div>
+
+                        <!-- Thumbnail gallery -->
+                        <div class="swiper product-bottom">
+                            <div class="swiper-wrapper">
+
+                                {% if product.image %}
+                                    <div class="swiper-slide slider-bottom-img">
+                                        <img src="{{ product.image.url }}"
+                                             alt="{{ product.name }}">
+                                    </div>
+                                {% endif %}
+
+                                {% if product.image2 %}
+                                    <div class="swiper-slide slider-bottom-img">
+                                        <img src="{{ product.image2.url }}"
+                                             alt="{{ product.name }} - Image 2">
+                                    </div>
+                                {% endif %}
+
+                                {% if product.image3 %}
+                                    <div class="swiper-slide slider-bottom-img">
+                                        <img src="{{ product.image3.url }}"
+                                             alt="{{ product.name }} - Image 3">
+                                    </div>
+                                {% endif %}
+
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Product information -->
+                <div class="col-md-6">
+                    <div class="product-info-content" data-aos="fade-left">
+
+                        {% if product.category %}
+                            <span class="wrapper-subtitle">
+                                {{ product.category.name }}
+                            </span>
+                        {% endif %}
+
+                        <h5>{{ product.name }}</h5>
+
+                        <!-- Ratings -->
+                        <div class="ratings">
+                            <span class="text">
+                                {{ product.rating_average|default:"0.0" }}/5
+                                ({{ product.rating_count }} Reviews)
+                            </span>
+                        </div>
+
+                        <!-- Price -->
+                        <div class="price">
+                            <span class="new-price">
+                                MUR {{ product.price }}
+                            </span>
+                        </div>
+
+                        <!-- Description -->
+                        <p class="content-paragraph">
+                            {{ product.description|default:"No description available."|truncatewords:40 }}
+                        </p>
+
+                        <hr>
+
+                        <!-- Availability -->
+                        <div class="product-availability">
+                            <span>Availability:</span>
+
+                            {% if product.is_available %}
+                                <span class="inner-text">
+                                    {{ product.stock }} Available
+                                </span>
+                            {% else %}
+                                <span class="inner-text">
+                                    Currently unavailable
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <hr>
+
+                        <!-- Quantity and cart -->
+                        {% if product.is_available %}
+                            <div class="product-quantity">
+                                <a href="{% url 'core:add_to_cart' product.slug %}" class="shop-btn">
+                                    <span>Add to Cart</span>
+                                </a>
+                            </div>
+                        {% endif %}
+
+                        <hr>
+
+                        <!-- Product details -->
+                        <div class="product-details">
+
+                            {% if product.category %}
+                                <p class="category">
+                                    Category:
+                                    <span class="inner-text">
+                                        {{ product.category.name }}
+                                    </span>
+                                </p>
+                            {% endif %}
+
+                            <p class="sku">
+                                Store:
+                                <span class="inner-text">
+                                    {{ product.store.name }}
+                                </span>
+                            </p>
+
+                        </div>
+
+                        <hr>
+
+                        <!-- Report item -->
+                        <div class="product-report">
+                            <a href="{% url 'core:report' product.slug product.store.slug %}"
+                               class="report"
+                               onclick="">
+                                <span>
+                                    <i class="fa-solid fa-triangle-exclamation"></i>
+                                    Report This Product
+                                </span>
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- Product description and details -->
+<section class="product product-description">
+    <div class="container">
+
+        <div class="product-detail-section">
+
+            <nav>
+                <div class="nav nav-tabs nav-item" id="nav-tab" role="tablist">
+
+                    <button class="nav-link active"
+                            id="nav-home-tab"
+                            data-bs-toggle="tab"
+                            data-bs-target="#nav-home"
+                            type="button"
+                            role="tab"
+                            aria-selected="true">
+                        Description
+                    </button>
+
+                    <button class="nav-link"
+                            id="nav-seller-tab"
+                            data-bs-toggle="tab"
+                            data-bs-target="#nav-seller"
+                            type="button"
+                            role="tab"
+                            aria-selected="false">
+                        Seller Info
+                    </button>
+
+                </div>
+            </nav>
+
+            <div class="tab-content tab-item" id="nav-tabContent">
+
+                <!-- Description -->
+                <div class="tab-pane fade show active"
+                     id="nav-home"
+                     role="tabpanel"
+                     aria-labelledby="nav-home-tab"
+                     tabindex="0">
+
+                    <div class="product-intro-section">
+                        <h5 class="intro-heading">Product Description</h5>
+
+                        <p class="product-details">
+                            {{ product.description|default:"No description provided."|linebreaksbr }}
+                        </p>
+                    </div>
+
+                </div>
+
+                <!-- Seller information -->
+                <div class="tab-pane fade"
+                     id="nav-seller"
+                     role="tabpanel"
+                     aria-labelledby="nav-seller-tab"
+                     tabindex="0">
+
+                    <div class="product-intro-section">
+                        <h5 class="intro-heading">Seller Information</h5>
+
+                        <p class="product-details">
+                            <p class="category">
+                                Store:
+                                <span class="inner-text">
+                                    {{ product.store.name }}
+                                </span>
+                            </p>
+                            <p class="category">
+                                Phone:
+                                <span class="inner-text">
+                                    {{ product.store.contact_phone }}
+                                </span>
+                            </p>
+                            <p class="category">
+                                Email:
+                                <span class="inner-text">
+                                    {{ product.store.contact_email }}
+                                </span>
+                            </p>
+                            
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- Related Products -->
+{% if related_products %}
+<section class="product weekly-sale product-weekly footer-padding">
+    <div class="container">
+
+        <div class="section-title">
+            <h5>Related Products</h5>
+        </div>
+
+        <div class="weekly-sale-section">
+            <div class="row g-5">
+
+                {% for Product in related_products %}
+
+                    <div class="col-lg-3 col-md-6">
+                        <div class="product-wrapper" data-aos="fade-up">
+
+                            <!-- Product image -->
+                            <div class="product-img">
+
+                                {% if product.image %}
+                                    <img src="{{ product.image.url }}"
+                                         alt="{{ product.name }}">
+                                {% else %}
+                                    <img src="{% static 'core/images/homepage-one/product-img/product-img-5.webp' %}"
+                                         alt="{{ product.name }}">
+                                {% endif %}
+
+                            </div>
+
+                            <!-- Product information -->
+                            <div class="product-info">
+
+                                <div class="product-description">
+
+                                    <a href="{% url 'core:product_detail' product.slug %}"
+                                       class="product-details">
+                                        {{ product.name }}
+                                    </a>
+
+                                    <div class="price">
+                                        <span class="new-price">
+                                            From {{ product.price }}
+                                        </span>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <div class="product-cart-btn">
+                                <a href="{% url 'core:add_to_cart' product.slug %}" class="product-btn">Add to cart</a>
+                                <a href="{% url 'core:product_detail' product.slug %}" class="product-btn">View Product</a>
+                            </div>
+
+                        </div>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}

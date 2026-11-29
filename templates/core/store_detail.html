@@ -1,0 +1,214 @@
+{% extends 'core/base2.html' %}
+{% load static %}
+
+{% block title %}{{ store.name }} | The Spotlight{% endblock %}
+
+{% block content %}
+
+    <!--------------- seller-sidebar-section--------------->
+    <section class="product product-sidebar seller-sidebar footer-padding">
+        <div class="container">
+            <div class="row g-5">
+                <div class="col-lg-12">
+                    <div class="seller-wrapper" data-aos="fade-up">
+                        <div class="seller-address">
+                            <div class="address email">
+                                <span>
+                                    <i class="fa-solid fa-envelope fs-4"></i>
+                                </span>
+                                <span class="inner-text">
+                                    <a href="mailto:{{ store.contact_email }}" class="__cf_email__">{{ store.contact_email }}</a>
+                                </span>
+                            </div>
+                            <div class="address tel">
+                                <span>
+                                    <i class="fa-solid fa-phone fs-4"></i>
+                                </span>
+                                <span class="inner-text">
+                                    {{ store.contact_phone }}
+                                </span>
+                            </div>
+                            <div class="address location">
+                                <span>
+                                    <i class="fa-solid fa-location-dot fs-4"></i>
+                                </span>
+                                <span class="inner-text">
+                                    {{ store.pickup_location }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="seller-info">
+                            <h2>{{ store.name }}</h2>
+                            {% if store.rating_average %}
+                            <div class="ratings">
+                                    {% for i in "12345" %}
+                                                {% if forloop.counter <= store.rating_average %}
+                                                    <i class="fa-solid fa-star" style="color: #FFA800; font-size: 14px;"></i>
+                                                {% else %}
+                                                    <i class="fa-regular fa-star" style="color: #FFA800; font-size: 14px;"></i>
+                                                {% endif %}
+                                            {% endfor %}
+                                    <span>({{ store.rating_average|floatformat:"1" }})</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="seller-details">
+                            <div class="seller-img">
+                                <img src="{{ store.logo.url }}" alt="img">
+                            </div>
+                            <div class="aurthor">
+                                <h5>{{ store.business_type }}</h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3">
+                    <div class="sidebar" data-aos="fade-right">
+                        <div class="sidebar-section">
+                            <div class="sidebar-wrapper">
+                                {% if products %}
+                                    <h5 class="wrapper-heading">Product Categories</h5>
+                                {% elif services %}
+                                    <h5 class="wrapper-heading">Service Categories</h5>
+                                {% else %}
+                                    <h5 class="wrapper-heading">Categories</h5>
+                                {% endif %}
+                                <div class="sidebar-item">
+                                    <ul class="sidebar-list">
+                                        {% for category in categories %}
+                                        <li class="list-unstyled p-2 rounded hover-category">
+                                            <i class="fa-solid fa-circle fs-6 text-secondary"></i>
+                                            <a href="?category={{ category.category_id }}"
+                                                class="fs-4 text-dark text-decoration-none">
+                                                {{ category.name }}
+                                            </a>
+                                        </li>
+                                        {% empty %}
+                                            <li>No categories available.</li>
+                                        {% endfor %}
+                                        
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                        </div>
+                        <div class="sidebar-shop-section">
+                            <span class="wrapper-subtitle">TRENDY</span>
+                            <h5 class="wrapper-heading">Best wireless Shoes</h5>
+                            <a href="product-sidebar.html" class="shop-btn deal-btn">Shop Now </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-9">
+                    <div class="product-sidebar-section" data-aos="fade-up">
+                        <div class="row g-5">
+                            <div class="col-lg-12">
+                                <div class="product-sorting-section">
+                                    <div class="result">
+                                        <p>
+                                            Showing
+                                            <span>{{ total_items }} results</span>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            {% for product in products %}
+                                <div class="col-lg-4 col-sm-6">
+                                    <div class="product-wrapper" data-aos="fade-up">
+
+                                        <div class="product-img">
+                                            {% if product.image %}
+                                                <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                                            {% endif %}
+                                        </div>
+
+                                        <div class="product-info">
+                                            <div class="product-description">
+                                                <a href="#" class="product-details">
+                                                    {{ product.name }}
+                                                </a>
+
+                                                <div class="price">
+                                                    <span class="new-price">
+                                                        {{ product.price }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="product-cart-btn">
+                                            <a href="#" class="product-btn">View Product</a>
+                                        </div>
+
+                                    </div>
+                                </div>
+                                {% if forloop.counter|divisibleby:6 and not forloop.last %}
+                                    <div class="col-lg-12">
+                                        <div class="product-deal-section" data-aos="fade-up">
+                                            <h5 class="wrapper-heading">Get the best deal for Headphones</h5>
+                                            <a href="product-sidebar.html" class="shop-btn">Shop Now</a>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+
+
+                            {% for service in services %}
+                                <div class="col-lg-4 col-sm-6">
+                                    <div class="product-wrapper" data-aos="fade-up">
+
+                                        <div class="product-img">
+                                            {% if service.image %}
+                                                <img src="{{ service.image.url }}" alt="{{ service.name }}">
+                                            {% endif %}
+                                        </div>
+
+                                        <div class="product-info">
+                                            <div class="product-description">
+                                                <a href="#" class="product-details">
+                                                    {{ service.name }}
+                                                </a>
+
+                                                <div class="price">
+                                                    <span class="new-price">
+                                                        MUR {{ service.starting_price }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="product-cart-btn">
+                                            <a href="#" class="product-btn">View Service</a>
+                                        </div>
+
+                                    </div>
+                                </div>
+                                {% if forloop.counter|divisibleby:6 and not forloop.last %}
+                                <div class="col-lg-12">
+                                    <div class="product-deal-section" data-aos="fade-up">
+                                        <h5 class="wrapper-heading">Get the best deal for Headphones</h5>
+                                        <a href="product-sidebar.html" class="shop-btn">Shop Now</a>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            {% endfor %}
+
+
+                            {% if not products and not services %}
+                                <div class="col-lg-12">
+                                    <p class="text-center">
+                                        No products or services available in this store yet.
+                                    </p>
+                                </div>
+                            {% endif %}
+                            
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!--------------- seller-sidebar-end--------------->
+
+{% endblock %}

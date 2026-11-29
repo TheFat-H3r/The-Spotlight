@@ -86,6 +86,7 @@ TEMPLATES = [
                 "transactions.context_processors.cart_count",
                 "shopkeeper.context_processors.vendor_dashboard_context",
                 "operations.context_processors.operations_sidebar_counts",
+                "core.context_processors.navbar_context",
             ],
         },
     },
@@ -146,7 +147,7 @@ SOCIALACCOUNT_QUERY_EMAIL = True
 SOCIALACCOUNT_AUTO_SIGNUP = True
 SOCIALACCOUNT_STORE_TOKENS = False
 
-LOGIN_URL = 'accounts:login'
+LOGIN_URL = '/login'
 LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = "/login/"
 

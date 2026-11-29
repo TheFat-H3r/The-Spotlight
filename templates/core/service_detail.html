@@ -1,0 +1,359 @@
+
+{% extends 'core/base2.html' %}
+{% load static %}
+
+{% block title %}{{ service.name }} | The Spotlight{% endblock %}
+
+{% block content %}
+
+<!-- Product information -->
+<section class="product product-info">
+    <div class="container">
+
+        <!-- Breadcrumb -->
+        <div class="blog-bradcrum">
+            <span><a href="{% url 'core:home' %}">Home</a></span>
+            <span class="devider">/</span>
+            <span><a href="{% url 'core:service_list' %}">Services</a></span>
+            <span class="devider">/</span>
+            <span><a>{{ service.name }}</a></span>
+        </div>
+
+        <div class="product-info-section">
+            <div class="row">
+
+                <!-- Product image gallery -->
+                <div class="col-md-6">
+                    <div class="product-info-img" data-aos="fade-right">
+
+                        <div class="swiper product-top">
+                            <div class="swiper-wrapper">
+
+                                {% if service.image %}
+                                    <div class="swiper-slide slider-top-img">
+                                        <img src="{{ service.image.url }}"
+                                             alt="{{ service.name }}">
+                                    </div>
+                                {% endif %}
+
+                                {% if service.image2 %}
+                                    <div class="swiper-slide slider-top-img">
+                                        <img src="{{ service.image2.url }}"
+                                             alt="{{ service.name }} - Image 2">
+                                    </div>
+                                {% endif %}
+
+                                {% if service.image3 %}
+                                    <div class="swiper-slide slider-top-img">
+                                        <img src="{{ service.image3.url }}"
+                                             alt="{{ service.name }} - Image 3">
+                                    </div>
+                                {% endif %}
+
+                                {% if not service.image and not service.image2 and not service.image3 %}
+                                    <div class="swiper-slide slider-top-img">
+                                        <img src="{% static 'core/images/homepage-one/product-img/product-img-14.webp' %}"
+                                             alt="Product image unavailable">
+                                    </div>
+                                {% endif %}
+
+                            </div>
+                        </div>
+
+                        <!-- Thumbnail gallery -->
+                        <div class="swiper product-bottom">
+                            <div class="swiper-wrapper">
+
+                                {% if service.image %}
+                                    <div class="swiper-slide slider-bottom-img">
+                                        <img src="{{ service.image.url }}"
+                                             alt="{{ service.name }}">
+                                    </div>
+                                {% endif %}
+
+                                {% if service.image2 %}
+                                    <div class="swiper-slide slider-bottom-img">
+                                        <img src="{{ service.image2.url }}"
+                                             alt="{{ service.name }} - Image 2">
+                                    </div>
+                                {% endif %}
+
+                                {% if service.image3 %}
+                                    <div class="swiper-slide slider-bottom-img">
+                                        <img src="{{ service.image3.url }}"
+                                             alt="{{ service.name }} - Image 3">
+                                    </div>
+                                {% endif %}
+
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Product information -->
+                <div class="col-md-6">
+                    <div class="product-info-content" data-aos="fade-left">
+
+                        {% if service.category %}
+                            <span class="wrapper-subtitle">
+                                {{ service.category.name }}
+                            </span>
+                        {% endif %}
+
+                        <h5>{{ service.name }}</h5>
+
+                        <!-- Ratings -->
+                        <div class="ratings">
+                            <span class="text">
+                                {{ service.rating_average|default:"0.0" }}/5
+                                ({{ service.rating_count }} Reviews)
+                            </span>
+                        </div>
+
+                        <!-- Price -->
+                        <div class="price">
+                            <span class="new-price">
+                                MUR {{ service.starting_price }}
+                            </span>
+                        </div>
+
+                        <!-- Description -->
+                        <p class="content-paragraph">
+                            {{ service.description|default:"No description available."|truncatewords:40 }}
+                        </p>
+
+                        <hr>
+
+                        <!-- Availability -->
+                        <div class="product-availability">
+                            <span>Availability:</span>
+
+                            {% if service.is_available %}
+                                <span class="inner-text">
+                                    {{ service.stock }} Available
+                                </span>
+                            {% else %}
+                                <span class="inner-text">
+                                    Currently unavailable
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <hr>
+
+                        <!-- Quantity and cart -->
+                        {% if service.is_available %}
+                            <div class="product-quantity">
+                                <a href="{% url 'core:create-booking' service.slug service.store.slug %}" class="shop-btn">
+                                    <span>Book Now</span>
+                                </a>
+                            </div>
+                        {% endif %}
+
+                        <hr>
+
+                        <!-- Product details -->
+                        <div class="product-details">
+
+                            {% if service.category %}
+                                <p class="category">
+                                    Category:
+                                    <span class="inner-text">
+                                        {{ service.category.name }}
+                                    </span>
+                                </p>
+                            {% endif %}
+
+                            <p class="sku">
+                                Store:
+                                <span class="inner-text">
+                                    {{ service.store.name }}
+                                </span>
+                            </p>
+
+                        </div>
+
+                        <hr>
+
+                        <!-- Report item -->
+                        <div class="product-report">
+                            <a href="{% url 'core:report' service.slug service.store.slug %}"
+                               class="report"
+                               onclick="">
+                                <span>
+                                    <i class="fa-solid fa-triangle-exclamation"></i>
+                                    Report This Service
+                                </span>
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- Product description and details -->
+<section class="product product-description">
+    <div class="container">
+
+        <div class="product-detail-section">
+
+            <nav>
+                <div class="nav nav-tabs nav-item" id="nav-tab" role="tablist">
+
+                    <button class="nav-link active"
+                            id="nav-home-tab"
+                            data-bs-toggle="tab"
+                            data-bs-target="#nav-home"
+                            type="button"
+                            role="tab"
+                            aria-selected="true">
+                        Description
+                    </button>
+
+                    <button class="nav-link"
+                            id="nav-seller-tab"
+                            data-bs-toggle="tab"
+                            data-bs-target="#nav-seller"
+                            type="button"
+                            role="tab"
+                            aria-selected="false">
+                        Seller Info
+                    </button>
+
+                </div>
+            </nav>
+
+            <div class="tab-content tab-item" id="nav-tabContent">
+
+                <!-- Description -->
+                <div class="tab-pane fade show active"
+                     id="nav-home"
+                     role="tabpanel"
+                     aria-labelledby="nav-home-tab"
+                     tabindex="0">
+
+                    <div class="product-intro-section">
+                        <h5 class="intro-heading">Product Description</h5>
+
+                        <p class="product-details">
+                            {{ service.description|default:"No description provided."|linebreaksbr }}
+                        </p>
+                    </div>
+
+                </div>
+
+                <!-- Seller information -->
+                <div class="tab-pane fade"
+                     id="nav-seller"
+                     role="tabpanel"
+                     aria-labelledby="nav-seller-tab"
+                     tabindex="0">
+
+                    <div class="product-intro-section">
+                        <h5 class="intro-heading">Seller Information</h5>
+
+                        <p class="product-details">
+                            <p class="category">
+                                Store:
+                                <span class="inner-text">
+                                    {{ service.store.name }}
+                                </span>
+                            </p>
+                            <p class="category">
+                                Phone:
+                                <span class="inner-text">
+                                    {{ service.store.contact_phone }}
+                                </span>
+                            </p>
+                            <p class="category">
+                                Email:
+                                <span class="inner-text">
+                                    {{ service.store.contact_email }}
+                                </span>
+                            </p>
+                            
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- Related services -->
+{% if related_services %}
+<section class="product weekly-sale product-weekly footer-padding">
+    <div class="container">
+
+        <div class="section-title">
+            <h5>Related Services</h5>
+        </div>
+
+        <div class="weekly-sale-section">
+            <div class="row g-5">
+
+                {% for service in related_services %}
+
+                    <div class="col-lg-3 col-md-6">
+                        <div class="product-wrapper" data-aos="fade-up">
+
+                            <!-- Service image -->
+                            <div class="product-img">
+
+                                {% if service.image %}
+                                    <img src="{{ service.image.url }}"
+                                         alt="{{ service.name }}">
+                                {% else %}
+                                    <img src="{% static 'core/images/homepage-one/product-img/product-img-5.webp' %}"
+                                         alt="{{ service.name }}">
+                                {% endif %}
+
+                            </div>
+
+                            <!-- Service information -->
+                            <div class="product-info">
+
+                                <div class="product-description">
+
+                                    <a href="{% url 'core:service_detail' service.slug %}"
+                                       class="product-details">
+                                        {{ service.name }}
+                                    </a>
+
+                                    <div class="price">
+                                        <span class="new-price">
+                                            From {{ service.starting_price }}
+                                        </span>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <div class="product-cart-btn">
+                                <a href="{% url 'core:service_detail' service.slug %}"
+                                   class="product-btn">
+                                    View Service
+                                </a>
+                            </div>
+
+                        </div>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends 'core/base2.html' %}
+{% load static %}
+
+{% block title %}All Stores | The Spotlight{% endblock %}
+
+{% block content %}
+
+    <!--------------- blog-tittle-section---------------->
+    <section class="blog about-blog">
+        <div class="container">
+            <div class="blog-bradcrum">
+                <span><a href="{% url 'core:home' %}">Home</a></span>
+                <span class="devider">/</span>
+                <span><a href="#">Sellers</a></span>
+            </div>
+            <div class="blog-heading about-heading">
+                <h1 class="heading">All Seller</h1>
+            </div>
+        </div>
+    </section>
+    <!--------------- blog-tittle-section-end---------------->
+
+    <!--------------- Seller-section---------------->
+    <section class="product sellers footer-padding">
+        <div class="container">
+            <div class="seller-section">
+                <div class="row g-5">
+                    {% for store in stores %}
+                    <div class="col-md-6">
+                        <div class="seller-wrapper" data-aos="fade-right">
+                            <div class="seller-info">
+                                <h5>{{ store.name }}</h5>
+                                <div class="ratings">
+                                    {% for i in "12345" %}
+                                                {% if forloop.counter <= store.rating_average %}
+                                                    <i class="fa-solid fa-star" style="color: #FFA800; font-size: 14px;"></i>
+                                                {% else %}
+                                                    <i class="fa-regular fa-star" style="color: #FFA800; font-size: 14px;"></i>
+                                                {% endif %}
+                                            {% endfor %}
+                                    <span>{{ store.rating_average|floatformat:"1" }}</span>
+                                </div>
+                                <div class="seller-address">
+                                    <div class="address email">
+                                        <span>
+                                            <i class="fa-solid fa-envelope fs-4"></i>
+                                        </span>
+                                        <span class="inner-text">
+                                            <a href="mailto:{{ store.contact_email }}" class="__cf_email__">{{ store.contact_email }}</a>
+                                        </span>
+                                    </div>
+                                    <div class="address tel">
+                                        <span>
+                                            <i class="fa-solid fa-phone fs-4"></i>
+                                        </span>
+                                        <span class="inner-text">
+                                            {{ store.contact_phone }}
+                                        </span>
+                                    </div>
+                                    <div class="address location">
+                                        <span>
+                                            <i class="fa-solid fa-location-dot fs-4"></i>
+                                        </span>
+                                        <span class="inner-text">
+                                            {{ store.pickup_location }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <a href="{% url 'core:store_detail' store.slug %}" class="shop-btn">Visit store</a>
+                            </div>
+                            <div class="seller-details">
+                                <div class="seller-img">
+                                    <img src="{{ store.logo.url }}" alt="img">
+                                </div>
+                                <div class="aurthor">
+                                    <h5>{{ store.business_type }}</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted">No stores are available at the moment.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </section>
+    <!--------------- Seller-section-end---------------->
+{% endblock %}
