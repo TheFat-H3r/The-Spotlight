@@ -14,20 +14,25 @@
   }
 }
 /* google-font */
-* {
+*,
+*::before,
+*::after {
   margin: 0;
   padding: 0;
-  box-sizing: inherit;
+  box-sizing: border-box;
 }
 
 html {
   font-size: 10px;
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 body {
   margin: 0;
   padding: 0;
-  box-sizing: border-box;
+  max-width: 100%;
+  overflow-x: hidden;
   font-family: "Poppins", sans-serif;
   background: #f8f8f8;
 }
@@ -4024,41 +4029,68 @@ table .ticket-row:hover {
   justify-content: center;
   gap: 0px;
 }
+
 .login-section .review-form {
-  width: 51.2rem;
-  height: 63rem;
+  width: 100%;
+  max-width: 51.2rem;
+  height: auto;
+  min-height: 63rem;
   background-color: #FFFFFF;
   padding: 4rem;
   border-radius: 0.5rem;
+  box-sizing: border-box;
+  overflow: hidden;
 }
+
 .login-section .review-form .comment-title {
   text-align: center;
-  margin-top: 5rem;
+  margin-top: 1rem;
+  margin-bottom: 2.5rem;
 }
+
 .login-section .review-form .review-inner-form {
   display: block;
   width: 100%;
 }
+
+.login-section .review-form .alert {
+  font-size: 1.4rem;
+  line-height: 1.45;
+  padding: 1.1rem 1.4rem;
+  border-radius: 0.5rem;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
 .login-section .review-form .shop-btn {
   width: 100%;
   margin: 0 0 2rem 0;
 }
+
 .login-section .review-form .shop-btn::after {
   display: none;
 }
+
 .login-section .review-form .shop-account {
   color: #797979;
   font-size: 1.3rem;
 }
+
 .login-section .review-form .shop-account a {
   font-size: 1.3rem;
   margin-left: 0.5rem;
   font-weight: 400;
 }
-@media (max-width:767px) {
+
+@media (max-width: 767px) {
   .login-section .review-form {
-    padding: 2rem;
-    height: auto;
+    padding: 2.4rem 2rem;
+    min-height: auto;
+  }
+
+  .login-section .checkbox {
+    flex-wrap: wrap;
+    gap: 1rem;
   }
 }
 
@@ -4092,36 +4124,90 @@ table .ticket-row:hover {
 }
 
 .account-section .review-form {
-  width: 57.2rem;
-  height: 79.1rem;
+  width: 100%;
+  max-width: 57.2rem;
+  height: auto;
+  min-height: 75rem;
+  box-sizing: border-box;
+  overflow: hidden;
 }
+
 .account-section .account-inner-form {
   display: flex;
   flex-direction: row;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   gap: 2rem;
   margin-bottom: 2rem;
 }
+
 .account-section .account-inner-form .review-form-name {
   width: 100%;
-}
-.account-section .city-inner-form {
   margin-bottom: 0;
 }
-.account-section .address-form {
-  margin: 2rem 0;
+
+.account-section .review-form-name {
+  margin-bottom: 2rem;
 }
-@media (max-width:767px) {
+
+.account-section .role-notice {
+  background: rgba(247, 193, 139, 0.14);
+  border: 1px solid rgba(247, 193, 139, 0.45);
+  border-radius: 0.6rem;
+  padding: 1.1rem 1.4rem;
+  font-size: 1.35rem;
+  line-height: 1.45;
+  color: #232532;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.account-section .role-notice i {
+  color: #f7c18b;
+  margin-top: 0.25rem;
+}
+
+.account-section .checkbox-item {
+  align-items: flex-start;
+}
+
+.account-section .checkbox-item input[type="checkbox"] {
+  margin-top: 0.35rem;
+  flex-shrink: 0;
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.account-section .checkbox-item .remember {
+  font-size: 1.35rem;
+  line-height: 1.45;
+}
+
+.account-section .checkbox-item .remember a {
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: #232532;
+  text-decoration: underline;
+}
+
+.account-section .checkbox-item .remember a:hover {
+  color: #f7c18b;
+}
+
+@media (max-width: 767px) {
   .account-section .review-form {
-    padding: 2rem;
-    height: auto;
+    padding: 2.4rem 2rem;
+    min-height: auto;
   }
+
   .account-section .account-inner-form {
     flex-direction: column;
+    gap: 2rem;
   }
+
   .account-section .checkbox-item {
-    margin: 1rem;
+    margin: 0;
   }
 }
 

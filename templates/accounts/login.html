@@ -1,5 +1,4 @@
-
-{% extends 'core/base2.html' %}
+{% extends 'core/base.html' %}
 {% load static %}
 {% load socialaccount %}
 
@@ -31,7 +30,7 @@
                     <!-- Django Messages -->
                     {% if messages %}
                         {% for message in messages %}
-                            <div class="alert alert-danger mb-3">
+                            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} mb-3" role="alert">
                                 {{ message }}
                             </div>
                         {% endfor %}
@@ -46,7 +45,7 @@
                             <!-- Email Address -->
                             <div class="review-form-name">
                                 <label for="username" class="form-label">
-                                    Email Address**
+                                    Email Address*
                                 </label>
                                 <input
                                     type="email"
@@ -75,7 +74,7 @@
                             <!-- Remember Me and Forgot Password -->
                             <div class="review-form-name checkbox">
 
-                                <div class="checkbox-item">
+                                <label for="remember_me" class="checkbox-item mb-0" style="cursor: pointer;">
                                     <input
                                         type="checkbox"
                                         id="remember_me"
@@ -85,7 +84,7 @@
                                     <span class="address">
                                         Remember this device
                                     </span>
-                                </div>
+                                </label>
 
                                 <div class="forget-pass">
                                     <a href="{% url 'accounts:password_reset' %}">

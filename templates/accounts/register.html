@@ -1,5 +1,4 @@
-
-{% extends 'core/base2.html' %}
+{% extends 'core/base.html' %}
 {% load static %}
 {% load socialaccount %}
 
@@ -7,22 +6,13 @@
 
 {% block content %}
 
-    <!--------------- login-section--------------->
+    <!--------------- register-section --------------->
     <section class="login account footer-padding">
         <div class="container">
             <div class="login-section account-section">
                 <div class="review-form">
 
                     <h5 class="comment-title">Create Account</h5>
-
-                    <!-- Django Messages -->
-                    {% if messages %}
-                        {% for message in messages %}
-                            <div class="alert alert-danger mb-3">
-                                {{ message }}
-                            </div>
-                        {% endfor %}
-                    {% endif %}
 
                     <!-- Google Registration -->
                     <div class="review-form-name mb-3">
@@ -37,9 +27,27 @@
                         <span>Or register with email</span>
                     </div>
 
+                    <!-- Django Messages -->
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} mb-3" role="alert">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
                     <!-- Registration Form -->
                     <form method="POST" action="{% url 'accounts:register' %}">
                         {% csrf_token %}
+                        <input type="hidden" name="role" value="customer">
+
+                        <!-- Customer Account Info Banner -->
+                        <div class="review-form-name role-notice">
+                            <i class="fa-solid fa-store"></i>
+                            <span>
+                                All accounts start as a <strong>Customer</strong> so you can shop and book right away. Want to sell or offer services? You can <strong>create a store anytime</strong> from your profile dashboard.
+                            </span>
+                        </div>
 
                         <!-- Full Name -->
                         <div class="review-form-name">
@@ -77,26 +85,10 @@
                                     name="phone"
                                     value="{{ phone|default:'' }}"
                                     class="form-control"
-                                    placeholder="+1234567890"
+                                    placeholder="+230 5000 0000"
                                     required>
                             </div>
 
-                        </div>
-
-                        <!-- Account Role -->
-                        <div class="review-form-name">
-                            <label for="role" class="form-label">Register as a*</label>
-                            <select id="role" name="role" class="form-select">
-                                <option value="customer"
-                                    {% if role == 'customer' or not role %}selected{% endif %}>
-                                    Customer
-                                </option>
-
-                                <option value="vendor"
-                                    {% if role == 'vendor' %}selected{% endif %}>
-                                    Vendor
-                                </option>
-                            </select>
                         </div>
 
                         <!-- Password -->
@@ -121,18 +113,21 @@
                                 name="confirm_password"
                                 class="form-control"
                                 placeholder="Repeat your password"
+                                minlength="8"
                                 required>
                         </div>
 
-                        <!-- Terms and Conditions -->
+                        <!-- Terms & Conditions + Privacy Policy -->
                         <div class="review-form-name checkbox">
-                            <div class="checkbox-item">
-                                <input type="checkbox" id="terms" required>
+                            <label for="terms" class="checkbox-item mb-0" style="cursor: pointer;">
+                                <input type="checkbox" id="terms" name="agree_terms" required>
                                 <p class="remember">
-                                    I agree to all terms and conditions of
-                                    <span class="inner-text">The Spotlight.</span>
+                                    I agree to <span class="inner-text">The Spotlight's</span>
+                                    <a href="{% url 'core:terms' %}" target="_blank" rel="noopener">Terms &amp; Conditions</a>
+                                    and
+                                    <a href="{% url 'core:privacy' %}" target="_blank" rel="noopener">Privacy Policy</a>.*
                                 </p>
-                            </div>
+                            </label>
                         </div>
 
                         <!-- Submit -->
@@ -154,6 +149,6 @@
             </div>
         </div>
     </section>
-    <!--------------- login-section-end --------------->
+    <!--------------- register-section-end --------------->
 
 {% endblock %}
