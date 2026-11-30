@@ -177,14 +177,12 @@
                     
                     <!-- Left: Mobile 3-Line Menu Toggle + Logo -->
                     <div class="d-flex align-items-center gap-2 flex-shrink-0">
-                        <!-- Three-Line Menu Toggle (Visible on mobile/tablet < lg) -->
                         <button class="mobile-menu-toggle d-inline-flex d-lg-none" type="button"
                             data-bs-toggle="offcanvas" data-bs-target="#offcanvasMobileNav"
                             aria-controls="offcanvasMobileNav" aria-label="Open menu">
                             <i class="fa-solid fa-bars-staggered fa-lg" style="color: #000;"></i>
                         </button>
 
-                        <!-- Logo -->
                         <div class="logo">
                             <a href="{% url 'core:home' %}">
                                 <img src="{% static 'img/logo-white-small.png' %}" alt="The Spotlight Logo">
@@ -192,6 +190,7 @@
                         </div>
                     </div>
 
+                    <!-- Center: All Categories + Global Navigation Links -->
                     <div class="header-nav d-none d-lg-flex align-items-center flex-grow-1 justify-content-center gap-3">
                         
                         <!-- All Categories Dropdown -->
@@ -210,7 +209,7 @@
                                         <a href="{% url 'core:category_detail' category.slug %}">
                                             <div class="dropdown-item">
                                                 <div class="dropdown-list-item">
-                                                <span class="dropdown-text">{{ category.name }}</span>
+                                                    <span class="dropdown-text">{{ category.name }}</span>
                                                 </div>
                                                 <div class="drop-down-list-icon">
                                                     <span><i class="fa-solid fa-chevron-right"></i></span>
@@ -229,72 +228,36 @@
                             </div>
                         </div>
 
-                        <!-- Primary Links -->
+                        <!-- Global Primary Links -->
                         <div class="header-nav-menu">
                             <ul class="menu-list d-flex align-items-center gap-3 mb-0">
-                                <li>
-                                    <a href="{% url 'core:home' %}">
-                                        <span class="list-text">Home</span>
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="{% url 'core:store_list' %}">
-                                        <span class="list-text">Stores</span>
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="{% url 'core:product_list' %}">
-                                        <span class="list-text">Products</span>
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="{% url 'core:service_list' %}">
-                                        <span class="list-text">Services</span>
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="{% url 'core:faq' %}">
-                                        <span class="list-text">Support</span>
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="{% url 'core:about' %}">
-                                        <span class="list-text">About</span>
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="{% url 'core:contact' %}">
-                                        <span class="list-text">Contact</span>
-                                    </a>
-                                </li>
-                                {% if not user.is_authenticated %}
-                                <li>
-                                    <a href="{% url 'accounts:login' %}">
-                                        <span class="list-text">Login</span>
-                                    </a>
-                                </li>
+                                <li><a href="{% url 'core:home' %}"><span class="list-text">Home</span></a></li>
+                                <li><a href="{% url 'core:store_list' %}"><span class="list-text">Stores</span></a></li>
+                                <li><a href="{% url 'core:product_list' %}"><span class="list-text">Products</span></a></li>
+                                <li><a href="{% url 'core:service_list' %}"><span class="list-text">Services</span></a></li>
+                                <li><a href="{% url 'core:faq' %}"><span class="list-text">Support</span></a></li>
+                                <li><a href="{% url 'core:contact' %}"><span class="list-text">Contact</span></a></li>
+                                <li><a href="{% url 'core:about' %}"><span class="list-text">About</span></a></li>
+                                {% if not request.user.is_authenticated %}
+                                <li><a href="{% url 'accounts:login' %}"><span class="list-text">Login</span></a></li>
                                 {% endif %}
                             </ul>
                         </div>
                     </div>
 
-                    <!-- Right: Search Popup Trigger + Conditional (Cart & Dashboard vs. Become a Vendor) -->
+                    <!-- Right: Search + Cart + Auth/Vendor Actions -->
                     <div class="header-cart-items d-flex align-items-center gap-3 flex-shrink-0">
                         
-                        <!-- Search Popup Trigger (Always visible on Desktop & Mobile) -->
+                        <!-- Search Popup Trigger -->
                         <div class="header-search">
                             <button class="header-search-btn" onclick="modalAction('.search')" type="button" aria-label="Search">
-                                <span>
-                                    <i class="fa-solid fa-magnifying-glass" style="color: #000;"></i>
-                                </span>
+                                <span><i class="fa-solid fa-magnifying-glass" style="color: #000;"></i></span>
                             </button>
                             <div class="modal-wrapper search">
                                 <div onclick="modalAction('.search')" class="anywhere-away"></div>
                                 <div class="modal-main">
                                     <div class="wrapper-close-btn" onclick="modalAction('.search')">
-                                        <span>
-                                            <i class="fa-solid fa-xmark text-danger"></i>
-                                        </span>
+                                        <span><i class="fa-solid fa-xmark text-danger"></i></span>
                                     </div>
                                     <div class="wrapper-main">
                                         <form action="{% url 'core:product_list' %}" method="get" class="search-section">
@@ -308,77 +271,96 @@
                             </div>
                         </div>
 
-                        <!-- Conditional Auth Toggle -->
-                        {% if user.is_authenticated %}
-                            <!-- Cart -->
-                            <div class="header-cart">
-                                <a href="{% url 'transactions:cart_detail' %}" class="cart-item">
-                                    <i class="fa-solid fa-cart-shopping list-text shop-text" style="color: #000;"></i>
-                                    {% if navbar_cart_count > 0 %}
-                                        <span id="cart-badge"
-                                            class="position-absolute top-0 start-100 translate-middle badge rounded-pill cart-badge">
+                        <!-- Cart Dropdown (Always Available) -->
+                        <div class="header-cart">
+                            <a href="{% url 'transactions:cart_detail' %}" class="cart-item">
+                                <i class="fa-solid fa-cart-shopping list-text shop-text" style="color: #000;"></i>
+                                {% if navbar_cart_count > 0 %}
+                                    <span id="cart-badge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill cart-badge">
                                         {% if navbar_cart_count > 99 %}99+{% else %}{{ navbar_cart_count }}{% endif %}
                                         <span class="visually-hidden">items in cart</span>
-                                        </span>
-                                    {% endif %}
-                                </a>
-                                <div class="cart-submenu">
-                                    <div class="cart-wrapper-item">
-                                        {% for item in navbar_cart_items %}
-                                        <div class="wrapper">
-                                            <div class="wrapper-item">
-                                                <div class="wrapper-img">
-                                                    {% if item.product.image %}
-                                                        <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
-                                                    {% else %}
-                                                        <img src="{% static 'core/images/homepage-one/product-img/product-img-1.webp' %}" alt="{{ item.product.name }}">
-                                                    {% endif %}
-                                                </div>
-                                                <div class="wrapper-content">
-                                                    <h5 class="wrapper-title">{{ item.product.name }}</h5>
-                                                    <div class="price">
-                                                        <p class="new-price">MUR {{ item.product.price|floatformat:2 }} &times; {{ item.quantity }}</p>
-                                                    </div>
+                                    </span>
+                                {% endif %}
+                            </a>
+                            <div class="cart-submenu">
+                                <div class="cart-wrapper-item">
+                                    {% for item in navbar_cart_items %}
+                                    <div class="wrapper">
+                                        <div class="wrapper-item">
+                                            <div class="wrapper-img">
+                                                {% if item.product.image %}
+                                                    <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+                                                {% else %}
+                                                    <img src="{% static 'core/images/homepage-one/product-img/product-img-1.webp' %}" alt="{{ item.product.name }}">
+                                                {% endif %}
+                                            </div>
+                                            <div class="wrapper-content">
+                                                <h5 class="wrapper-title">{{ item.product.name }}</h5>
+                                                <div class="price">
+                                                    <p class="new-price">MUR {{ item.product.price|floatformat:2 }} &times; {{ item.quantity }}</p>
                                                 </div>
                                             </div>
                                         </div>
-                                        {% empty %}
-                                        <div class="p-3 text-center">
-                                            <p class="mb-0 text-muted small">Your cart is currently empty.</p>
-                                        </div>
-                                        {% endfor %}
                                     </div>
-                                    <div class="cart-wrapper-section">
-                                        <div class="wrapper-line"></div>
-                                        <div class="wrapper-subtotal">
-                                            <h5 class="wrapper-title">Subtotal</h5>
-                                            <h5 class="wrapper-title">MUR {{ navbar_cart_subtotal|floatformat:2 }}</h5>
-                                        </div>
-                                        <div class="cart-btn">
-                                            <a href="{% url 'transactions:cart_detail' %}" class="shop-btn view-btn">View Cart</a>
-                                            <a href="{% url 'transactions:checkout' %}" class="shop-btn checkout-btn">Checkout Now</a>
-                                        </div>
+                                    {% empty %}
+                                    <div class="p-3 text-center">
+                                        <p class="mb-0 text-muted small">Your cart is currently empty.</p>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                <div class="cart-wrapper-section">
+                                    <div class="wrapper-line"></div>
+                                    <div class="wrapper-subtotal">
+                                        <h5 class="wrapper-title">Subtotal</h5>
+                                        <h5 class="wrapper-title">MUR {{ navbar_cart_subtotal|floatformat:2 }}</h5>
+                                    </div>
+                                    <div class="cart-btn">
+                                        <a href="{% url 'transactions:cart_detail' %}" class="shop-btn view-btn">View Cart</a>
+                                        <a href="{% url 'transactions:checkout' %}" class="shop-btn checkout-btn">Checkout Now</a>
                                     </div>
                                 </div>
                             </div>
+                        </div>
 
-                            <!-- View My Dashboard Button -->
-                            <div class="header-vendor-btn d-none d-sm-block">
-                                <a href="{% url 'accounts:user_profile' %}" class="shop-btn">                         
-                                    <i class="fa-solid fa-user list-text shop-text"></i>
-                                </a>
-                            </div>
+                        <!-- Authenticated User Dropdown vs. Guest Become a Vendor -->
+                        {% if request.user.is_authenticated %}
+                            <div class="dropdown">
+                                <button class="btn p-0 border-0 bg-transparent d-flex align-items-center" type="button" id="userAccountDropdown" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account Menu">
+                                    <i class="fa-solid fa-user fa-lg" style="color: #000;"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="userAccountDropdown">
+                                    <li><a class="dropdown-item" href="{% url 'accounts:user_profile' %}">My Profile</a></li>
 
-                            <!-- User Profile Icon (Mobile fallback when button is hidden on xs) -->
-                            <div class="header-user d-sm-none">
-                                <a href="{% url 'accounts:user_profile' %}" aria-label="View My Dashboard">
-                                    <span>
-                                        <i class="fa-solid fa-user" style="color: #000;"></i>
-                                    </span>
-                                </a>
+                                    {% if request.user.role == 'customer' %}
+                                        <li><a class="dropdown-item" href="{% url 'transactions:customer-orders' %}">My Orders</a></li>
+                                        <li><a class="dropdown-item" href="{% url 'transactions:customer-bookings' %}">My Bookings</a></li>
+                                    {% endif %}
+
+                                    {% if request.user.role == 'vendor' %}
+                                        <li><a class="dropdown-item" href="{% url 'shopkeeper:home' %}">Manage Shop</a></li>
+                                    {% endif %}
+
+                                    {% if request.user.role == 'admin' %}
+                                        <li><a class="dropdown-item" href="{% url 'operations:admin-home' %}">Admin Dashboard</a></li>
+                                    {% endif %}
+
+                                    {% if request.user.role == 'customer' or request.user.role == 'vendor' %}
+                                        {% if store.customer != request.user %}
+                                            <li><a class="dropdown-item" href="{% url 'accounts:become_vendor' %}">Become a Vendor</a></li>
+                                        {% endif %}
+                                    {% endif %}
+
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <form action="{% url 'accounts:logout' %}" method="post" class="m-0">
+                                            {% csrf_token %}
+                                            <button type="submit" class="dropdown-item text-danger">Log Out</button>
+                                        </form>
+                                    </li>
+                                </ul>
                             </div>
                         {% else %}
-                            <!-- Become a Vendor Button -->
+                            <!-- Become a Vendor Button (Guest Users) -->
                             <div class="header-vendor-btn d-none d-sm-block">
                                 <a href="{% url 'accounts:become_vendor' %}" class="shop-btn">
                                     <span class="list-text shop-text">Become a Vendor</span>
@@ -404,24 +386,22 @@
                     <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
                 </div>
 
-                <!-- Mobile Search Trigger (Opens same search popup) -->
+                <!-- Mobile Search Trigger -->
                 <div class="header-input mb-3" onclick="modalAction('.search')" data-bs-dismiss="offcanvas" style="cursor: pointer;">
                     <input type="text" placeholder="Search..." readonly style="color: #000; cursor: pointer;">
-                    <span>
-                        <i class="fa-solid fa-magnifying-glass" style="color: #000;"></i>
-                    </span>
+                    <span><i class="fa-solid fa-magnifying-glass" style="color: #000;"></i></span>
                 </div>
 
-                <!-- Mobile Navigation Links -->
+                <!-- Mobile Global Navigation Links -->
                 <ul class="list-unstyled d-flex flex-column gap-2 mb-4">
                     <li><a href="{% url 'core:home' %}" class="fw-semibold text-decoration-none d-block py-1">Home</a></li>
                     <li><a href="{% url 'core:store_list' %}" class="fw-semibold text-decoration-none d-block py-1">Stores</a></li>
                     <li><a href="{% url 'core:product_list' %}" class="fw-semibold text-decoration-none d-block py-1">Products</a></li>
                     <li><a href="{% url 'core:service_list' %}" class="fw-semibold text-decoration-none d-block py-1">Services</a></li>
                     <li><a href="{% url 'core:faq' %}" class="fw-semibold text-decoration-none d-block py-1">Support</a></li>
-                    <li><a href="{% url 'core:about' %}" class="fw-semibold text-decoration-none d-block py-1">About</a></li>
                     <li><a href="{% url 'core:contact' %}" class="fw-semibold text-decoration-none d-block py-1">Contact</a></li>
-                    {% if not user.is_authenticated %}
+                    <li><a href="{% url 'core:about' %}" class="fw-semibold text-decoration-none d-block py-1">About</a></li>
+                    {% if not request.user.is_authenticated %}
                     <li><a href="{% url 'accounts:login' %}" class="fw-semibold text-decoration-none d-block py-1">Login</a></li>
                     {% endif %}
                 </ul>
@@ -458,11 +438,36 @@
                     </ul>
                 </div>
 
-                <!-- Mobile Conditional Footer CTA -->
-                {% if user.is_authenticated %}
+                <!-- Mobile Account / Vendor Footer Actions -->
+                {% if request.user.is_authenticated %}
                     <div class="d-flex flex-column gap-2">
-                        <a href="{% url 'accounts:user_profile' %}" class="shop-btn text-center">View My Dashboard</a>
+                        <a href="{% url 'accounts:user_profile' %}" class="shop-btn text-center">My Profile</a>
+
+                        {% if request.user.role == 'customer' %}
+                            <a href="{% url 'transactions:my_orders' %}" class="shop-btn text-center">My Orders</a>
+                            <a href="{% url 'transactions:customer-bookings' %}" class="shop-btn text-center">My Bookings</a>
+                        {% endif %}
+
+                        {% if request.user.role == 'vendor' %}
+                            <a href="{% url 'shopkeeper:home' %}" class="shop-btn text-center">Manage Shop</a>
+                        {% endif %}
+
+                        {% if request.user.role == 'admin' %}
+                            <a href="{% url 'operations:admin-home' %}" class="shop-btn text-center">Admin Dashboard</a>
+                        {% endif %}
+
+                        {% if request.user.role == 'customer' or request.user.role == 'vendor' %}
+                            {% if store.customer != request.user %}
+                                <a href="{% url 'accounts:become_vendor' %}" class="shop-btn text-center">Become a Vendor</a>
+                            {% endif %}
+                        {% endif %}
+
                         <a href="{% url 'transactions:cart_detail' %}" class="shop-btn text-center">Cart {% if navbar_cart_count %}({{ navbar_cart_count }}){% endif %}</a>
+
+                        <form action="{% url 'accounts:logout' %}" method="post" class="m-0">
+                            {% csrf_token %}
+                            <button type="submit" class="shop-btn text-center w-100 border-0 text-danger">Log Out</button>
+                        </form>
                     </div>
                 {% else %}
                     <a href="{% url 'accounts:become_vendor' %}" class="shop-btn text-center">
