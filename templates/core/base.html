@@ -27,6 +27,7 @@
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" />
 
+    {% block extra_css %}{% endblock %}
     <style>
         .footer {
             background: url("{% static 'core/images/homepage-one/footer-bg.webp' %}");
@@ -162,6 +163,90 @@
         justify-content: center;
     }
 
+    /* Disable hover trigger so it opens strictly on click */
+    .user-dropdown-container:hover #userAccountSubmenu {
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(10px);
+    }
+    .user-dropdown-container.active #userAccountSubmenu,
+    .user-dropdown-container.active:hover #userAccountSubmenu {
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: translateY(0) !important;
+    }
+
+    /* Compact width & height overrides via ID */
+    #userAccountSubmenu {
+        width: 220px !important;
+        min-width: 220px !important;
+        max-width: 220px !important;
+        padding: 12px !important;
+        right: 0;
+        left: auto;
+    }
+
+    #userAccountSubmenu .user-email-header {
+        padding: 2px 4px 8px;
+    }
+
+    #userAccountSubmenu .user-email-header p {
+        font-size: 11px;
+        line-height: 1.2;
+    }
+
+    #userAccountSubmenu .cart-wrapper-item {
+        max-height: none !important;
+        height: auto !important;
+        padding: 4px 0 !important;
+        overflow: visible !important;
+    }
+
+    #userAccountSubmenu .wrapper {
+        padding: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+    }
+
+    #userAccountSubmenu .wrapper-item {
+        padding: 6px 8px !important;
+        min-height: unset !important;
+        height: auto !important;
+        border-radius: 6px;
+        display: block;
+        transition: background-color 0.15s ease;
+    }
+
+    #userAccountSubmenu .wrapper-item:hover {
+        background-color: #f5f5f5;
+    }
+
+    #userAccountSubmenu .wrapper-title {
+        font-size: 13px !important;
+        line-height: 1.3 !important;
+        margin: 0 !important;
+    }
+
+    #userAccountSubmenu .cart-wrapper-section {
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    #userAccountSubmenu .wrapper-line {
+        margin: 6px 0 !important;
+    }
+
+    #userAccountSubmenu .cart-btn {
+        margin-top: 6px !important;
+    }
+
+    #userAccountSubmenu .shop-btn {
+        padding: 6px 12px !important;
+        font-size: 13px !important;
+        height: auto !important;
+        line-height: 1.3 !important;
+    }
+
     </style>
 
 
@@ -271,7 +356,7 @@
                             </div>
                         </div>
 
-                        <!-- Cart Dropdown (Always Available) -->
+                        <!-- Cart Dropdown -->
                         <div class="header-cart">
                             <a href="{% url 'transactions:cart_detail' %}" class="cart-item">
                                 <i class="fa-solid fa-cart-shopping list-text shop-text" style="color: #000;"></i>
@@ -322,54 +407,149 @@
                             </div>
                         </div>
 
-                        <!-- Authenticated User Dropdown vs. Guest Become a Vendor -->
-                        {% if request.user.is_authenticated %}
-                            <div class="dropdown">
-                                <button class="btn p-0 border-0 bg-transparent d-flex align-items-center" type="button" id="userAccountDropdown" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account Menu">
-                                    <i class="fa-solid fa-user fa-lg" style="color: #000;"></i>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="userAccountDropdown">
-                                    <li><a class="dropdown-item" href="{% url 'accounts:user_profile' %}">My Profile</a></li>
+                            <!-- Signed-in User Dropdown (Onclick, no link on icon) -->
+                            {% if request.user.is_authenticated %}
+                                <div class="header-cart user-dropdown-container position-relative">
+                                    <button type="button" class="cart-item border-0 bg-transparent p-0" onclick="toggleUserDropdown(event)" aria-label="User Account Menu" aria-expanded="false">
+                                        <i class="fa-solid fa-user list-text shop-text fs-2" style="color: #000;"></i>
+                                    </button>
 
-                                    {% if request.user.role == 'customer' %}
-                                        <li><a class="dropdown-item" href="{% url 'transactions:customer-orders' %}">My Orders</a></li>
-                                        <li><a class="dropdown-item" href="{% url 'transactions:customer-bookings' %}">My Bookings</a></li>
-                                    {% endif %}
+                                    <div class="cart-submenu user-click-submenu" id="userAccountSubmenu">
+                                        <!-- Global Signed-in Header: User Email -->
+                                        <div class="cart-wrapper-section">
+                                            <div class="user-email-header">
+                                                <p class="mb-0 text-muted">Signed in as</p>
+                                                <h5 class="wrapper-title text-truncate mb-0">{{ request.user.email }}</h5>
+                                            </div>
+                                            <div class="wrapper-line"></div>
+                                        </div>
 
-                                    {% if request.user.role == 'vendor' %}
-                                        <li><a class="dropdown-item" href="{% url 'shopkeeper:home' %}">Manage Shop</a></li>
-                                    {% endif %}
+                                        <div class="cart-wrapper-item">
+                                            <!-- Customer Only Links -->
+                                            {% if request.user.role == 'customer' %}
+                                            <div class="wrapper">
+                                                <a href="{% url 'accounts:user_profile' %}" class="wrapper-item text-decoration-none">
+                                                    <div class="wrapper-content">
+                                                        <h5 class="wrapper-title">My Profile</h5>
+                                                    </div>
+                                                </a>
+                                            </div>
+                                            
+                                            <div class="wrapper">
+                                                <a href="{% url 'transactions:customer-orders' %}" class="wrapper-item text-decoration-none">
+                                                    <div class="wrapper-content">
+                                                        <h5 class="wrapper-title">My Orders</h5>
+                                                    </div>
+                                                </a>
+                                            </div>
+                                            <div class="wrapper">
+                                                <a href="{% url 'transactions:customer-bookings' %}" class="wrapper-item text-decoration-none">
+                                                    <div class="wrapper-content">
+                                                        <h5 class="wrapper-title">My Bookings</h5>
+                                                    </div>
+                                                </a>
+                                            </div>
+                                            <div class="wrapper">
+                                                <a href="{% url 'accounts:become_vendor' %}" class="wrapper-item text-decoration-none">
+                                                    <div class="wrapper-content">
+                                                        <h5 class="wrapper-title">Become a Vendor</h5>
+                                                    </div>
+                                                </a>
+                                            </div>
+                                            <div class="wrapper">
+                                                <a href="{% url 'accounts:user-settings' %}" class="wrapper-item text-decoration-none">
+                                                    <div class="wrapper-content">
+                                                        <h5 class="wrapper-title">Settings</h5>
+                                                    </div>
+                                                </a>
+                                            </div>
+                                            <div class="wrapper">
+                                                <a href="{% url 'core:support' %}" class="wrapper-item text-decoration-none">
+                                                    <div class="wrapper-content">
+                                                        <h5 class="wrapper-title">Support</h5>
+                                                    </div>
+                                                </a>
+                                            </div>
+                                            {% endif %}
 
-                                    {% if request.user.role == 'admin' %}
-                                        <li><a class="dropdown-item" href="{% url 'operations:admin-home' %}">Admin Dashboard</a></li>
-                                    {% endif %}
+                                            <!-- Vendor Only Link -->
+                                            {% if request.user.role == 'vendor' %}
+                                            <div class="wrapper">
+                                                <a href="{% url 'shopkeeper:home' %}" class="wrapper-item text-decoration-none">
+                                                    <div class="wrapper-content">
+                                                        <h5 class="wrapper-title">My Profile</h5>
+                                                    </div>
+                                                </a>
+                                            </div>
+                                            <div class="wrapper">
+                                                <a href="{% url 'shopkeeper:home' %}" class="wrapper-item text-decoration-none">
+                                                    <div class="wrapper-content">
+                                                        <h5 class="wrapper-title">Manage Store</h5>
+                                                    </div>
+                                                </a>
+                                            </div>
+                                            <div class="wrapper">
+                                                <a href="{% url 'shopkeeper:home' %}" class="wrapper-item text-decoration-none">
+                                                    <div class="wrapper-content">
+                                                        <h5 class="wrapper-title">Notifications</h5>
+                                                    </div>
+                                                </a>
+                                            </div>
+                                            <div class="wrapper">
+                                                <a href="{% url 'core:support' %}" class="wrapper-item text-decoration-none">
+                                                    <div class="wrapper-content">
+                                                        <h5 class="wrapper-title">Support</h5>
+                                                    </div>
+                                                </a>
+                                            </div>
+                                            {% endif %}
 
-                                    {% if request.user.role == 'customer' or request.user.role == 'vendor' %}
-                                        {% if store.customer != request.user %}
-                                            <li><a class="dropdown-item" href="{% url 'accounts:become_vendor' %}">Become a Vendor</a></li>
-                                        {% endif %}
-                                    {% endif %}
+                                            <!-- Admin Only Link -->
+                                            {% if request.user.role == 'admin' %}
+                                            <div class="wrapper">
+                                                <a href="{% url 'operations:admin-home' %}" class="wrapper-item text-decoration-none">
+                                                    <div class="wrapper-content">
+                                                        <h5 class="wrapper-title">My Profile</h5>
+                                                    </div>
+                                                </a>
+                                            </div>
+                                            <div class="wrapper">
+                                                <a href="{% url 'operations:admin-home' %}" class="wrapper-item text-decoration-none">
+                                                    <div class="wrapper-content">
+                                                        <h5 class="wrapper-title">Admin Portal</h5>
+                                                    </div>
+                                                </a>
+                                            </div>
+                                            <div class="wrapper">
+                                                <a href="{% url 'operations:admin-home' %}" class="wrapper-item text-decoration-none">
+                                                    <div class="wrapper-content">
+                                                        <h5 class="wrapper-title">Notifications</h5>
+                                                    </div>
+                                                </a>
+                                            </div>
+                                            <div class="wrapper">
+                                                <a href="{% url 'core:support' %}" class="wrapper-item text-decoration-none">
+                                                    <div class="wrapper-content">
+                                                        <h5 class="wrapper-title">Support</h5>
+                                                    </div>
+                                                </a>
+                                            </div>
+                                            {% endif %}
+                                        </div>
 
-                                    <li><hr class="dropdown-divider"></li>
-                                    <li>
-                                        <form action="{% url 'accounts:logout' %}" method="post" class="m-0">
-                                            {% csrf_token %}
-                                            <button type="submit" class="dropdown-item text-danger">Log Out</button>
-                                        </form>
-                                    </li>
-                                </ul>
-                            </div>
-                        {% else %}
-                            <!-- Become a Vendor Button (Guest Users) -->
-                            <div class="header-vendor-btn d-none d-sm-block">
-                                <a href="{% url 'accounts:become_vendor' %}" class="shop-btn">
-                                    <span class="list-text shop-text">Become a Vendor</span>
-                                    <span class="icon">
-                                        <i class="fa-solid fa-arrow-right list-text shop-text"></i>
-                                    </span>
-                                </a>
-                            </div>
-                        {% endif %}
+                                        <!-- Global Signed-in Footer: Logout -->
+                                        <div class="cart-wrapper-section">
+                                            <div class="wrapper-line"></div>
+                                            <div class="cart-btn">
+                                                <form action="{% url 'accounts:logout' %}" method="post" class="w-100 m-0">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="shop-btn checkout-btn w-100 border-0">Log Out</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endif %}
                     </div>
 
                 </div>
@@ -440,34 +620,55 @@
 
                 <!-- Mobile Account / Vendor Footer Actions -->
                 {% if request.user.is_authenticated %}
-                    <div class="d-flex flex-column gap-2">
-                        <a href="{% url 'accounts:user_profile' %}" class="shop-btn text-center">My Profile</a>
+                    <div class="border-top pt-3 mt-2">
+                        <!-- Global Signed-in Header: User Email -->
+                        <div class="d-flex align-items-center gap-2 mb-3 px-1">
+                            <i class="fa-solid fa-user fs-5" style="color: #000;"></i>
+                            <div class="overflow-hidden">
+                                <small class="text-muted d-block lh-1">Signed in as</small>
+                                <strong class="text-truncate d-block small" style="color: #000;">{{ request.user.email }}</strong>
+                            </div>
+                        </div>
 
-                        {% if request.user.role == 'customer' %}
-                            <a href="{% url 'transactions:my_orders' %}" class="shop-btn text-center">My Orders</a>
-                            <a href="{% url 'transactions:customer-bookings' %}" class="shop-btn text-center">My Bookings</a>
-                        {% endif %}
-
-                        {% if request.user.role == 'vendor' %}
-                            <a href="{% url 'shopkeeper:home' %}" class="shop-btn text-center">Manage Shop</a>
-                        {% endif %}
-
-                        {% if request.user.role == 'admin' %}
-                            <a href="{% url 'operations:admin-home' %}" class="shop-btn text-center">Admin Dashboard</a>
-                        {% endif %}
-
-                        {% if request.user.role == 'customer' or request.user.role == 'vendor' %}
-                            {% if store.customer != request.user %}
+                        <!-- Role-Based Links -->
+                        <div class="d-flex flex-column gap-2">
+                            <!-- Customer Only Links -->
+                            {% if request.user.role == 'customer' %}
+                                <a href="{% url 'accounts:user_profile' %}" class="shop-btn text-center">My Profile</a>
+                                <a href="{% url 'transactions:customer-orders' %}" class="shop-btn text-center">My Orders</a>
+                                <a href="{% url 'transactions:customer-bookings' %}" class="shop-btn text-center">My Bookings</a>
                                 <a href="{% url 'accounts:become_vendor' %}" class="shop-btn text-center">Become a Vendor</a>
+                                <a href="{% url 'accounts:user_profile' %}" class="shop-btn text-center">Settings</a>
+                                <a href="{% url 'core:support' %}" class="shop-btn text-center">Support</a>
                             {% endif %}
-                        {% endif %}
 
-                        <a href="{% url 'transactions:cart_detail' %}" class="shop-btn text-center">Cart {% if navbar_cart_count %}({{ navbar_cart_count }}){% endif %}</a>
+                            <!-- Vendor Only Links -->
+                            {% if request.user.role == 'vendor' %}
+                                <a href="{% url 'shopkeeper:home' %}" class="shop-btn text-center">My Profile</a>
+                                <a href="{% url 'shopkeeper:home' %}" class="shop-btn text-center">Manage Store</a>
+                                <a href="{% url 'shopkeeper:home' %}" class="shop-btn text-center">Notifications</a>
+                                <a href="{% url 'core:support' %}" class="shop-btn text-center">Support</a>
+                            {% endif %}
 
-                        <form action="{% url 'accounts:logout' %}" method="post" class="m-0">
-                            {% csrf_token %}
-                            <button type="submit" class="shop-btn text-center w-100 border-0 text-danger">Log Out</button>
-                        </form>
+                            <!-- Admin Only Links -->
+                            {% if request.user.role == 'admin' %}
+                                <a href="{% url 'operations:admin-home' %}" class="shop-btn text-center">My Profile</a>
+                                <a href="{% url 'operations:admin-home' %}" class="shop-btn text-center">Admin Portal</a>
+                                <a href="{% url 'operations:admin-home' %}" class="shop-btn text-center">Notifications</a>
+                                <a href="{% url 'core:support' %}" class="shop-btn text-center">Support</a>
+                            {% endif %}
+
+                            <!-- Cart Link -->
+                            <a href="{% url 'transactions:cart_detail' %}" class="shop-btn text-center">
+                                Cart {% if navbar_cart_count %}({{ navbar_cart_count }}){% endif %}
+                            </a>
+
+                            <!-- Global Signed-in Footer: Logout -->
+                            <form action="{% url 'accounts:logout' %}" method="post" class="m-0 mt-1">
+                                {% csrf_token %}
+                                <button type="submit" class="shop-btn checkout-btn text-center w-100 border-0">Log Out</button>
+                            </form>
+                        </div>
                     </div>
                 {% else %}
                     <a href="{% url 'accounts:become_vendor' %}" class="shop-btn text-center">
@@ -597,7 +798,7 @@
 
     <!--------------- additional-js ---------------->
     <script src="{% static 'core/js/shopus.js' %}"></script>
-
+    {% block extra_js %}{% endblock %}
     <script>
         document.addEventListener("DOMContentLoaded", function () {
             if (typeof Swiper !== "undefined" && document.querySelector("#spotlightAdsSwiper")) {
@@ -619,6 +820,22 @@
                         clickable: true,
                     },
                 });
+            }
+        });
+
+        function toggleUserDropdown(event) {
+            event.stopPropagation();
+            const container = event.currentTarget.closest('.user-dropdown-container');
+            const isActive = container.classList.toggle('active');
+            event.currentTarget.setAttribute('aria-expanded', isActive);
+        }
+
+        document.addEventListener('click', function (event) {
+            const container = document.querySelector('.user-dropdown-container');
+            if (container && !container.contains(event.target)) {
+                container.classList.remove('active');
+                const btn = container.querySelector('button');
+                if (btn) btn.setAttribute('aria-expanded', 'false');
             }
         });
     </script>
