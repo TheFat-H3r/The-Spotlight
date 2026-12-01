@@ -5,6 +5,7 @@ cffi==2.1.1
 charset-normalizer==3.5.2
 cryptography==50.0.2
 Django==5.2.19
+gunicorn
 django-allauth==65.21.1
 django-stubs==6.1.2
 django-stubs-ext==6.1.2
