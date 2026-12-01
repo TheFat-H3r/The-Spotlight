@@ -76,6 +76,8 @@ class Store(models.Model):
         business_type_id: int | None
         owner_id: int
 
+        def get_country_display(self) -> str: ...
+
     class Status(models.TextChoices):
         DRAFT = "draft", "Draft (not public)"
         ACTIVE = "active", "Active"
@@ -85,6 +87,10 @@ class Store(models.Model):
         PRODUCTS = "products", "Products"
         SERVICES = "services", "Services"
         BOTH = "both", "Products & services"
+
+    class Country(models.TextChoices):
+        RWANDA = "RW", "Rwanda"
+        MAURITIUS = "MU", "Mauritius"
 
     # Relationship supporting multi-store ownership
     owner = models.ForeignKey(
@@ -117,18 +123,42 @@ class Store(models.Model):
     )
     categories = models.ManyToManyField(Category, related_name="stores", blank=True)
 
-    # Contact and Fulfillment
+    # Contact & Socials
     contact_phone = models.CharField(max_length=16, blank=True, default="")
     contact_email = models.EmailField(blank=True, default="")
     whatsapp = models.CharField(max_length=16, blank=True, default="")
     social_links = models.JSONField(default=dict, blank=True)
-    pickup_location = models.CharField(
-        max_length=150,
+
+    # Location & Fulfillment
+    country = models.CharField(
+        max_length=2,
+        choices=Country.choices,
+        default=Country.RWANDA,
+        db_index=True,
+    )
+    region = models.CharField(
+        max_length=100,
         blank=True,
         default="",
-        help_text="Where customers collect orders.",
+        help_text="Province (Rwanda) or District (Mauritius).",
     )
+    city = models.CharField(
+        max_length=100,
+        blank=True,
+        default="",
+        db_index=True,
+        help_text="City, town, or district area.",
+    )
+    pickup_location = models.CharField(
+        max_length=255,
+        blank=True,
+        default="",
+        help_text="Full street address in Rwanda, or campus location in Mauritius.",
+    )
+    latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     offers_delivery = models.BooleanField(default=False)
+
     opening_hours = models.JSONField(
         default=dict,
         blank=True,
@@ -162,6 +192,7 @@ class Store(models.Model):
         indexes = [
             models.Index(fields=["status", "is_featured"]),
             models.Index(fields=["business_type", "status"]),
+            models.Index(fields=["country", "city", "status"]),
         ]
 
     def __str__(self):
@@ -184,6 +215,46 @@ class Store(models.Model):
     def accepts_bookings(self):
         """True for stores that offer bookable services."""
         return self.store_type in (self.StoreType.SERVICES, self.StoreType.BOTH)
+
+    @property
+    def currency(self) -> str:
+        """Default currency code based on store country."""
+        return {
+            self.Country.RWANDA: "RWF",
+            self.Country.MAURITIUS: "MUR",
+        }.get(self.country, "RWF")
+
+    @property
+    def phone_prefix(self) -> str:
+        """International dialing code based on store country."""
+        return {
+            self.Country.RWANDA: "+250",
+            self.Country.MAURITIUS: "+230",
+        }.get(self.country, "+250")
+
+    @property
+    def full_pickup_address(self) -> str:
+        """Formatted pickup address combining landmark, city, region, and country."""
+        parts = [
+            self.pickup_location,
+            self.city,
+            self.region,
+            self.get_country_display(),
+        ]
+        return ", ".join(part for part in parts if part)
+    
+    def clean(self):
+        super().clean()
+        if self.country == self.Country.RWANDA:
+            if not self.region or not self.city or not self.pickup_location:
+                raise ValidationError(
+                    "Stores in Rwanda must provide province, city, and full street address."
+                )
+        elif self.country == self.Country.MAURITIUS:
+            if not self.pickup_location:
+                raise ValidationError(
+                    {"pickup_location": "Stores in Mauritius must provide a campus location."}
+                )
 
     def save(self, *args, **kwargs):
         if not self.slug:

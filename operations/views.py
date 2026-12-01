@@ -531,7 +531,7 @@ def store_form(request, pk=None):
         if pk
         else None
     )
-    owners = User.objects.filter(is_active=True).order_by("first_name", "email")
+    owners = User.objects.filter(is_active=True).order_by("full_name", "email")
     business_types = BusinessType.objects.all().order_by("name")
     categories = Category.objects.all().order_by("name")
 
@@ -540,8 +540,25 @@ def store_form(request, pk=None):
         business_type_id = request.POST.get("business_type")
         owner_id = request.POST.get("owner") or (store.owner_id if store else None)
 
+        country = request.POST.get("country", Store.Country.RWANDA).strip()
+        if country not in Store.Country.values:
+            country = Store.Country.RWANDA
+
+        if country == Store.Country.MAURITIUS:
+            region = ""
+            city = ""
+            pickup_location = request.POST.get("campus_location", "").strip()
+        else:
+            region = request.POST.get("region", "").strip()
+            city = request.POST.get("city", "").strip()
+            pickup_location = request.POST.get("rwanda_address", "").strip()
+
         if not (name and business_type_id and owner_id):
             messages.error(request, "Store name, owner, and business type are required.")
+        elif country == Store.Country.RWANDA and not (region and city and pickup_location):
+            messages.error(request, "Province, city/district, and full address are required for stores in Rwanda.")
+        elif country == Store.Country.MAURITIUS and not pickup_location:
+            messages.error(request, "Campus location is required for stores in Mauritius.")
         else:
             if store is None:
                 store = Store(owner_id=owner_id)
@@ -552,10 +569,13 @@ def store_form(request, pk=None):
             store.tagline = request.POST.get("tagline", "").strip()
             store.description = request.POST.get("description", "").strip()
             store.business_type_id = business_type_id
+            store.country = country
+            store.region = region
+            store.city = city
+            store.pickup_location = pickup_location
             store.contact_phone = request.POST.get("contact_phone", "").strip()
             store.contact_email = request.POST.get("contact_email", "").strip()
             store.whatsapp = request.POST.get("whatsapp", "").strip()
-            store.pickup_location = request.POST.get("pickup_location", "").strip()
             store.status = request.POST.get("status", Store.Status.ACTIVE)
             store.offers_delivery = request.POST.get("offers_delivery") == "on"
             store.is_accepting_orders = request.POST.get("is_accepting_orders") == "on"
@@ -566,11 +586,16 @@ def store_form(request, pk=None):
             if request.FILES.get("banner"):
                 store.banner = request.FILES["banner"]
 
-            store.save()
-            store.categories.set(request.POST.getlist("categories"))
-
-            messages.success(request, f"Store '{store.name}' saved.")
-            return redirect("operations:stores")
+            try:
+                store.full_clean()
+                store.save()
+                store.categories.set(request.POST.getlist("categories"))
+                messages.success(request, f"Store '{store.name}' saved.")
+                return redirect("operations:stores")
+            except ValidationError as exc:
+                for field_errors in exc.message_dict.values():
+                    for err in field_errors:
+                        messages.error(request, err)
 
     return render(
         request,
@@ -582,6 +607,7 @@ def store_form(request, pk=None):
             "categories": categories,
             "selected_category_ids": set(store.categories.values_list("id", flat=True)) if store else set(),
             "statuses": Store.Status.choices,
+            "countries": Store.Country.choices,
         },
     )
 

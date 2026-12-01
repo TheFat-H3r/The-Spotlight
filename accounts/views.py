@@ -15,6 +15,13 @@ from accounts.models import User, UserPreference
 from accounts.utils import redirect_by_role, send_password_reset_email, send_verification_email
 from stores.models import BusinessType, Category, Store
 
+RWANDA_PROVINCES = {
+    "Kigali",
+    "Eastern Province",
+    "Northern Province",
+    "Southern Province",
+    "Western Province",
+}
 
 class RegisterView(View):
     template_name = 'accounts/register.html'
@@ -558,6 +565,7 @@ def become_vendor(request):
     context = {
         "business_types": business_types,
         "categories": categories,
+        "rwanda_provinces": sorted(RWANDA_PROVINCES),
     }
 
     if request.method == "POST":
@@ -569,35 +577,55 @@ def become_vendor(request):
         description = request.POST.get("description", "").strip()
         business_type_id = request.POST.get("business_type", "").strip()
         category_ids = request.POST.getlist("categories")
-        pickup_location = request.POST.get("pickup_location", "").strip()
+        country = request.POST.get("country", "").strip()
+        region = request.POST.get("region", "").strip()
+        city = request.POST.get("city", "").strip()
+        full_address = request.POST.get("full_address", "").strip()
+        campus_location = request.POST.get("campus_location", "").strip()
         offers_delivery = request.POST.get("offers_delivery") == "on"
         agree_terms = request.POST.get("agree_terms")
         logo = request.FILES.get("logo")
         banner = request.FILES.get("banner")
 
-        # Keep entered values on validation failure
         context["form_data"] = request.POST
 
-        if not all([contact_email, contact_phone, name, business_type_id, pickup_location, agree_terms]):
+        if not all([contact_email, contact_phone, name, business_type_id, country, agree_terms]):
             messages.error(request, "Please fill in all required fields and accept the terms and conditions.")
-            return render(request, "core/become-vendor.html", context)
+            return render(request, "accounts/become-vendor.html", context)
 
-        # Enforce unique_store_name_per_owner constraint cleanly
+        if country not in Store.Country.values:
+            messages.error(request, "Please select a valid country.")
+            return render(request, "accounts/become-vendor.html", context)
+
+        if country == Store.Country.RWANDA:
+            if not all([region, city, full_address]):
+                messages.error(request, "Please provide your province, city, and full street address in Rwanda.")
+                return render(request, "accounts/become-vendor.html", context)
+            if region not in RWANDA_PROVINCES:
+                messages.error(request, "Please select a valid province in Rwanda.")
+                return render(request, "accounts/become-vendor.html", context)
+            pickup_location = full_address
+        else:  # Store.Country.MAURITIUS
+            if not campus_location:
+                messages.error(request, "Please enter your campus location in Mauritius.")
+                return render(request, "accounts/become-vendor.html", context)
+            pickup_location = campus_location
+            region = ""
+            city = ""
+
         if Store.objects.filter(owner=request.user, name__iexact=name).exists():
             messages.error(request, f"You already have a store named '{name}'. Please choose another name.")
-            return render(request, "core/become-vendor.html", context)
+            return render(request, "accounts/become-vendor.html", context)
 
-        # Validate BusinessType
         business_type = BusinessType.objects.filter(pk=business_type_id).first()
         if not business_type:
             messages.error(request, "Please select a valid business type.")
-            return render(request, "core/become-vendor.html", context)
+            return render(request, "accounts/become-vendor.html", context)
 
-        # Validate file size (max 5MB)
         max_size = 5 * 1024 * 1024
         if (logo and logo.size > max_size) or (banner and banner.size > max_size):
             messages.error(request, "Logo and cover images must be 5MB or smaller.")
-            return render(request, "core/become-vendor.html", context)
+            return render(request, "accounts/become-vendor.html", context)
 
         try:
             with transaction.atomic():
@@ -610,6 +638,9 @@ def become_vendor(request):
                     contact_email=contact_email,
                     contact_phone=contact_phone,
                     whatsapp=whatsapp,
+                    country=country,
+                    region=region,
+                    city=city,
                     pickup_location=pickup_location,
                     offers_delivery=offers_delivery,
                     logo=logo,
@@ -621,19 +652,18 @@ def become_vendor(request):
                     valid_categories = Category.objects.filter(pk__in=category_ids)
                     store.categories.set(valid_categories)
 
-                # Promote user role to vendor if currently a customer
                 if getattr(request.user, "role", None) == "customer":
                     request.user.role = "vendor"
                     request.user.save(update_fields=["role"])
 
         except IntegrityError:
             messages.error(request, "Could not create your store due to a duplicate name. Please try again.")
-            return render(request, "core/become-vendor.html", context)
+            return render(request, "accounts/become-vendor.html", context)
 
         messages.success(
             request,
             f"Your store '{store.name}' has been created as a draft and submitted for review!",
         )
-        return redirect("shopkeeper:home")  # or redirect to your vendor dashboard URL
+        return redirect("shopkeeper:home")
 
     return render(request, "accounts/become-vendor.html", context)

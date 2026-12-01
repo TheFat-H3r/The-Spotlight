@@ -247,7 +247,7 @@
                 <h2 class="h5 ops-card-title mb-1" id="pending-stores-heading">
                     <i class="bi bi-patch-check me-2" aria-hidden="true"></i>Pending store applications
                 </h2>
-                <p class="small ops-card-subtitle mb-0">Verify business details, fulfillment options, and initial catalog items before publishing</p>
+                <p class="small ops-card-subtitle mb-0">Verify business details, location, fulfillment options, and initial catalog items before publishing</p>
             </div>
         </div>
         <div class="p-3 p-lg-4">
@@ -257,6 +257,7 @@
                         <tr>
                             <th scope="col">Store</th>
                             <th scope="col">Owner</th>
+                            <th scope="col">Country &amp; Location</th>
                             <th scope="col">Business Type</th>
                             <th scope="col">Categories</th>
                             <th scope="col">Catalog &amp; Fulfillment</th>
@@ -287,6 +288,18 @@
                                 <td>
                                     <span class="d-block fw-medium">{{ store.owner.get_full_name|default:store.owner.email }}</span>
                                     <span class="small text-secondary">{{ store.contact_phone|default:store.owner.email }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge rounded-pill {% if store.country == 'MU' %}bg-primary-subtle text-primary-emphasis{% else %}bg-success-subtle text-success-emphasis{% endif %} mb-1">
+                                        {{ store.get_country_display }} ({{ store.currency }})
+                                    </span>
+                                    <span class="small text-secondary d-block text-truncate" style="max-width: 210px;" title="{{ store.full_pickup_address }}">
+                                        {% if store.country == "RW" %}
+                                            {{ store.city }}{% if store.region %}, {{ store.region }}{% endif %}
+                                        {% else %}
+                                            {{ store.pickup_location|default:"Campus not set" }}
+                                        {% endif %}
+                                    </span>
                                 </td>
                                 <td>
                                     <span class="d-block fw-medium">{{ store.business_type.name }}</span>
@@ -332,10 +345,15 @@
                                             data-store-owner="{{ store.owner.get_full_name|default:store.owner.email }}"
                                             data-store-owner-email="{{ store.owner.email }}"
                                             data-store-type="{{ store.business_type.name }} ({{ store.get_store_type_display }})"
+                                            data-store-country-code="{{ store.country }}"
+                                            data-store-country="{{ store.get_country_display }} ({{ store.currency }})"
+                                            data-store-region="{{ store.region|default:'—' }}"
+                                            data-store-city="{{ store.city|default:'—' }}"
+                                            data-store-pickup="{{ store.pickup_location|default:'Not specified' }}"
+                                            data-store-full-address="{{ store.full_pickup_address|default:'Not specified' }}"
                                             data-store-phone="{{ store.contact_phone|default:'—' }}"
                                             data-store-whatsapp="{{ store.whatsapp|default:'—' }}"
                                             data-store-email="{{ store.contact_email|default:'—' }}"
-                                            data-store-pickup="{{ store.pickup_location|default:'Not specified' }}"
                                             data-store-delivery="{% if store.offers_delivery %}Yes{% else %}No (Pickup only){% endif %}"
                                             data-store-logo="{% if store.logo %}{{ store.logo.url }}{% endif %}"
                                             data-store-banner="{% if store.banner %}{{ store.banner.url }}{% endif %}"
@@ -376,6 +394,7 @@
                         <tr>
                             <th scope="col">Store</th>
                             <th scope="col">Owner</th>
+                            <th scope="col">Country &amp; Location</th>
                             <th scope="col">Business Type</th>
                             <th scope="col">Rating</th>
                             <th scope="col">Last Updated</th>
@@ -387,6 +406,14 @@
                             <tr>
                                 <td class="fw-semibold">{{ store.name }}</td>
                                 <td>{{ store.owner.get_full_name|default:store.owner.email }}</td>
+                                <td>
+                                    <span class="badge rounded-pill {% if store.country == 'MU' %}bg-primary-subtle text-primary-emphasis{% else %}bg-success-subtle text-success-emphasis{% endif %}">
+                                        {{ store.get_country_display }}
+                                    </span>
+                                    <span class="small text-secondary d-block text-truncate" style="max-width: 210px;" title="{{ store.full_pickup_address }}">
+                                        {{ store.full_pickup_address|default:"Not specified" }}
+                                    </span>
+                                </td>
                                 <td>{{ store.business_type.name }}</td>
                                 <td>{{ store.rating_average }}★ <span class="text-secondary small">({{ store.rating_count }})</span></td>
                                 <td class="text-nowrap" data-order="{{ store.updated_at|date:'U' }}">
@@ -457,11 +484,31 @@
                             <span class="text-secondary d-block">Store Email</span>
                             <strong id="inspect-store-email"></strong>
                         </div>
-                        <div class="col-md-6">
-                            <span class="text-secondary d-block">Pickup Location</span>
+
+                        <div class="col-12">
+                            <hr class="my-1">
+                        </div>
+
+                        <div class="col-md-4">
+                            <span class="text-secondary d-block">Country &amp; Currency</span>
+                            <strong id="inspect-store-country"></strong>
+                        </div>
+
+                        {# Rwanda-only Province & City breakdown #}
+                        <div class="col-md-4 inspect-rw-only">
+                            <span class="text-secondary d-block">Province</span>
+                            <strong id="inspect-store-region"></strong>
+                        </div>
+                        <div class="col-md-4 inspect-rw-only">
+                            <span class="text-secondary d-block">City / District</span>
+                            <strong id="inspect-store-city"></strong>
+                        </div>
+
+                        <div class="col-md-8">
+                            <span class="text-secondary d-block" id="inspect-store-pickup-label">Pickup / Store Location</span>
                             <strong id="inspect-store-pickup"></strong>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-4">
                             <span class="text-secondary d-block">Offers Delivery</span>
                             <strong id="inspect-store-delivery"></strong>
                         </div>
@@ -574,6 +621,8 @@
                 const btn = event.target.closest(".inspect-store-btn");
                 if (!btn) return;
 
+                const isMauritius = btn.dataset.storeCountryCode === "MU";
+
                 document.getElementById("inspect-store-name").textContent = btn.dataset.storeName;
                 document.getElementById("inspect-store-title").textContent = btn.dataset.storeName;
                 document.getElementById("inspect-store-tagline").textContent = btn.dataset.storeTagline || "No tagline provided";
@@ -584,11 +633,21 @@
                 document.getElementById("inspect-store-phone").textContent = btn.dataset.storePhone;
                 document.getElementById("inspect-store-whatsapp").textContent = btn.dataset.storeWhatsapp;
                 document.getElementById("inspect-store-email").textContent = btn.dataset.storeEmail;
+                document.getElementById("inspect-store-country").textContent = btn.dataset.storeCountry;
+                document.getElementById("inspect-store-region").textContent = btn.dataset.storeRegion;
+                document.getElementById("inspect-store-city").textContent = btn.dataset.storeCity;
+                document.getElementById("inspect-store-pickup-label").textContent = isMauritius
+                    ? "Campus Location"
+                    : "Full Store / Pickup Address";
                 document.getElementById("inspect-store-pickup").textContent = btn.dataset.storePickup;
                 document.getElementById("inspect-store-delivery").textContent = btn.dataset.storeDelivery;
                 document.getElementById("inspect-admin-link").href = btn.dataset.adminUrl;
                 document.getElementById("inspect-approve-id").value = btn.dataset.storeId;
                 document.getElementById("inspect-suspend-id").value = btn.dataset.storeId;
+
+                document.querySelectorAll(".inspect-rw-only").forEach(function (el) {
+                    el.classList.toggle("d-none", isMauritius);
+                });
 
                 const logoImg = document.getElementById("inspect-logo");
                 if (btn.dataset.storeLogo) {

@@ -17,6 +17,14 @@ DAYS_OF_WEEK = [
     ("sat", "Saturday"),
     ("sun", "Sunday"),
 ]
+RWANDA_PROVINCE_CHOICES = [
+    ("", "Select a province..."),
+    ("Kigali", "Kigali"),
+    ("Eastern Province", "Eastern Province"),
+    ("Northern Province", "Northern Province"),
+    ("Southern Province", "Southern Province"),
+    ("Western Province", "Western Province"),
+]
 
 
 class StoreProfileForm(forms.ModelForm):
@@ -26,6 +34,52 @@ class StoreProfileForm(forms.ModelForm):
         queryset=Category.objects.all(),
         required=False,
         widget=forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
+    )
+
+    # Rwanda-specific location inputs
+    rwanda_region = forms.ChoiceField(
+        choices=RWANDA_PROVINCE_CHOICES,
+        required=False,
+        label="Province",
+        widget=forms.Select(attrs={"class": "form-select", "id": "id_rwanda_region"}),
+    )
+    rwanda_city = forms.CharField(
+        max_length=100,
+        required=False,
+        label="City / District",
+        widget=forms.TextInput(
+            attrs={
+                "class": "form-control",
+                "id": "id_rwanda_city",
+                "placeholder": "e.g. Kigali, Gasabo, Huye",
+            }
+        ),
+    )
+    rwanda_address = forms.CharField(
+        max_length=255,
+        required=False,
+        label="Full Street / Building Address",
+        widget=forms.TextInput(
+            attrs={
+                "class": "form-control",
+                "id": "id_rwanda_address",
+                "placeholder": "e.g. KG 7 Ave, Kigali Heights, 2nd Floor",
+            }
+        ),
+    )
+
+    # Mauritius-specific campus CharField
+    mauritius_campus = forms.CharField(
+        max_length=255,
+        required=False,
+        label="Campus Location",
+        widget=forms.TextInput(
+            attrs={
+                "class": "form-control",
+                "id": "id_mauritius_campus",
+                "placeholder": "e.g. Kongo K212, Songhai Kitchen 2 or Maps M110",
+            }
+        ),
     )
 
     class Meta:
@@ -41,29 +95,67 @@ class StoreProfileForm(forms.ModelForm):
             "contact_phone",
             "contact_email",
             "whatsapp",
+            "country",
+            "offers_delivery",
         ]
         widgets = {
-            "name": forms.TextInput(attrs={"class": "form-control", "placeholder": "e.g. Nova Tech Studio"}),
+            "name": forms.TextInput(
+                attrs={"class": "form-control", "placeholder": "e.g. Nova Tech Studio"}
+            ),
             "business_type": forms.Select(attrs={"class": "form-select"}),
-            "tagline": forms.TextInput(attrs={"class": "form-control", "placeholder": "Short catchy summary (max 160 chars)"}),
-            "description": forms.Textarea(attrs={"class": "form-control", "rows": 4, "placeholder": "Tell customers about your business..."}),
-            "logo": forms.ClearableFileInput(attrs={"class": "form-control", "accept": "image/*"}),
-            "banner": forms.ClearableFileInput(attrs={"class": "form-control", "accept": "image/*"}),
-            "contact_phone": forms.TextInput(attrs={"class": "form-control", "placeholder": "+230 5XXX XXXX"}),
-            "contact_email": forms.EmailInput(attrs={"class": "form-control", "placeholder": "store@example.com"}),
-            "whatsapp": forms.TextInput(attrs={"class": "form-control", "placeholder": "+230 5XXX XXXX"}),
+            "tagline": forms.TextInput(
+                attrs={
+                    "class": "form-control",
+                    "placeholder": "Short catchy summary (max 160 chars)",
+                }
+            ),
+            "description": forms.Textarea(
+                attrs={
+                    "class": "form-control",
+                    "rows": 4,
+                    "placeholder": "Tell customers about your business...",
+                }
+            ),
+            "logo": forms.ClearableFileInput(
+                attrs={"class": "form-control", "accept": "image/*"}
+            ),
+            "banner": forms.ClearableFileInput(
+                attrs={"class": "form-control", "accept": "image/*"}
+            ),
+            "contact_phone": forms.TextInput(
+                attrs={"class": "form-control", "placeholder": "+250 7XX XXX XXX"}
+            ),
+            "contact_email": forms.EmailInput(
+                attrs={"class": "form-control", "placeholder": "store@example.com"}
+            ),
+            "whatsapp": forms.TextInput(
+                attrs={"class": "form-control", "placeholder": "+250 7XX XXX XXX"}
+            ),
+            "country": forms.Select(
+                attrs={"class": "form-select", "id": "id_country"}
+            ),
+            "offers_delivery": forms.CheckboxInput(attrs={"class": "form-check-input"}),
         }
 
     def __init__(self, *args, **kwargs):
         self.owner = kwargs.pop("owner", None)
         super().__init__(*args, **kwargs)
-        self.fields["business_type"].queryset = BusinessType.objects.all() # type: ignore
+        self.fields["business_type"].queryset = BusinessType.objects.all()  # type: ignore
+
         # Lock business_type once the store already exists so existing orders/bookings don't mismatch
         if self.instance and self.instance.pk:
             self.fields["business_type"].disabled = True
             self.fields["business_type"].help_text = (
                 "Business type is locked after creation. Contact support via Business Verification to request a change."
             )
+
+            # Pre-populate location fields from existing Store instance
+            if self.instance.country == Store.Country.MAURITIUS:
+                self.initial["mauritius_campus"] = self.instance.pickup_location
+            else:
+                self.initial["rwanda_region"] = self.instance.region
+                self.initial["rwanda_city"] = self.instance.city
+                self.initial["rwanda_address"] = self.instance.pickup_location
 
     def clean_name(self):
         name = self.cleaned_data["name"].strip()
@@ -74,6 +166,59 @@ class StoreProfileForm(forms.ModelForm):
             raise forms.ValidationError("You already have a store with this name.")
         return name
 
+    def clean(self):
+        cleaned_data = super().clean()
+        assert cleaned_data is not None
+        country = cleaned_data.get("country")
+
+        if country == Store.Country.RWANDA:
+            region = cleaned_data.get("rwanda_region", "").strip()
+            city = cleaned_data.get("rwanda_city", "").strip()
+            address = cleaned_data.get("rwanda_address", "").strip()
+
+            if not region:
+                self.add_error("rwanda_region", "Please select a province in Rwanda.")
+            if not city:
+                self.add_error("rwanda_city", "Please enter a city or district.")
+            if not address:
+                self.add_error(
+                    "rwanda_address", "Please provide your full street or building address."
+                )
+
+            cleaned_data["resolved_region"] = region
+            cleaned_data["resolved_city"] = city
+            cleaned_data["resolved_pickup"] = address
+
+        elif country == Store.Country.MAURITIUS:
+            campus_location = cleaned_data.get("mauritius_campus", "").strip()
+            if not campus_location:
+                self.add_error(
+                    "mauritius_campus", "Please enter your campus location in Mauritius."
+                )
+
+            cleaned_data["resolved_region"] = ""
+            cleaned_data["resolved_city"] = ""
+            cleaned_data["resolved_pickup"] = campus_location
+
+        return cleaned_data
+
+    def _post_clean(self):
+        # Assign resolved location fields onto self.instance BEFORE ModelForm runs model.full_clean()
+        self.instance.region = self.cleaned_data.get("resolved_region", "")
+        self.instance.city = self.cleaned_data.get("resolved_city", "")
+        self.instance.pickup_location = self.cleaned_data.get("resolved_pickup", "")
+        super()._post_clean() # type: ignore
+
+    def save(self, commit=True):
+        store = super().save(commit=False)
+        store.region = self.cleaned_data.get("resolved_region", "")
+        store.city = self.cleaned_data.get("resolved_city", "")
+        store.pickup_location = self.cleaned_data.get("resolved_pickup", "")
+        if commit:
+            store.save()
+            self.save_m2m()
+        return store
+
 
 class StoreSettingsForm(forms.ModelForm):
     """
@@ -83,19 +228,27 @@ class StoreSettingsForm(forms.ModelForm):
 
     instagram = forms.URLField(
         required=False,
-        widget=forms.URLInput(attrs={"class": "form-control", "placeholder": "https://instagram.com/yourhandle"}),
+        widget=forms.URLInput(
+            attrs={"class": "form-control", "placeholder": "https://instagram.com/yourhandle"}
+        ),
     )
     facebook = forms.URLField(
         required=False,
-        widget=forms.URLInput(attrs={"class": "form-control", "placeholder": "https://facebook.com/yourpage"}),
+        widget=forms.URLInput(
+            attrs={"class": "form-control", "placeholder": "https://facebook.com/yourpage"}
+        ),
     )
     tiktok = forms.URLField(
         required=False,
-        widget=forms.URLInput(attrs={"class": "form-control", "placeholder": "https://tiktok.com/@yourhandle"}),
+        widget=forms.URLInput(
+            attrs={"class": "form-control", "placeholder": "https://tiktok.com/@yourhandle"}
+        ),
     )
     website = forms.URLField(
         required=False,
-        widget=forms.URLInput(attrs={"class": "form-control", "placeholder": "https://yourwebsite.com"}),
+        widget=forms.URLInput(
+            attrs={"class": "form-control", "placeholder": "https://yourwebsite.com"}
+        ),
     )
 
     class Meta:
@@ -107,7 +260,10 @@ class StoreSettingsForm(forms.ModelForm):
         ]
         widgets = {
             "pickup_location": forms.TextInput(
-                attrs={"class": "form-control", "placeholder": "e.g. ALCHE Campus — Student Hub / Room S101"}
+                attrs={
+                    "class": "form-control",
+                    "placeholder": "e.g. ALCHE Campus — Student Hub / Room S101",
+                }
             ),
             "offers_delivery": forms.CheckboxInput(attrs={"class": "form-check-input"}),
             "is_accepting_orders": forms.CheckboxInput(attrs={"class": "form-check-input"}),
@@ -125,9 +281,13 @@ class StoreSettingsForm(forms.ModelForm):
         if self.instance and self.instance.pk:
             if self.instance.accepts_bookings and not self.instance.accepts_orders:
                 self.fields["pickup_location"].label = "Service / Appointment Location"
-                self.fields["pickup_location"].help_text = "Where clients meet you or receive the service."
+                self.fields["pickup_location"].help_text = (
+                    "Where clients meet you or receive the service."
+                )
                 self.fields["is_accepting_orders"].label = "Accepting New Bookings"
-                self.fields["is_accepting_orders"].help_text = "Switch off to pause new appointment requests during breaks."
+                self.fields["is_accepting_orders"].help_text = (
+                    "Switch off to pause new appointment requests during breaks."
+                )
                 self.fields.pop("offers_delivery", None)
             elif self.instance.accepts_bookings and self.instance.accepts_orders:
                 self.fields["pickup_location"].label = "Pickup & Service Location"
