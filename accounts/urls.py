@@ -7,8 +7,7 @@ from .views import (
     PasswordResetRequestView, 
     ProfileView, 
     ResendVerificationEmailView, 
-    VerifyEmailConfirmView,
-    user_settings
+    VerifyEmailConfirmView
 )
 
 from django.urls import path
@@ -25,7 +24,6 @@ urlpatterns = [
     path('profile/', ProfileView.as_view(), name='user_profile'),
     path('password-reset/', PasswordResetRequestView.as_view(), name='password_reset'),
     path('password-reset/confirm/<str:token>/', PasswordResetConfirmView.as_view(), name='password_reset_confirm'),
-    path('user-settings/', user_settings, name='user-settings'),
     
     path('become-vendor/', become_vendor, name='become_vendor'),
 ]

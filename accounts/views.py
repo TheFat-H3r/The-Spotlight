@@ -119,7 +119,7 @@ class RegisterView(View):
         # Send Email Verification Link via Brevo API
         if user.auth_provider == User.AuthProvider.EMAIL:
             token = user.generate_email_verification_token()
-            verification_path = reverse('accounts:resend_verification', kwargs={'token': token})
+            verification_path = reverse('accounts:verify_email_confirm', kwargs={'token': token})
             verification_url = request.build_absolute_uri(verification_path)
 
             send_verification_email(
@@ -290,7 +290,7 @@ class ProfileView(LoginRequiredMixin, View):
         if user.role == User.Role.VENDOR: # type: ignore
             return redirect('shopkeeper:home')
         if user.role == User.Role.ADMIN: # type: ignore
-            return redirect('operations:admin-home')
+            return redirect('operations:admin-settings')
         if user.role != User.Role.CUSTOMER: # type: ignore
             return redirect('core:home')
 
@@ -549,12 +549,6 @@ def logout_view(request):
     logout(request)
     return redirect("accounts:login")
 
-def user_settings(request):
-
-    context = {
-        'user':request.user,
-    }
-    return render(request, 'accounts/user-settings.html', context)
 
 @login_required
 def become_vendor(request):

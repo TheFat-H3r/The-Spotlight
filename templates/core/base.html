@@ -457,13 +457,6 @@
                                                 </a>
                                             </div>
                                             <div class="wrapper">
-                                                <a href="{% url 'accounts:user-settings' %}" class="wrapper-item text-decoration-none">
-                                                    <div class="wrapper-content">
-                                                        <h5 class="wrapper-title">Settings</h5>
-                                                    </div>
-                                                </a>
-                                            </div>
-                                            <div class="wrapper">
                                                 <a href="{% url 'core:support' %}" class="wrapper-item text-decoration-none">
                                                     <div class="wrapper-content">
                                                         <h5 class="wrapper-title">Support</h5>
@@ -507,7 +500,7 @@
                                             <!-- Admin Only Link -->
                                             {% if request.user.role == 'admin' %}
                                             <div class="wrapper">
-                                                <a href="{% url 'operations:admin-home' %}" class="wrapper-item text-decoration-none">
+                                                <a href="{% url 'operations:admin-settings' %}" class="wrapper-item text-decoration-none">
                                                     <div class="wrapper-content">
                                                         <h5 class="wrapper-title">My Profile</h5>
                                                     </div>
@@ -521,7 +514,7 @@
                                                 </a>
                                             </div>
                                             <div class="wrapper">
-                                                <a href="{% url 'operations:admin-home' %}" class="wrapper-item text-decoration-none">
+                                                <a href="{% url 'operations:notifications' %}" class="wrapper-item text-decoration-none">
                                                     <div class="wrapper-content">
                                                         <h5 class="wrapper-title">Notifications</h5>
                                                     </div>
@@ -652,9 +645,9 @@
 
                             <!-- Admin Only Links -->
                             {% if request.user.role == 'admin' %}
-                                <a href="{% url 'operations:admin-home' %}" class="shop-btn text-center">My Profile</a>
+                                <a href="{% url 'operations:admin-settings' %}" class="shop-btn text-center">My Profile</a>
                                 <a href="{% url 'operations:admin-home' %}" class="shop-btn text-center">Admin Portal</a>
-                                <a href="{% url 'operations:admin-home' %}" class="shop-btn text-center">Notifications</a>
+                                <a href="{% url 'operations:notifications' %}" class="shop-btn text-center">Notifications</a>
                                 <a href="{% url 'core:support' %}" class="shop-btn text-center">Support</a>
                             {% endif %}
 

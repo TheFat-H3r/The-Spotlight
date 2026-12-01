@@ -5,7 +5,7 @@
 {% block page_kicker %}Administration{% endblock %}
 {% block page_heading %}Users &amp; roles{% endblock %}
 {% block page_description %}
-    Manage platform accounts, assign customer, vendor, or administrator roles, and inspect campus details.
+    Manage platform accounts, assign customer, vendor, or administrator roles, and inspect country, category, and campus details.
 {% endblock %}
 {% block users_nav_class %}active{% endblock %}
 
@@ -102,7 +102,7 @@
                         <tr>
                             <th scope="col">User</th>
                             <th scope="col">Role</th>
-                            <th scope="col">Campus Info</th>
+                            <th scope="col">Category &amp; Location</th>
                             <th scope="col">Auth &amp; Stores</th>
                             <th scope="col">Status</th>
                             <th scope="col">Joined</th>
@@ -122,13 +122,16 @@
                                            data-name="{{ u.full_name }}"
                                            data-email="{{ u.email }}"
                                            data-phone="{{ u.phone|default:'—' }}"
+                                           data-country="{{ u.get_country_display }}"
+                                           data-category="{{ u.user_category }}"
+                                           data-category-label="{{ u.get_user_category_display }}"
+                                           data-is-student="{% if u.is_student %}1{% else %}0{% endif %}"
                                            data-student-id="{{ u.student_id|default:'—' }}"
                                            data-role="{{ u.role }}"
                                            data-role-label="{{ u.get_role_display }}"
                                            data-course="{{ u.get_course_display|default:'—' }}"
                                            data-cohort="{{ u.cohort|default:'—' }}"
-                                           data-residence="{{ u.get_residence_display|default:'—' }}"
-                                           data-room="{{ u.room_number|default:'—' }}"
+                                           data-location="{{ u.formatted_location|default:'—' }}"
                                            data-auth="{{ u.get_auth_provider_display }}"
                                            data-stores="{{ u.store_count }} store{{ u.store_count|pluralize }}"
                                            data-verified="{% if u.is_email_verified %}Verified{% else %}Unverified{% endif %}"
@@ -155,15 +158,18 @@
                                     {% endif %}
                                 </td>
                                 <td class="small">
-                                    {% if u.course or u.cohort %}
-                                        <div class="fw-medium">{{ u.course|default:"" }} {{ u.cohort|default:"" }}</div>
+                                    <div class="fw-medium">
+                                        <span class="badge bg-light text-dark border me-1">{{ u.country }}</span>
+                                        {{ u.get_user_category_display }}
+                                    </div>
+                                    {% if u.is_student and u.course or u.is_student and u.cohort %}
+                                        <div class="text-secondary">
+                                            {{ u.course|default:"" }} {{ u.cohort|default:"" }}
+                                        </div>
                                     {% endif %}
-                                    {% if u.residence or u.room_number %}
-                                        <div class="text-secondary">{{ u.residence|default:"" }} {% if u.room_number %}· {{ u.room_number }}{% endif %}</div>
-                                    {% endif %}
-                                    {% if not u.course and not u.cohort and not u.residence and not u.room_number %}
-                                        <span class="text-secondary">—</span>
-                                    {% endif %}
+                                    <div class="text-secondary text-truncate" style="max-width: 240px;" title="{{ u.formatted_location }}">
+                                        {{ u.formatted_location }}
+                                    </div>
                                 </td>
                                 <td class="small text-secondary text-nowrap">
                                     <div>{{ u.get_auth_provider_display }}</div>
@@ -189,13 +195,16 @@
                                                 data-name="{{ u.full_name }}"
                                                 data-email="{{ u.email }}"
                                                 data-phone="{{ u.phone|default:'—' }}"
+                                                data-country="{{ u.get_country_display }}"
+                                                data-category="{{ u.user_category }}"
+                                                data-category-label="{{ u.get_user_category_display }}"
+                                                data-is-student="{% if u.is_student %}1{% else %}0{% endif %}"
                                                 data-student-id="{{ u.student_id|default:'—' }}"
                                                 data-role="{{ u.role }}"
                                                 data-role-label="{{ u.get_role_display }}"
                                                 data-course="{{ u.get_course_display|default:'—' }}"
                                                 data-cohort="{{ u.cohort|default:'—' }}"
-                                                data-residence="{{ u.get_residence_display|default:'—' }}"
-                                                data-room="{{ u.room_number|default:'—' }}"
+                                                data-location="{{ u.formatted_location|default:'—' }}"
                                                 data-auth="{{ u.get_auth_provider_display }}"
                                                 data-stores="{{ u.store_count }} store{{ u.store_count|pluralize }}"
                                                 data-verified="{% if u.is_email_verified %}Verified{% else %}Unverified{% endif %}"
@@ -232,7 +241,10 @@
                     <div class="d-flex align-items-center gap-3">
                         <img id="userModalAvatar" src="" alt="User avatar" class="rounded-circle border d-none" style="width: 48px; height: 48px; object-fit: cover;">
                         <div>
-                            <span id="userModalRoleBadge" class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis mb-1"></span>
+                            <div class="d-flex flex-wrap align-items-center gap-1 mb-1">
+                                <span id="userModalRoleBadge" class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis"></span>
+                                <span id="userModalCategoryBadge" class="badge rounded-pill bg-light text-dark border"></span>
+                            </div>
                             <h3 class="h5 ops-card-title mb-0" id="userModalName"></h3>
                             <p id="userModalEmail" class="small text-secondary mb-0"></p>
                         </div>
@@ -247,16 +259,20 @@
                     <div class="modal-body p-3 p-lg-4">
                         <div class="row g-3 mb-3 small text-secondary">
                             <div class="col-sm-6">
-                                <strong class="text-dark d-block">Phone &amp; Student ID</strong>
-                                <span id="userModalPhone"></span> · ID: <span id="userModalStudentId"></span>
+                                <strong class="text-dark d-block">Phone</strong>
+                                <span id="userModalPhone"></span>
                             </div>
                             <div class="col-sm-6">
-                                <strong class="text-dark d-block">Course &amp; Cohort</strong>
-                                <span id="userModalCourse"></span> · <span id="userModalCohort"></span>
+                                <strong class="text-dark d-block">Country &amp; Category</strong>
+                                <span id="userModalCountry"></span> · <span id="userModalCategory"></span>
+                            </div>
+                            <div class="col-sm-6" id="userModalAcademicCol">
+                                <strong class="text-dark d-block">Academic &amp; Student ID</strong>
+                                <span id="userModalCourse"></span> · <span id="userModalCohort"></span> (ID: <span id="userModalStudentId"></span>)
                             </div>
                             <div class="col-sm-6">
-                                <strong class="text-dark d-block">Residence &amp; Room</strong>
-                                <span id="userModalResidence"></span> · Room <span id="userModalRoom"></span>
+                                <strong class="text-dark d-block">Location / Residence</strong>
+                                <span id="userModalLocation"></span>
                             </div>
                             <div class="col-sm-6">
                                 <strong class="text-dark d-block">Sign-in &amp; Stores</strong>
@@ -329,18 +345,26 @@
                     document.getElementById("userModalName").textContent = btn.dataset.name || "";
                     document.getElementById("userModalEmail").textContent = btn.dataset.email || "";
                     document.getElementById("userModalRoleBadge").textContent = btn.dataset.roleLabel || "";
+                    document.getElementById("userModalCategoryBadge").textContent = btn.dataset.categoryLabel || "";
                     document.getElementById("userModalRoleSelect").value = btn.dataset.role || "customer";
-                    document.getElementById("userModalPhone").textContent = btn.dataset.phone || "";
-                    document.getElementById("userModalStudentId").textContent = btn.dataset.studentId || "";
-                    document.getElementById("userModalCourse").textContent = btn.dataset.course || "";
-                    document.getElementById("userModalCohort").textContent = btn.dataset.cohort || "";
-                    document.getElementById("userModalResidence").textContent = btn.dataset.residence || "";
-                    document.getElementById("userModalRoom").textContent = btn.dataset.room || "";
-                    document.getElementById("userModalAuth").textContent = btn.dataset.auth || "";
-                    document.getElementById("userModalStores").textContent = btn.dataset.stores || "";
-                    document.getElementById("userModalStatus").textContent = btn.dataset.status || "";
-                    document.getElementById("userModalVerified").textContent = btn.dataset.verified || "";
-                    document.getElementById("userModalJoined").textContent = btn.dataset.joined || "";
+                    document.getElementById("userModalPhone").textContent = btn.dataset.phone || "—";
+                    document.getElementById("userModalCountry").textContent = btn.dataset.country || "—";
+                    document.getElementById("userModalCategory").textContent = btn.dataset.categoryLabel || "—";
+                    document.getElementById("userModalLocation").textContent = btn.dataset.location || "—";
+                    document.getElementById("userModalAuth").textContent = btn.dataset.auth || "—";
+                    document.getElementById("userModalStores").textContent = btn.dataset.stores || "—";
+                    document.getElementById("userModalStatus").textContent = btn.dataset.status || "—";
+                    document.getElementById("userModalVerified").textContent = btn.dataset.verified || "—";
+                    document.getElementById("userModalJoined").textContent = btn.dataset.joined || "—";
+
+                    const academicCol = document.getElementById("userModalAcademicCol");
+                    const isStudent = btn.dataset.isStudent === "1";
+                    academicCol.classList.toggle("d-none", !isStudent);
+                    if (isStudent) {
+                        document.getElementById("userModalCourse").textContent = btn.dataset.course || "—";
+                        document.getElementById("userModalCohort").textContent = btn.dataset.cohort || "—";
+                        document.getElementById("userModalStudentId").textContent = btn.dataset.studentId || "—";
+                    }
 
                     const avatarEl = document.getElementById("userModalAvatar");
                     if (btn.dataset.avatar) {

@@ -11,6 +11,7 @@ from django.forms import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.dateparse import parse_date, parse_datetime
+from django.views.decorators.http import require_POST
 
 from accounts.models import User
 from marketing.models import Advertisement, Announcement
@@ -931,59 +932,107 @@ def user_form(request, pk=None):
         email = request.POST.get("email", "").strip().lower()
         full_name = request.POST.get("full_name", "").strip()
         phone = request.POST.get("phone", "").strip()
-        student_id = request.POST.get("student_id", "").strip()
         role = request.POST.get("role", User.Role.CUSTOMER)
+        country = request.POST.get("country", User.Country.MAURITIUS).strip()
+        user_category = request.POST.get("user_category", User.UserCategory.ALCHE_MU).strip()
+        password = request.POST.get("password", "")
+
+        # Academic fields (ALCHE_MU & ALU_RW)
+        student_id = request.POST.get("student_id", "").strip()
         course = request.POST.get("course", "").strip()
         cohort = request.POST.get("cohort", "").strip().upper()
+
+        # Location fields
         residence = request.POST.get("residence", "").strip()
         room_number = request.POST.get("room_number", "").strip().upper()
-        password = request.POST.get("password", "")
+        street_address = request.POST.get("street_address", "").strip()
+        city = request.POST.get("city", "").strip()
+        postal_code = request.POST.get("postal_code", "").strip()
 
         is_active = request.POST.get("is_active") == "on"
         is_staff = request.POST.get("is_staff") == "on"
         is_email_verified = request.POST.get("is_email_verified") == "on"
 
+        is_new = target is None
+        instance = User(email=email) if is_new else target
+        instance.email = email
+        instance.full_name = full_name
+        instance.phone = phone
+        instance.role = role
+        instance.country = country
+        instance.user_category = user_category
+        instance.is_active = is_active
+        instance.is_staff = True if role == User.Role.ADMIN else is_staff
+        instance.is_email_verified = is_email_verified
+
+        # Normalize academic & location attributes based on selected user_category
+        if user_category == User.UserCategory.ALCHE_MU:
+            instance.student_id = student_id
+            instance.course = course
+            instance.cohort = cohort
+            instance.residence = residence
+            instance.room_number = room_number
+            instance.street_address = ""
+            instance.city = ""
+            instance.postal_code = ""
+        elif user_category == User.UserCategory.ALU_RW:
+            instance.student_id = student_id
+            instance.course = course
+            instance.cohort = cohort
+            instance.residence = ""
+            instance.room_number = ""
+            instance.street_address = street_address
+            instance.city = ""
+            instance.postal_code = ""
+        elif user_category == User.UserCategory.OUTSIDER_MU:
+            instance.student_id = ""
+            instance.course = ""
+            instance.cohort = ""
+            instance.residence = ""
+            instance.room_number = ""
+            instance.street_address = street_address
+            instance.city = city
+            instance.postal_code = postal_code
+        else:  # OUTSIDER_RW
+            instance.student_id = ""
+            instance.course = ""
+            instance.cohort = ""
+            instance.residence = ""
+            instance.room_number = ""
+            instance.street_address = street_address
+            instance.city = city
+            instance.postal_code = ""
+
+        if request.FILES.get("avatar"):
+            instance.avatar = request.FILES["avatar"]
+
         if not (email and full_name):
             messages.error(request, "Email and full name are required.")
-        elif target is None and not password:
+            target = instance
+        elif is_new and not password:
             messages.error(request, "A password is required when creating a new user.")
-        elif target and target.pk == request.user.pk and (not is_active or role != User.Role.ADMIN):
+            target = instance
+        elif not is_new and instance.pk == request.user.pk and (not is_active or role != User.Role.ADMIN):
             messages.error(request, "You cannot deactivate your own account or demote your own Admin role.")
+            target = instance
         else:
-            is_new = target is None
-            if is_new:
-                target = User(email=email)
-            else:
-                target.email = email
-
-            target.full_name = full_name
-            target.phone = phone
-            target.student_id = student_id
-            target.role = role
-            target.course = course
-            target.cohort = cohort
-            target.residence = residence
-            target.room_number = room_number
-            target.is_active = is_active
-            target.is_staff = True if role == User.Role.ADMIN else is_staff
-            target.is_email_verified = is_email_verified
-
             if password:
-                target.set_password(password)
-
-            if request.FILES.get("avatar"):
-                target.avatar = request.FILES["avatar"]
+                instance.set_password(password)
 
             try:
-                target.full_clean(exclude=["password"] if not password else None)
-                target.save()
-                messages.success(request, f"User '{target.full_name}' saved.")
+                instance.full_clean(exclude=["password"] if not password else None)
+                instance.save()
+                action_label = "created" if is_new else "updated"
+                messages.success(request, f"User '{instance.full_name}' {action_label} successfully.")
                 return redirect("operations:users")
             except ValidationError as exc:
+                target = instance
                 for field, errs in exc.message_dict.items():
+                    label = "General" if field == "__all__" else field.replace("_", " ").title()
                     for err in errs:
-                        messages.error(request, f"{field.replace('_', ' ').title()}: {err}")
+                        messages.error(request, f"{label}: {err}")
             except IntegrityError:
+                target = instance
                 messages.error(request, "A user with this email already exists.")
 
     return render(
@@ -992,10 +1041,38 @@ def user_form(request, pk=None):
         {
             "target_user": target,
             "roles": User.Role.choices,
+            "countries": User.Country.choices,
+            "categories": User.UserCategory.choices,
             "courses": User.Course.choices,
             "residences": User.Residence.choices,
         },
     )
+
+
+@staff_member_required
+@require_POST
+def user_delete(request, pk):
+    target = get_object_or_404(User, pk=pk)
+
+    if target.pk == request.user.pk:
+        messages.error(request, "You cannot delete your own administrator account.")
+        return redirect("operations:users")
+
+    if target.is_superuser and not request.user.is_superuser:
+        messages.error(request, "Only a superuser can delete another superuser account.")
+        return redirect("operations:users")
+
+    display_name = target.full_name or target.email
+    try:
+        target.delete()
+        messages.success(request, f"User '{display_name}' has been permanently deleted.")
+    except ProtectedError:
+        messages.error(
+            request,
+            f"Cannot delete '{display_name}' because they have protected records (such as orders or stores). Suspend the account instead.",
+        )
+
+    return redirect("operations:users")
 
 @staff_member_required
 def manage_orders(request):
