@@ -1,141 +1,491 @@
-{% extends 'core/base.html' %}
+{% extends "core/base.html" %}
 {% load static %}
 
-{% block title %}Terms | The Spotlight{% endblock %}
+{% block title %}Terms and Conditions | The Spotlight{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/terms.css' %}">
+{% endblock %}
 
 {% block content %}
+<main class="legal-page">
 
-    <!--------------- blog-tittle-section---------------->
-    <section class="blog about-blog">
-        <div class="container">
-            <div class="blog-bradcrum">
-                <span><a href="index.html">Home</a></span>
-                <span class="devider">/</span>
-                <span><a href="#">Terms and Condition</a></span>
-            </div>
-            <div class="blog-heading about-heading">
-                <h1 class="heading">Terms and Condition</h1>
-            </div>
+    <header class="legal-header">
+        <div>
+            <a href="{% url 'core:home' %}" class="legal-back">← Back to Marketplace</a>
+            <span class="legal-eyebrow">PLATFORM GOVERNANCE &amp; USER AGREEMENT</span>
+            <h1>Terms and Conditions</h1>
+            <p>Governing access, vendor storefronts, off-platform settlements, and ALCHE campus compliance on The Spotlight.</p>
         </div>
-    </section>
-    <!--------------- blog-tittle-section-end---------------->
 
-    <!--------------- terms-section --------------->
-    <section class="product privacy footer-padding">
-        <div class="container">
-            <div class="privacy-section">
-                <div class="policy">
-                    <h5 class="intro-heading">1. What Are Privacy Policy ?</h5>
-                    <p class="policy-details">Terms and conditions typically have a short description of your privacy
-                        policy or a statement
-                        declaring that using the site means expressing consent to the way you handle and process
-                        personal data. It has survived not only five centuries but also the on leap into electronic
-                        typesetting, remaining essentially unchanged. It wasn’t popularised in the 1960s with the
-                        release of Letraset sheets containing Lorem Ipsum passages, andei more recently with desktop
-                        publishing software like Aldus PageMaker including versions of Lorem Ipsum to make a type
-                        specimen book.</p>
+        <div class="legal-meta">
+            <span class="legal-meta__label">EFFECTIVE DATE</span>
+            <strong>November 29, 2026</strong>
+        </div>
+    </header>
+
+    <div class="legal-layout">
+
+        <!-- Sticky Section Navigator -->
+        <aside class="legal-sidebar" aria-label="Terms sections">
+            <details class="legal-mobile-nav" open>
+                <summary class="legal-sidebar__title">ON THIS PAGE (11 SECTIONS)</summary>
+                <nav class="legal-nav" id="legalScrollNav">
+                    <a href="#introduction">1. Introduction &amp; Acceptance</a>
+                    <a href="#financial-settlement">2. Platform Role &amp; Settlement</a>
+                    <a href="#eligibility">3. Eligibility &amp; Phased Access</a>
+                    <a href="#institutional-compliance">4. ALCHE &amp; Residence Rules</a>
+                    <a href="#storefronts">5. Storefronts &amp; Appointments</a>
+                    <a href="#disputes">6. Cancellations &amp; Disputes</a>
+                    <a href="#advertising-reviews">7. Ads, Showcases &amp; Reviews</a>
+                    <a href="#intellectual-property">8. IP &amp; Platform Integrity</a>
+                    <a href="#liability">9. Liability &amp; Disclaimers</a>
+                    <a href="#termination-law">10. Suspension &amp; Governing Law</a>
+                    <a href="#contact">11. Contact Information</a>
+                </nav>
+            </details>
+
+            <div class="legal-sidebar__links">
+                <a href="{% url 'core:privacy' %}">Privacy Policy →</a>
+                <a href="{% url 'core:guidelines' %}">Community Guidelines →</a>
+            </div>
+        </aside>
+
+        <!-- Main Agreement Content -->
+        <article class="legal-card">
+
+            <!-- Document Metadata Grid -->
+            <div class="legal-metadata-grid">
+                <div class="legal-meta-item">
+                    <span>Effective Date</span>
+                    <strong>November 29, 2026</strong>
                 </div>
-                <div class="policy">
-                    <h5 class="intro-heading">2. Ecommerce Terms and Conditions Examples</h5>
-                    <p class="policy-details">While it’s not legally required for ecommerce websites to have a terms and
-                        conditions agreement, adding one will help protect your online business.As terms and conditions
-                        are legally enforceable rules, they allow you to set standards for how users interact with your
-                        site. Here are some of the major benefits of including terms and conditions on your ecommerce
-                        site:
+                <div class="legal-meta-item">
+                    <span>Platform Operator</span>
+                    <strong>The Nova Group Ltd. (Mauritius)</strong>
+                </div>
+                <div class="legal-meta-item">
+                    <span>Target Institution</span>
+                    <strong>ALCHE, Pamplemousses, Mauritius</strong>
+                </div>
+                <div class="legal-meta-item">
+                    <span>Official Contact</span>
+                    <strong><a href="mailto:support@the-spotlight.net">support@the-spotlight.net</a></strong>
+                </div>
+            </div>
 
-                        <span class="policy-inner-text">
-                            It has survived not only five centuries but also the on leap into electronic typesetting,
-                            remaining essentially unchanged. It wasn’t popularised in the 1960s with the release of
-                            Letraset
-                            sheets containing Lorem Ipsum passages, andei more recently with desktop.
-                        </span>
-                    </p>
-                    <div class="policy-features">
-                        <h5 class="intro-heading">Features :</h5>
+            <div class="legal-callout">
+                <strong>Binding User Agreement:</strong> By creating an account, browsing storefronts, placing orders, or booking services on <strong>The Spotlight</strong>, you agree to be legally bound by these Terms and our <a href="{% url 'core:privacy' %}">Privacy Policy</a>.
+            </div>
+
+            <!-- SECTION 1 -->
+            <section id="introduction" class="legal-section">
+                <h2>1. Introduction &amp; Acceptance of Terms</h2>
+                <p>
+                    This Terms and Conditions document ("Agreement" or "Terms") constitutes a legally binding contract between you (whether acting individually as a Buyer, Vendor, Service Provider, or Advertiser, hereinafter referred to as "User" or "you") and <strong>The Nova Group Ltd.</strong>, a company incorporated under the laws of the Republic of Mauritius ("Company", "we", "us", or "our"), governing your access to and use of <strong>The Spotlight</strong> digital platform, including any associated web applications, services, and digital interfaces (collectively, the "Platform").
+                </p>
+
+                <h3>1.1 Acceptance Procedure</h3>
+                <p>
+                    By initiating any interaction with the Platform—including but not limited to creating an account via email authentication or Google OAuth, browsing digital storefronts, placing product orders, scheduling service appointments, submitting vendor applications, or purchasing advertising placements—you explicitly acknowledge that you have read, understood, and agreed to be legally bound by these Terms and our incorporated <a href="{% url 'core:privacy' %}">Privacy Policy</a>. If you do not agree to these Terms in their entirety, you are expressly prohibited from accessing or using the Platform.
+                </p>
+
+                <h3>1.2 Scope of Operations</h3>
+                <p>
+                    The Spotlight is custom-built to serve the student, faculty, and administrative ecosystem of the <strong>African Leadership College of Higher Education (ALCHE)</strong> campus located in Pamplemousses, Mauritius. All interactions on the Platform are subject to localized institutional rules alongside applicable statutory laws of Mauritius.
+                </p>
+            </section>
+
+            <!-- SECTION 2 -->
+            <section id="financial-settlement" class="legal-section">
+                <h2>2. Platform Role &amp; Off-Platform Financial Settlement</h2>
+
+                <h3>2.1 Intermediary Service Provision</h3>
+                <p>
+                    The Spotlight operates strictly as a digital marketplace intermediary, discovery showcase, appointment scheduling interface, and campus promotional network. The Nova Group Ltd. provides the technical infrastructure allowing verified vendors to present offerings and buyers to initiate contact and structure prospective transactions.
+                </p>
+
+                <h3>2.2 Complete Absence of Centralized Fund Collection</h3>
+                <ul>
+                    <li><strong>No Escrow or Processing:</strong> The Nova Group Ltd. does <strong>not</strong> collect, hold, process, facilitate, or escrow funds for any transactions initiated via the Platform.</li>
+                    <li><strong>Direct Settlement:</strong> All monetary payments—including product purchases, service retainers, delivery fees, or deposits—must be settled directly between the Buyer and the Vendor off-platform using peer-to-peer mechanisms (e.g., Cash, MCB Juice, Blink, my.t money, or direct bank transfer).</li>
+                    <li><strong>No Financial Custody:</strong> At no point does any payment pass through bank accounts, payment gateways, or merchant accounts owned or controlled by The Nova Group Ltd.</li>
+                </ul>
+
+                <h3>2.3 Exemption from Transaction Liability</h3>
+                <p>Because financial settlements occur entirely outside the Platform's technical control:</p>
+                <ul>
+                    <li>The Nova Group Ltd. is <strong>not</strong> a contractual party to any agreement, purchase order, or service delivery executed between Users.</li>
+                    <li>We assume zero financial, legal, or operational liability for non-payment, partial payment, fraudulent transfers, billing errors, pricing disputes, or chargebacks.</li>
+                    <li>Platform dispute facilitation (detailed in Section 6) serves solely as an administrative community mediation mechanism and does not imply financial indemnification by the Company.</li>
+                </ul>
+            </section>
+
+            <!-- SECTION 3 -->
+            <section id="eligibility" class="legal-section">
+                <h2>3. Eligibility, User Accounts &amp; Phased Access</h2>
+                <p>To maintain campus security, operational integrity, and accountability, access to The Spotlight is structured under strict phased eligibility criteria.</p>
+
+                <h3>3.1 Phased Rollout Framework</h3>
+                <div class="legal-phase-grid">
+                    <div class="legal-info-box">
+                        <span class="legal-badge">PHASE 1</span>
+                        <h4>Campus Core Launch</h4>
                         <ul>
-                            <li>
-                                <p>slim body with metal cover</p>
-                            </li>
-                            <li>
-                                <p>latest Intel Core i5-1135G7 processor (4 cores / 8 threads)</p>
-                            </li>
-                            <li>
-                                <p>8GB DDR4 RAM and fast 512GB PCIe SSD</p>
-                            </li>
-                            <li>
-                                <p>NVIDIA GeForce MX350 2GB GDDR5 graphics card backlit keyboard, touchpad with gesture
-                                    support</p>
-                            </li>
+                            <li><strong>Buyer Access:</strong> Restricted exclusively to verified current ALCHE students, active faculty, and administrative staff members holding valid institutional credentials.</li>
+                            <li><strong>Vendor &amp; Provider Access:</strong> Restricted strictly to registered ALCHE student-led enterprises, official student ventures, and administrative-approved campus partners.</li>
+                        </ul>
+                    </div>
+
+                    <div class="legal-info-box">
+                        <span class="legal-badge">PHASE 2</span>
+                        <h4>Off-Campus Buyer Expansion</h4>
+                        <ul>
+                            <li><strong>Buyer Access:</strong> Extended to verified external community members residing in the Pamplemousses region or broader Mauritius network, subject to ALCHE campus visitor security protocols, parking rules, and vendor-defined delivery boundaries.</li>
+                            <li><strong>Vendor Access:</strong> Remains tightly restricted to approved ALCHE student ventures and vetted institutional partners unless formally authorized by The Nova Group Ltd.</li>
                         </ul>
                     </div>
                 </div>
-                <div class="policy">
-                    <h5 class="intro-heading">3. Ecommerce Terms and Conditions Template [Free]</h5>
-                    <p class="policy-details">Lorem Ipsum is simply dummy text of the printing and typesetting industry.
-                        Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown
-                        printer took a galley of type and scrambled it to make a type specimen book. It has survived not
-                        only five centuries but also the on leap into electronic typesetting, remaining essentially
-                        unchanged. It wasn’t popularised in the 1960s with the release of Letraset sheets containing
-                        Lorem Ipsum passages, andei more recently with desktop publishing software like Aldus PageMaker
-                        including versions of Lorem Ipsum to make a type specimen book. five centuries but also the on
-                        leap into electronic typesetting, remaining essentially unchanged. It wasn’t popularised in the
-                        1960s with the release of Letraset sheets containing Lorem Ipsum passages, andei more recently
-                        with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum to make
-                        a type specimen book.
-                    </p>
-                </div>
-                <div class="policy">
-                    <h5 class="intro-heading">4. What to Include in Terms and Conditions for Online Stores</h5>
-                    <p class="policy-details">Lorem Ipsum is simply dummy text of the printing and typesetting industry.
-                        Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown
-                        printer took a galley of type and scrambled it to make a type specimen book. It has survived not
-                        only five centuries but also the on leap into electronic typesetting, remaining essentially
-                        unchanged. It wasn’t popularised in the 1960s with the release of Letraset sheets containing
-                        Lorem Ipsum passages, andei more recently with desktop publishing software like Aldus PageMaker
-                        including versions of Lorem Ipsum to make a type specimen book.
 
-                        <span class="policy-inner-text">
-                            five centuries, not to mention the transition to electronic typesetting, which remained
-                            largely unaltered. It didn't become widely known until the 1960s, when Letraset sheets with
-                            sections from Lorem Ipsum were released. More recently, desktop publishing programs like
-                            Aldus PageMaker have included renditions of Lorem Ipsum to create type specimen books. It
-                            didn't become widely known until the 1960s, when Letraset sheets with sections from Lorem
-                            Ipsum were released. More recently, desktop publishing programs like Aldus PageMaker have
-                            included renditions of Lorem Ipsum to create type specimen books.
-                        </span>
-                    </p>
-                </div>
-                <div class="policy">
-                    <h5 class="intro-heading">05.Pricing and Payment Terms</h5>
-                    <p class="policy-details">Lorem Ipsum is essentially the typeset and printing industry's dummy text.
-                        Since an unidentified printer jumbled a galley of type to create a type specimen book in the
-                        1500s, Lorem Ipsum has been the industry standard sham text. It has remained virtually constant
-                        for five centuries, and it has even withstood the transition to electronic typesetting. It
-                        didn't become widely known until the 1960s, when Letraset sheets with sections from Lorem Ipsum
-                        were released. More recently, desktop publishing programs like Aldus PageMaker have included
-                        renditions of Lorem Ipsum to create type specimen books.
+                <h3>3.2 Account Security &amp; Data Integrity</h3>
+                <ul>
+                    <li><strong>Information Accuracy:</strong> Account registration requires complete, truthful, and up-to-date information, including valid institutional identification, full legal names, active phone numbers, accurate academic cohort designations, and verified residential hall assignments where applicable.</li>
+                    <li><strong>Credential Protection:</strong> Users are solely responsible for preserving the confidentiality of their account credentials, passwords, and OAuth access tokens. You must immediately notify <a href="mailto:support@the-spotlight.net">support@the-spotlight.net</a> of any unauthorized account access.</li>
+                    <li><strong>Single-Account Policy:</strong> Operating deceptive, duplicate, or secondary accounts to evade platform restrictions, manipulate rating systems, or bypass administrative suspensions is strictly prohibited and results in permanent termination of all associated profiles.</li>
+                </ul>
+            </section>
 
-                        <span class="policy-inner-text">
-                            five centuries but also the on leap into electronic typesetting, remaining essentially
-                            unchanged. It wasn’t popularised in the 1960s with the release of Letraset sheets containing
-                            Lorem Ipsum passages, andei more recently with desktop publishing software like Aldus
-                            PageMaker including versions of Lorem Ipsum to make a type specimen book. It wasn’t
-                            popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum
-                            passages, andei more recently with desktop publishing software like Aldus PageMaker
-                            including versions of Lorem Ipsum to make a type specimen book.
-                        </span>
-                        <span class="policy-inner-text">
-                            It has remained virtually constant for five centuries, and it has even withstood the
-                            transition to electronic typesetting. It didn't become widely known until the 1960s, when
-                            Letraset sheets with sections from Lorem Ipsum were released. More recently, desktop
-                            publishing programs like Aldus PageMaker have included renditions of Lorem Ipsum to create
-                            type specimen books.
-                        </span>
-                    </p>
-                </div>
-            </div>
-        </div>
-    </section>
-    <!--------------- terms-section-end --------------->
+            <!-- SECTION 4 -->
+            <section id="institutional-compliance" class="legal-section">
+                <h2>4. Institutional Compliance &amp; Residence Life Rules</h2>
+                <p>The Spotlight operates within the academic and residential context of the ALCHE campus. Compliance with institutional policies is a primary requirement for maintaining an active account.</p>
 
+                <!-- Visual Diagram 1: Institutional Governance Hierarchy -->
+                <div class="legal-diagram" role="region" aria-label="ALCHE Institutional Framework Diagram">
+                    <div class="legal-diagram__node legal-diagram__node--primary">
+                        <strong>ALCHE Institutional Framework</strong>
+                        <span>Student Code of Conduct &amp; Residence Life Guidelines</span>
+                    </div>
+                    <div class="legal-diagram__arrow">↓</div>
+                    <div class="legal-diagram__node">
+                        <strong>The Spotlight Platform</strong>
+                        <span>Terms &amp; Conditions &amp; Account Operations</span>
+                    </div>
+                    <div class="legal-diagram__arrow">↓</div>
+                    <div class="legal-diagram__split">
+                        <div class="legal-diagram__node legal-diagram__node--sub">
+                            <strong>Residential Halls</strong>
+                            <span>Maps • Songhai • Kongo • Aksum<br><em>(Quiet Hours &amp; Drop-off Rules)</em></span>
+                        </div>
+                        <div class="legal-diagram__node legal-diagram__node--sub">
+                            <strong>Institutional Actions</strong>
+                            <span>Account Suspension • Listing Removal<br><em>(Disciplinary Escalation)</em></span>
+                        </div>
+                    </div>
+                </div>
+
+                <h3>4.1 Integration with Institutional Guidelines</h3>
+                <p>All Platform Users must comply fully with:</p>
+                <ul>
+                    <li>The official ALCHE Student Code of Conduct;</li>
+                    <li>The ALCHE Student Ventures Office operational rules;</li>
+                    <li>The policies defined by ALCHE Residence Life across all campus housing complexes, including <strong>Maps, Songhai, Kongo, and Aksum</strong> halls.</li>
+                </ul>
+
+                <h3>4.2 Residential Delivery &amp; Service Protocols</h3>
+                <ul>
+                    <li><strong>Access Control:</strong> Delivery personnel and service vendors must adhere to hall-specific visitation limits, entry control procedures, and designated public drop-off/pickup locations.</li>
+                    <li><strong>Quiet Hours:</strong> No orders, deliveries, or physical services may be executed inside or near residential halls during officially designated quiet hours.</li>
+                    <li><strong>Data Privacy for Delivery:</strong> Room numbers and personal contact details shared within order forms are provided solely for the fulfillment of that specific transaction. Using room numbers or contact details for unauthorized solicitation, tracking, or personal contact is a direct violation of these Terms.</li>
+                </ul>
+
+                <h3>4.3 Prohibited Goods, Services &amp; Practices</h3>
+                <p>Users are strictly prohibited from listing, selling, advertising, offering, or facilitating the following items or services on The Spotlight:</p>
+                <ol>
+                    <li><strong>Regulated Substances:</strong> Alcoholic beverages, tobacco products, e-cigarettes, vapes, nicotine liquids, or controlled substances of any kind.</li>
+                    <li><strong>Dangerous Materials:</strong> Weapons, firearms, explosives, hazardous chemicals, or incendiary devices.</li>
+                    <li><strong>Academic Dishonesty Services:</strong> Selling, purchasing, or completing academic assignments, essays, exams, lab reports, or graded coursework on behalf of another student, or sharing unauthorized institutional assessment materials.</li>
+                    <li><strong>Illicit &amp; Counterfeit Goods:</strong> Counterfeit merchandise, stolen property, pirated media, or unauthorized institutional gear bearing protected ALCHE logos.</li>
+                    <li><strong>Harmful Content:</strong> Explicit adult content, pornographic material, or services promoting gambling, discrimination, or hate speech.</li>
+                </ol>
+
+                <h3>4.4 Health, Safety &amp; Sanitation Standards</h3>
+                <ul>
+                    <li><strong>Food Vendors:</strong> Must strictly adhere to food preparation hygiene standards, maintain sanitary cooking environments, and clearly display explicit allergen warnings (e.g., peanuts, dairy, gluten, shellfish) on every food listing.</li>
+                    <li><strong>Personal Care &amp; Beauty Providers:</strong> Hair stylists, barbers, nail technicians, and makeup artists must practice single-use sanitization, disinfect all equipment between clients, and maintain clean operating spaces.</li>
+                </ul>
+
+                <h3>4.5 Institutional Escalation Rights</h3>
+                <p>
+                    The Nova Group Ltd. retains the absolute right to suspend or terminate accounts, remove store listings, and report serious policy violations directly to ALCHE Student Life, the Residence Life Office, or the ALCHE Disciplinary Committee. Institutional actions may proceed independently of any off-platform legal remedies.
+                </p>
+            </section>
+
+            <!-- SECTION 5 -->
+            <section id="storefronts" class="legal-section">
+                <h2>5. Storefronts, Orders &amp; Appointments</h2>
+
+                <h3>5.1 Vendor Approval &amp; Verification</h3>
+                <p>
+                    Submitting a Vendor Application does not guarantee immediate platform access. Prospective vendors must undergo identity verification and portfolio review. The Nova Group Ltd. reserves the right to decline applications that fail to meet quality standards or institutional requirements.
+                </p>
+
+                <h3>5.2 Vendor Obligations &amp; Order Fulfillment</h3>
+                <p>Approved Vendors must maintain up-to-date store details at all times:</p>
+
+                <!-- Visual Diagram 2: Transaction Lifecycle -->
+                <div class="legal-flow-steps" role="region" aria-label="Order and Fulfillment Lifecycle">
+                    <div class="legal-flow-step"><span>1</span><strong>Vendor Action:</strong> Update Inventory &amp; Schedules</div>
+                    <div class="legal-flow-step"><span>2</span><strong>System Update:</strong> Catalog &amp; Real-Time Availability</div>
+                    <div class="legal-flow-step"><span>3</span><strong>Buyer Action:</strong> Place Order or Schedule Slot</div>
+                    <div class="legal-flow-step"><span>4</span><strong>Off-Platform Settlement:</strong> Direct Payment (MCB Juice, Cash, etc.)</div>
+                    <div class="legal-flow-step"><span>5</span><strong>Completion:</strong> Fulfillment &amp; Receipt Confirmation</div>
+                </div>
+
+                <ul>
+                    <li><strong>Inventory Accuracy:</strong> Product stock, pricing (in MUR), processing times, and available fulfillment slots must be accurately displayed.</li>
+                    <li><strong>Order Acceptance:</strong> Vendors must confirm or reject incoming buyer orders within a reasonable timeframe. Repeatedly letting orders expire unacknowledged will lead to storefront demotion.</li>
+                    <li><strong>Fulfillment Honor Code:</strong> Once an order is confirmed and off-platform payment details are exchanged, Vendors are legally bound to deliver the item or service under the specified terms.</li>
+                </ul>
+
+                <h3>5.3 Appointment Scheduling &amp; Attendance Rules</h3>
+                <ul>
+                    <li><strong>Provider Slot Management:</strong> Service providers must keep their availability calendars synchronized to prevent double-booking.</li>
+                    <li><strong>Buyer Punctuality:</strong> Buyers must arrive punctually for scheduled appointment times or issue cancellation notices within the vendor’s stated cancellation window.</li>
+                    <li><strong>No-Show Tracking:</strong> The Spotlight tracks missed appointments ("no-shows"). Accumulating unexcused no-shows, as either a buyer or service provider, will trigger automated account warnings and eventual revocation of scheduling privileges.</li>
+                </ul>
+            </section>
+
+            <!-- SECTION 6 -->
+            <section id="disputes" class="legal-section">
+                <h2>6. Cancellations, Refunds &amp; Dispute Resolution</h2>
+
+                <h3>6.1 Direct Settlement Policy on Refunds</h3>
+                <p>
+                    Because all transactions are settled directly between Users off-platform, all cancellation terms, return policies, refund decisions, and exchange procedures are governed exclusively by the specific store policies declared on the Vendor's listing and agreed upon prior to payment. The Nova Group Ltd. does not process refunds directly or issue monetary chargebacks.
+                </p>
+
+                <h3>6.2 Platform Complaints System &amp; Mediation</h3>
+                <p>To maintain community standards, the Platform provides a centralized Complaints System:</p>
+
+                <!-- Visual Diagram 3: Dispute Resolution Flow -->
+                <div class="legal-diagram" role="region" aria-label="Dispute Resolution Workflow">
+                    <div class="legal-diagram__node">
+                        <strong>Issue Occurs Off-Platform</strong>
+                        <span>Non-delivery, Quality Issue, or Missed Booking</span>
+                    </div>
+                    <div class="legal-diagram__arrow">↓</div>
+                    <div class="legal-diagram__node">
+                        <strong>Buyer Logs Complaint via Platform</strong>
+                        <span>Filed within 7 days via Complaints Module</span>
+                    </div>
+                    <div class="legal-diagram__arrow">↓</div>
+                    <div class="legal-diagram__node legal-diagram__node--primary">
+                        <strong>Nova Group Operations Review</strong>
+                        <span>Audit of Activity Logs, Schedules &amp; Communication Histories</span>
+                    </div>
+                    <div class="legal-diagram__arrow">↓</div>
+                    <div class="legal-diagram__split">
+                        <div class="legal-diagram__node legal-diagram__node--sub">
+                            <strong>Resolutive Mediation</strong>
+                            <span>Buyer/Vendor Agreement &amp; Direct Settlement</span>
+                        </div>
+                        <div class="legal-diagram__node legal-diagram__node--sub">
+                            <strong>Admin Action Enforcement</strong>
+                            <span>Formal Warning, Listing Removal, or Account Ban</span>
+                        </div>
+                    </div>
+                </div>
+
+                <ol>
+                    <li><strong>Submission:</strong> If an off-platform transaction fails (e.g., non-delivery of items, service non-performance, material misrepresentation, or non-payment), a User may file an official ticket via the Complaints module (or <a href="{% url 'core:support' %}">Contact Support</a>) within <strong>seven (7) days</strong> of the incident.</li>
+                    <li><strong>Review Process:</strong> The Nova Group Ltd. operations team will audit platform activity logs, appointment schedules, order records, and user communication histories.</li>
+                    <li><strong>Administrative Remedies:</strong> If a party is found to have acted in bad faith, misrepresented products, or refused to issue a reasonable refund, The Nova Group Ltd. may issue formal warnings, hide vendor listings, suspend storefronts, or enact permanent account bans.</li>
+                </ol>
+            </section>
+
+            <!-- SECTION 7 -->
+            <section id="advertising-reviews" class="legal-section">
+                <h2>7. Advertising, Showcases &amp; Peer Reviews</h2>
+
+                <h3>7.1 Advertising Standards &amp; Banners</h3>
+                <ul>
+                    <li><strong>Accuracy:</strong> All promotional banners, sponsored listings, and campaign assets submitted for display must present truthful information that strictly complies with ALCHE community standards.</li>
+                    <li><strong>Content Restrictions:</strong> Ads promoting alcohol, political campaigns, unauthorized commercial third parties, or deceptive claims are strictly prohibited.</li>
+                    <li><strong>Removal Rights:</strong> The Nova Group Ltd. reserves the right to reject, edit, or remove any advertising material at its sole discretion without prior notification or compensation.</li>
+                </ul>
+
+                <h3>7.2 Intellectual Property Licensing for Showcases</h3>
+                <ul>
+                    <li><strong>Vendor Ownership:</strong> Vendors retain full intellectual property ownership of their brand names, logos, product photography, service portfolios, and promotional media uploaded to the Platform.</li>
+                    <li><strong>Platform License:</strong> By publishing content on The Spotlight, Vendors grant The Nova Group Ltd. a worldwide, non-exclusive, royalty-free license to use, display, reproduce, adapt, and distribute such assets across the Platform, internal newsletters, pitch documents, and official campus marketing channels.</li>
+                </ul>
+
+                <h3>7.3 Integrity of Reviews &amp; Ratings</h3>
+                <ul>
+                    <li><strong>Verified Transactions:</strong> Feedback, ratings, and reviews may only be submitted by Users who have completed a legitimate transaction or appointment through the Platform.</li>
+                    <li><strong>Prohibited Review Practices:</strong> Submitting false, paid, or retaliatory reviews; manipulating scores through self-reviewing via secondary accounts; or including abusive, defamatory, harassing, profane, or personally identifying language in public reviews are strictly prohibited.</li>
+                    <li><strong>Content Moderation:</strong> The Nova Group Ltd. reserves the right to delete reviews that violate these integrity guidelines.</li>
+                </ul>
+            </section>
+
+            <!-- SECTION 8 -->
+            <section id="intellectual-property" class="legal-section">
+                <h2>8. Intellectual Property &amp; Platform Integrity</h2>
+
+                <h3>8.1 Company Ownership</h3>
+                <p>
+                    The software code, user interface designs, logos, layout graphics, database architecture, site domain names, brand identity elements ("The Spotlight", "The Spotlight by Nova Group"), and proprietary algorithms powering the Platform belong exclusively to <strong>The Nova Group Ltd.</strong> All rights not expressly granted under these Terms are reserved by the Company.
+                </p>
+
+                <h3>8.2 Acceptable Use &amp; System Integrity Rules</h3>
+                <p>Users agree not to engage in any activity that undermines the stability, security, or legal compliance of the Platform. Prohibited technical actions include:</p>
+                <ul>
+                    <li><strong>Data Scraping &amp; Mining:</strong> Utilizing automated tools, bots, web crawlers, or scraping scripts to extract platform content, pricing charts, or user directories;</li>
+                    <li><strong>Reverse Engineering:</strong> Decompiling, reverse-engineering, disassembling, or attempting to discover the source code of the Platform infrastructure;</li>
+                    <li><strong>Security Interference:</strong> Attempting to bypass role-based access control measures, probe system vulnerability, breach authentication safeguards, or launch Denial of Service (DoS) attacks;</li>
+                    <li><strong>Communication Abuse:</strong> Transmitting unsolicited bulk messages (spam), chain letters, or phishing communications through internal platform messaging channels.</li>
+                </ul>
+            </section>
+
+            <!-- SECTION 9 -->
+            <section id="liability" class="legal-section">
+                <h2>9. Limitation of Liability &amp; Disclaimers</h2>
+
+                <h3>9.1 Warranty Disclaimer</h3>
+                <p>
+                    The Spotlight platform, its features, listings, and services are provided strictly on an <strong>"AS IS"</strong> and <strong>"AS AVAILABLE"</strong> basis. To the maximum extent permitted by the laws of Mauritius, The Nova Group Ltd. disclaims all express or implied warranties, including but not limited to warranties of merchantability, fitness for a particular purpose, non-infringement, product safety, or uninterrupted platform uptime.
+                </p>
+
+                <h3>9.2 Financial &amp; Transactional Disclaimers</h3>
+                <p>The Nova Group Ltd. makes no representations or guarantees regarding:</p>
+                <ul>
+                    <li>The actual quality, safety, legality, or authenticity of goods sold by vendors;</li>
+                    <li>The operational skill, qualifications, hygiene standards, or punctuality of service providers;</li>
+                    <li>The ability or willingness of buyers to complete off-platform monetary transfers.</li>
+                </ul>
+
+                <h3>9.3 Consequential Damages Exclusion</h3>
+                <p>
+                    Under no circumstances shall The Nova Group Ltd., its directors, officers, employees, affiliates, or student agents be liable for indirect, incidental, punitive, special, or consequential damages—including loss of profits, data loss, personal injury, property damage, or reputational harm—arising out of or linked to your use of the Platform or your off-platform financial transactions with other Users.
+                </p>
+            </section>
+
+            <!-- SECTION 10 -->
+            <section id="termination-law" class="legal-section">
+                <h2>10. Suspension, Termination &amp; Governing Law</h2>
+
+                <h3>10.1 Voluntary Account Closure</h3>
+                <p>
+                    Users may request account deletion at any time from <strong>Account Settings</strong> or by contacting Platform Support at <a href="mailto:support@the-spotlight.net">support@the-spotlight.net</a>, provided there are no active, unfulfilled order obligations or pending dispute inquiries.
+                </p>
+
+                <h3>10.2 Administrative Suspension &amp; Termination</h3>
+                <p>The Nova Group Ltd. retains the authority to temporarily suspend, permanently restrict, or terminate any account, storefront, or promotional campaign immediately, without prior notice, under the following conditions:</p>
+                <ul>
+                    <li>Material breach of any provision of these Terms;</li>
+                    <li>Non-compliance with ALCHE Student Code of Conduct or Residence Life Rules;</li>
+                    <li>Fraudulent activity or repeated instances of unexcused transaction cancellations/no-shows;</li>
+                    <li>Directive from ALCHE administrative authorities or Mauritian law enforcement.</li>
+                </ul>
+
+                <h3>10.3 Governing Law &amp; Jurisdiction</h3>
+                <p>These Terms and Conditions shall be governed by, interpreted, and enforced in accordance with the laws of the Republic of Mauritius.</p>
+
+                <!-- Visual Diagram 4: Legal & Jurisdictional Framework -->
+                <div class="legal-jurisdiction-card" role="region" aria-label="Legal and Jurisdictional Framework">
+                    <div class="legal-jurisdiction-card__header">Legal &amp; Jurisdictional Framework</div>
+                    <div class="legal-jurisdiction-card__row">
+                        <span>Governing Law</span>
+                        <strong>Republic of Mauritius</strong>
+                    </div>
+                    <div class="legal-jurisdiction-card__row">
+                        <span>Primary Recourse</span>
+                        <strong>Good-Faith Platform Mediation (The Nova Group Ltd. Operations Team)</strong>
+                    </div>
+                    <div class="legal-jurisdiction-card__row">
+                        <span>Legal Forum</span>
+                        <strong>Exclusive Jurisdiction of the Courts of Mauritius</strong>
+                    </div>
+                </div>
+
+                <p>
+                    Any dispute, controversy, or claim arising out of or relating to these Terms, including their formation or breach, that cannot be resolved through internal platform mediation, shall fall under the exclusive jurisdiction of the competent courts of Mauritius.
+                </p>
+            </section>
+
+            <!-- SECTION 11 -->
+            <section id="contact" class="legal-section">
+                <h2>11. Contact Information</h2>
+                <p>For technical help, administrative verification, reporting policy violations, or formal legal inquiries, please contact:</p>
+                <ul>
+                    <li><strong>Platform Operator:</strong> The Nova Group Ltd.</li>
+                    <li><strong>Campus Focus:</strong> African Leadership College of Higher Education (ALCHE), Pamplemousses, Mauritius</li>
+                    <li><strong>Official Support Email:</strong> <a href="mailto:support@the-spotlight.net">support@the-spotlight.net</a> (or via <a href="{% url 'core:support' %}">Contact Support</a>)</li>
+                    <li><strong>Inquiries Handled:</strong> Technical Support, Vendor Verification, Dispute Escalations, Legal Notices</li>
+                </ul>
+            </section>
+
+            <!-- Interactive Agreement Box (Only shown to unauthenticated visitors) -->
+            {% if not user.is_authenticated %}
+            <form method="get" action="{% url 'accounts:register' %}" class="legal-agreement-box" id="termsAgreementForm">
+                <div class="legal-agreement-copy">
+                    <strong>Accept Terms &amp; Conditions</strong>
+                    <p>You must check the agreement box below to proceed with creating an account on The Spotlight.</p>
+
+                    <label class="legal-checkbox-row" for="acceptTermsPageCheckbox">
+                        <input type="checkbox"
+                               id="acceptTermsPageCheckbox"
+                               name="terms_accepted"
+                               value="1"
+                               required>
+                        <span>
+                            I have read and agree to <strong>The Spotlight's</strong> Terms and Conditions and
+                            <a href="{% url 'core:privacy' %}">Privacy Policy</a>.
+                        </span>
+                    </label>
+                </div>
+                <div class="legal-agreement-actions">
+                    <a href="{% url 'core:home' %}" class="legal-btn-secondary">Decline &amp; Go Back</a>
+                    <button type="submit" class="legal-btn-primary" id="acceptTermsSubmitBtn">
+                        I Agree &amp; Create Account →
+                    </button>
+                </div>
+            </form>
+            {% endif %}
+
+        </article>
+    </div>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    // 1. Scroll-Spy for Sticky Sidebar Navigation
+    const sections = document.querySelectorAll(".legal-section");
+    const navLinks = document.querySelectorAll("#legalScrollNav a");
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                navLinks.forEach(link => {
+                    link.classList.toggle(
+                        "is-active",
+                        link.getAttribute("href") === `#${entry.target.id}`
+                    );
+                });
+            }
+        });
+    }, { rootMargin: "-15% 0px -70% 0px" });
+
+    sections.forEach(section => observer.observe(section));
+
+    // 2. Collapse mobile table of contents on small screens by default
+    const mobileNav = document.querySelector(".legal-mobile-nav");
+    if (mobileNav && window.innerWidth < 900) {
+        mobileNav.removeAttribute("open");
+    }
+});
+</script>
 {% endblock %}

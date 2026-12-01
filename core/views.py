@@ -328,3 +328,6 @@ def store_detail(request, slug):
 def flash_sale(request):
     return render(request, 'core/flash-sale.html')
 
+def guidelines(request):
+    return render(request, 'core/community-guidelines.html')
+
