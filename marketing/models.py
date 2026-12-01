@@ -1,7 +1,10 @@
+from typing import TYPE_CHECKING
+
 from django.conf import settings
 from django.db import models
 from django.utils.text import slugify
-from stores.models import Store
+from stores.models import Category, Store
+from transactions.models import ZERO
 
 
 class Advertisement(models.Model):
@@ -75,6 +78,40 @@ class Advertisement(models.Model):
       self.slug = slug
     super().save(*args, **kwargs)
 
+class OneTimeOffer(models.Model):
+    if TYPE_CHECKING:
+        category_id: int | None
+        store_id: int
+
+    store = models.ForeignKey(
+        Store, on_delete=models.CASCADE, related_name="one_time_offers", help_text="The store offering this one-time deal."
+    )
+    name = models.CharField(max_length=255)
+    slug = models.SlugField(max_length=255, unique=True, blank=False, help_text="Auto-generated from the name if left blank.")
+    description = models.TextField(blank=True, default="")
+    category = models.ForeignKey(
+        Category,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="one_time_offers",
+    )
+    price_cut = models.DecimalField(
+        max_digits=10, decimal_places=2, default=ZERO, blank=True, null=True, help_text="The discounted price for the one-time deal. Leave blank if not applicable."
+    )
+    price = models.DecimalField(
+        max_digits=10, decimal_places=2, default=ZERO, blank=True
+    )
+    # price_cut = models.DecimalField(max_digits=10, decimal_places=2, default=ZERO, blank=True, null=True)
+    image = models.ImageField(upload_to="deals/images/", blank=True, null=True)
+    stock = models.PositiveIntegerField(default=1)
+    is_available = models.BooleanField(default=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.name} ({self.store.name})"
 
 class Announcement(models.Model):
   # Foreign Keys linking user and store

@@ -220,9 +220,9 @@ class Store(models.Model):
     def currency(self) -> str:
         """Default currency code based on store country."""
         return {
-            self.Country.RWANDA: "RWF",
+            self.Country.RWANDA: "MUR",
             self.Country.MAURITIUS: "MUR",
-        }.get(self.country, "RWF")
+        }.get(self.country, "MUR")
 
     @property
     def phone_prefix(self) -> str:
@@ -285,6 +285,11 @@ class Service(models.Model):
     starting_price = models.DecimalField(
         max_digits=10, decimal_places=2, default=ZERO, blank=True
     )
+    currency = models.CharField(max_length=3, default="MUR", blank=True)
+    price_cut = models.DecimalField(max_digits=10, decimal_places=2, default=ZERO, blank=True, null=True)
+    duration_minutes = models.PositiveIntegerField(
+        default=30, blank=True, help_text="Approximate duration of the service in minutes."
+    )
     image = models.ImageField(upload_to="services/images/", blank=True, null=True)
     is_available = models.BooleanField(default=True)
     is_featured = models.BooleanField(default=False)
@@ -316,7 +321,8 @@ class Product(models.Model):
     price = models.DecimalField(
         max_digits=10, decimal_places=2, default=ZERO, blank=True
     )
-    # price_cut = models.DecimalField(max_digits=10, decimal_places=2, default=ZERO, blank=True, null=True)
+    currency = models.CharField(max_length=3, default="MUR", blank=True)
+    price_cut = models.DecimalField(max_digits=10, decimal_places=2, default=ZERO, blank=True, null=True)
     image = models.ImageField(upload_to="products/images/", blank=True, null=True)
     stock = models.PositiveIntegerField(default=0)
     is_available = models.BooleanField(default=True)

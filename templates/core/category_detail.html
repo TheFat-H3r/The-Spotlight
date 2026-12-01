@@ -169,6 +169,9 @@
                                                     <span class="badge bg-dark text-white text-uppercase">
                                                         {{ item.listing_kind }}
                                                     </span>
+                                                    <span class="badge bg-dark text-white text-uppercase">
+                                                        {{ item.store.get_country_display }}
+                                                    </span>
                                                 </div>
 
                                                 <div class="product-description">
@@ -184,7 +187,7 @@
 
                                                     <div class="price">
                                                         <span class="new-price">
-                                                            MUR {{ item.price }}
+                                                            {{ item.currency|default:'MUR' }} {{ item.price }}
                                                         </span>
                                                     </div>
                                                 </div>
@@ -194,10 +197,8 @@
                                         <div class="product-cart-btn d-flex flex-wrap gap-2 mt-3">
                                             {% if item.listing_kind == 'service' %}
                                                 <a href="{% url 'core:book_service' item.slug %}" class="product-btn flex-grow-1 text-center">Book Service</a>
-                                                <a href="{% url 'core:service_detail' item.slug %}" class="product-btn flex-grow-1 text-center">View Service</a>
                                             {% else %}
-                                                <a href="{% url 'core:add_to_cart' item.slug %}" class="product-btn flex-grow-1 text-center">Add to cart</a>
-                                                <a href="{% url 'core:product_detail' item.slug %}" class="product-btn flex-grow-1 text-center">View Product</a>
+                                                <a href="{% url 'transactions:add_to_cart' item.pk %}" class="product-btn flex-grow-1 text-center">Add to cart</a>
                                             {% endif %}
                                         </div>
 

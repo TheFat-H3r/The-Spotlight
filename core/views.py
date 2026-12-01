@@ -3,7 +3,7 @@ from operator import attrgetter
 
 from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, render
-from marketing.models import Advertisement, Announcement
+from marketing.models import Advertisement, Announcement, OneTimeOffer
 from stores.models import BusinessType, Category, Product, Review, Service, Store
 
 
@@ -13,17 +13,18 @@ def home(request):
     services = Service.objects.filter(is_available=True).select_related("store", "store__business_type", "category").order_by("-is_featured", "-created_at")
     featured_ads = (Advertisement.objects.filter(is_active=True, status="active").select_related("store").order_by("-created_at")[:4])
     announcements = (Announcement.objects.filter(is_active=True).order_by("-created_at")[:4])
+    one_time_deals = (OneTimeOffer.objects.filter(is_available=True).order_by("-created_at")[:4])
     featured_reviews = (Review.objects.filter(status="published").select_related("author", "store").order_by("-overall_rating", "-created_at")[:6])
     active_ads = Advertisement.objects.filter(is_active=True, status="active").order_by("-created_at")
-    featured_stores = (Store.objects.filter(status="active", is_featured=True).select_related("business_type").order_by("-rating_average", "name"))
     categories = Category.objects.all()
     flash_sales = Product.objects.filter(is_available=True, is_featured=True)[:4]
+    best_sellers = Store.objects.filter(status="active", is_featured=True).select_related("business_type").order_by("-rating_average", "name")[:6]
     
     context = {
-        # "active_ads": active_ads, #Don't disclose by now
-        "featured_stores": featured_stores[:12],
+        "active_ads": active_ads,
         "featured_products": Product.objects.filter(is_available=True, is_featured=True),
         "all_products": products,
+        "one_time_deals": one_time_deals,
         "all_services": services,
         "featured_services": Service.objects.filter(is_available=True, is_featured=True)[:4],
         "featured_ads": featured_ads,
@@ -31,7 +32,8 @@ def home(request):
         "announcements": announcements,
         "featured_reviews": featured_reviews,
         "categories": categories,
-        "flash_sales": flash_sales
+        "flash_sales": flash_sales,
+        "best_sellers": best_sellers,
     }
     print(products)
     return render(request, 'core/home.html', context)

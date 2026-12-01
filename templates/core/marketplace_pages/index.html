@@ -28,7 +28,7 @@
                     in one marketplace.
                 </p>
 
-                <form method="get" action="{% url 'marketplace:home' %}"
+                <form method="get" action="{% url 'core:home' %}"
                       class="marketplace-search d-flex mt-4">
                     <input type="search" name="q"
                            value="{{ request.GET.q|default:'' }}"

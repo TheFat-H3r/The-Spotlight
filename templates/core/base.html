@@ -382,7 +382,7 @@
                                             <div class="wrapper-content">
                                                 <h5 class="wrapper-title">{{ item.product.name }}</h5>
                                                 <div class="price">
-                                                    <p class="new-price">MUR {{ item.product.price|floatformat:2 }} &times; {{ item.quantity }}</p>
+                                                    <p class="new-price">{{ item.product.currency|default:"MUR" }} {{ item.product.price|floatformat:2 }} &times; {{ item.quantity }}</p>
                                                 </div>
                                             </div>
                                         </div>
@@ -397,7 +397,7 @@
                                     <div class="wrapper-line"></div>
                                     <div class="wrapper-subtotal">
                                         <h5 class="wrapper-title">Subtotal</h5>
-                                        <h5 class="wrapper-title">MUR {{ navbar_cart_subtotal|floatformat:2 }}</h5>
+                                        <h5 class="wrapper-title">{{ item.product.currency|default:"MUR" }} {{ navbar_cart_subtotal|floatformat:2 }}</h5>
                                     </div>
                                     <div class="cart-btn">
                                         <a href="{% url 'transactions:cart_detail' %}" class="shop-btn view-btn">View Cart</a>

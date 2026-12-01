@@ -20,7 +20,8 @@ from django.db.models.deletion import ProtectedError
 from django.db.models import F
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_POST, require_http_methods
+from google.auth import default
 from accounts.models import User
 from stores.models import Product, Service, Store
 from .models import AvailabilitySlot, Booking, Cart, CartItem, Order, OrderItem, OrderStatusHistory, VendorNotification
@@ -37,6 +38,13 @@ def cart_detail(request):
     items = list(
         cart.items.select_related("product", "product__store").all() # type: ignore
     )
+
+    # check if any items on cart are from different country than the user, if so, show a warning message
+    user_country = request.user.country
+    for item in items:
+        if item.product.store.country != user_country:
+            messages.warning(request, f"Item '{item.product.name}' is from a different country than your profile. Please place a separate order for this item.")
+            break
 
     # Group items by store so the customer sees how their cart splits per vendor
     grouped_by_store = defaultdict(lambda: {"items": [], "subtotal": Decimal("0.00")})
@@ -185,7 +193,7 @@ def checkout(request):
                     items_lines = "\n".join(
                         f"- {i.quantity} × {i.product.name}"
                         f"{f' ({i.variant_name})' if i.variant_name else ''}"
-                        f" — MUR {i.line_total}"
+                        f" — {i.product.currency|default:'MUR'} {i.line_total}"
                         for i in store_items
                     )
                     location_info = (
@@ -201,14 +209,14 @@ def checkout(request):
                         f"Payment: {order.get_payment_method_display()}\n"
                         f"Customer Note: {customer_note or 'None'}\n\n"
                         f"Items:\n{items_lines}\n\n"
-                        f"Order Total: MUR {order.total}\n"
+                        f"Order Total: {order.get_currency_display()} {order.total}\n"
                         f"Please contact the customer to confirm and coordinate."
                     )
 
                     VendorNotification.objects.create(
                         store=store,
                         order=order,
-                        title=f"New Order {order.order_number} (MUR {order.total})",
+                        title=f"New Order {order.order_number} ({order.get_currency_display()} {order.total})",
                         message=portal_message,
                     )
 
@@ -398,31 +406,39 @@ def _send_order_notifications(customer, customer_name, created_orders, request=N
         msg.send(fail_silently=True)
 
 @login_required
+@require_http_methods(["GET", "POST"])
 def add_to_cart(request, product_id):
     product = get_object_or_404(Product, pk=product_id, is_available=True)
 
-    # 1. If a logged-out user clicked "Add to Cart" and just finished logging in,
-    # Django redirects them here via GET (?next=...). Send them back to the product page.
-    if request.method != "POST":
-        return redirect(request.META.get("HTTP_REFERER"))
+    # Read from request.POST if POST, otherwise fall back to request.GET
+    data = request.POST if request.method == "POST" else request.GET
 
-    # 2. Prevent store owners from adding their own products
+    # 1. Prevent store owners from adding their own products
     if getattr(product.store, "owner_id", None) == request.user.id:
         msg = "You cannot add your own store's product to your cart."
         if request.headers.get("X-Requested-With") == "XMLHttpRequest":
             return JsonResponse({"status": "error", "message": msg}, status=400)
         messages.warning(request, msg)
-        return redirect(request.META.get("HTTP_REFERER", "marketplace:home"))
+        return redirect("transactions:cart_detail")
+
+    # 2. Check stock BEFORE creating Cart or CartItem
+    has_stock_tracking = hasattr(product, "stock") and product.stock is not None
+    if has_stock_tracking and product.stock <= 0: # type: ignore
+        msg = f"{product.name} is currently out of stock."
+        if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+            return JsonResponse({"status": "error", "message": msg}, status=400)
+        messages.error(request, msg)
+        return redirect("transactions:cart_detail")
 
     # 3. Parse quantity, variant_name, and optional JSON customizations
     try:
-        quantity = max(1, int(request.POST.get("quantity", 1)))
+        quantity = max(1, int(data.get("quantity", 1)))
     except (ValueError, TypeError):
         quantity = 1
 
-    variant_name = request.POST.get("variant_name", "").strip()
+    variant_name = data.get("variant_name", "").strip()
 
-    raw_options = request.POST.get("selected_options", "")
+    raw_options = data.get("selected_options", "")
     try:
         selected_options = json.loads(raw_options) if raw_options else {}
         if not isinstance(selected_options, dict):
@@ -430,7 +446,7 @@ def add_to_cart(request, product_id):
     except json.JSONDecodeError:
         selected_options = {}
 
-    # 4. Add or increment inside an atomic transaction with stock checks
+    # 4. Add or increment inside an atomic transaction
     with transaction.atomic():
         cart, _ = Cart.objects.get_or_create(customer=request.user)
 
@@ -446,23 +462,12 @@ def add_to_cart(request, product_id):
 
         new_quantity = quantity if created else cart_item.quantity + quantity
 
-        # Enforce stock limit (if Product has a stock field)
-        if hasattr(product, "stock") and product.stock is not None:
-            if product.stock <= 0:
-                if created:
-                    cart_item.delete()
-                msg = f"{product.name} is currently out of stock."
-                if request.headers.get("X-Requested-With") == "XMLHttpRequest":
-                    return JsonResponse({"status": "error", "message": msg}, status=400)
-                messages.error(request, msg)
-                return redirect(request.META.get("HTTP_REFERER", "marketplace:home"))
-
-            if new_quantity > product.stock:
-                new_quantity = product.stock
-                messages.warning(
-                    request,
-                    f"Only {product.stock} unit(s) of {product.name} available; cart updated to max stock.",
-                )
+        if has_stock_tracking and new_quantity > product.stock: # type: ignore
+            new_quantity = product.stock
+            messages.warning(
+                request,
+                f"Only {product.stock} unit(s) of {product.name} available; cart updated to max stock.",
+            )
 
         if not created:
             cart_item.quantity = new_quantity
@@ -473,9 +478,8 @@ def add_to_cart(request, product_id):
             cart_item.quantity = new_quantity
             cart_item.save(update_fields=["quantity"])
 
-    success_msg = f"Added {quantity} × {product.name} to your cart."
+    success_msg = f"Added {new_quantity} × {product.name} to your cart."
 
-    # 5. Support both AJAX (fetch) and standard form POST
     if request.headers.get("X-Requested-With") == "XMLHttpRequest":
         return JsonResponse(
             {
@@ -487,7 +491,8 @@ def add_to_cart(request, product_id):
         )
 
     messages.success(request, success_msg)
-    return redirect(request.META.get("HTTP_REFERER", "marketplace:home"))
+    return redirect("transactions:cart_detail")
+
 
 @login_required
 @require_POST
@@ -517,6 +522,14 @@ def remove_cart_item(request, item_id):
     cart_item = get_object_or_404(CartItem, pk=item_id, cart__customer=request.user)
     cart_item.delete()
     messages.info(request, "Item removed from your cart.")
+    return redirect("transactions:cart_detail")
+
+@login_required
+@require_POST
+def clear_cart(request):
+    cart = get_object_or_404(Cart, customer=request.user)
+    cart.items.all().delete()  # type: ignore
+    messages.info(request, "Your cart has been cleared.")
     return redirect("transactions:cart_detail")
 
 @login_required
@@ -748,7 +761,7 @@ def create_booking(request, store_slug, service_slug):
                                 f"Phone/WhatsApp: {booking.customer_phone}\n"
                                 f"Customer email: {request.user.email}\n"
                                 f"Customer note: {booking.customer_note or 'None'}\n"
-                                f"Estimated total: MUR {booking.total_price}"
+                                f"Estimated total: {booking.service.currency|default:'MUR'} {booking.total_price}"
                             ),
                         )
                 except ValidationError as error:
