@@ -1,15 +1,17 @@
 import re
 
 from django.contrib import messages
-from django.contrib.auth import logout, authenticate, login
+from django.contrib.auth import logout, authenticate, login, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import PasswordChangeForm
 from django.db import IntegrityError, transaction
+from django.forms import ValidationError
 from django.shortcuts import redirect, render
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse
 from django.views import View
 
-from accounts.models import User
+from accounts.models import User, UserPreference
 from accounts.utils import redirect_by_role, send_password_reset_email, send_verification_email
 from stores.models import BusinessType, Category, Store
 
@@ -29,18 +31,38 @@ class RegisterView(View):
         email = request.POST.get('email', '').strip()
         phone = request.POST.get('phone', '').strip()
         role = request.POST.get('role', User.Role.CUSTOMER).strip()
+        country = request.POST.get('country', User.Country.MAURITIUS).strip()
+        user_category = request.POST.get('user_category', User.UserCategory.ALCHE_MU).strip()
+        residence = request.POST.get('residence', '').strip()
+        room_number = request.POST.get('room_number', '').strip().upper()
+        street_address = request.POST.get('street_address', '').strip()
+        city = request.POST.get('city', '').strip()
+        postal_code = request.POST.get('postal_code', '').strip().upper()
         password = request.POST.get('password', '')
         confirm_password = request.POST.get('confirm_password', '')
+        agree_terms = request.POST.get('agree_terms')
 
         context = {
             'full_name': full_name,
             'email': email,
             'phone': phone,
             'role': role,
+            'country': country,
+            'user_category': user_category,
+            'residence': residence,
+            'room_number': room_number,
+            'street_address': street_address,
+            'city': city,
+            'postal_code': postal_code,
+            'agree_terms': bool(agree_terms),
         }
 
-        if not all([full_name, email, phone, password, confirm_password]):
-            messages.error(request, "All fields are required.")
+        if not all([full_name, email, phone, country, user_category, password, confirm_password]):
+            messages.error(request, "All required fields must be filled in.")
+            return render(request, self.template_name, context)
+
+        if not agree_terms:
+            messages.error(request, "You must agree to the Terms & Conditions and Privacy Policy.")
             return render(request, self.template_name, context)
 
         if role == User.Role.ADMIN or role not in [User.Role.CUSTOMER, User.Role.VENDOR]:
@@ -51,7 +73,11 @@ class RegisterView(View):
             messages.error(request, "Password must be at least 8 characters long.")
             return render(request, self.template_name, context)
 
-        if not any(char.isdigit() for char in password) or not any(char.isalpha() for char in password) or not any(char in "!@#$%^&*()-_=+[]{}|;:'\",.<>?/`~" for char in password):
+        if (
+            not any(char.isdigit() for char in password)
+            or not any(char.isalpha() for char in password)
+            or not any(char in "!@#$%^&*()-_=+[]{}|;:'\",.<>?/`~" for char in password)
+        ):
             messages.error(request, "Password must include a number, letter & symbol.")
             return render(request, self.template_name, context)
 
@@ -68,10 +94,26 @@ class RegisterView(View):
             email=email.lower(),
             phone=phone,
             role=role,
-            auth_provider=User.AuthProvider.EMAIL,
+            country=country,
+            user_category=user_category,
+            residence=residence,
+            room_number=room_number,
+            street_address=street_address,
+            city=city,
+            postal_code=postal_code,
+            auth_provider=User.AuthProvider.EMAIL,  # type: ignore
             is_email_verified=False,
         )
         user.set_password(password)
+
+        try:
+            user.full_clean()
+        except ValidationError as exc:
+            for field_errors in exc.message_dict.values():
+                for err in field_errors:
+                    messages.error(request, err)
+            return render(request, self.template_name, context)
+
         user.save()
 
         # Send Email Verification Link via Brevo API
@@ -91,14 +133,17 @@ class RegisterView(View):
             # Redirect VENDOR straight to the vendor application form after signup
             if user.role == User.Role.VENDOR:
                 request.session['pending_vendor_id'] = user.pk
-                messages.success(request, "Account created! Please complete your vendor application below. Don't forget to verify your email via the link sent to your inbox.")
+                messages.success(
+                    request,
+                    "Account created! Please complete your vendor application below. Don't forget to verify your email via the link sent to your inbox."
+                )
                 return redirect('core:store-create')
 
             messages.success(request, "Registration successful! Check your email to activate your account.")
             return redirect('accounts:resend_verification')
 
         return redirect('core:home')
-
+    
 
 class VerifyEmailNoticeView(View):
     """Displays the static 'Check Your Inbox' card after registration or redirection."""
@@ -233,161 +278,171 @@ class ProfileView(LoginRequiredMixin, View):
     template_name = 'accounts/profile.html'
     login_url = 'accounts:login'
 
-    def _get_role_data(self, user):
-            
-            customer_profile = None
-            vendor_profile = None
-    
-            if user.role == User.Role.CUSTOMER:
-                customer_profile = user
-    
-            if user.role == User.Role.VENDOR:
-                default_name = user.full_name or user.email.split('@')[0]
-                vendor_profile, _ = Store.objects.get_or_create(
-                    owner=user,
-                    defaults={
-                        'name': default_name,
-                        'slug': Store.generate_unique_slug(default_name), # type: ignore
-                        'contact_email': user.email,
-                        'contact_phone': user.phone or '',
-                    }
-                )
-    
-            return customer_profile, vendor_profile
+    def dispatch(self, request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return self.handle_no_permission()
 
-    @login_required
-    def get(self, request):
-        if request.user.is_authenticated:
-            if request.user.is_email_verified:
-                if request.user.role == "customer":
-                    return redirect('core:home')
-                elif request.user.role == "vendor":
-                    return redirect('shopkeeper:home')
-                elif request.user.role == "admin":
-                    return redirect('operations:admin-home')
+        user = request.user
+        if not user.is_email_verified: # type: ignore
+            request.session['unverified_email'] = user.email # type: ignore
             return redirect('accounts:resend_verification')
-        
 
+        if user.role == User.Role.VENDOR: # type: ignore
+            return redirect('shopkeeper:home')
+        if user.role == User.Role.ADMIN: # type: ignore
+            return redirect('operations:admin-home')
+        if user.role != User.Role.CUSTOMER: # type: ignore
+            return redirect('core:home')
 
-        context = {
-            'user_obj': request.user,
+        return super().dispatch(request, *args, **kwargs)
+
+    def _get_context(self, request, active_tab='dashboard', password_form=None):
+        user = request.user
+        preferences, _ = UserPreference.objects.get_or_create(user=user)
+
+        return {
+            'user_obj': user,
+            'preferences': preferences,
+            'active_tab': active_tab,
+            'country_choices': User.Country.choices,
+            'category_choices': User.UserCategory.choices,
             'residence_choices': User.Residence.choices,
             'course_choices': User.Course.choices,
+            'currency_choices': UserPreference.Currency.choices,
+            'language_choices': UserPreference.Language.choices,
+            'scope_choices': UserPreference.MarketplaceScope.choices,
+            'password_form': password_form or PasswordChangeForm(user),
+            'orders': getattr(user, 'orders', None).all() if hasattr(user, 'orders') else [], # type: ignore
+            'bookings': getattr(user, 'bookings', None).all() if hasattr(user, 'bookings') else [], # type: ignore
+            'reviews': getattr(user, 'reviews', None).all() if hasattr(user, 'reviews') else [], # type: ignore
+            'tickets': getattr(user, 'support_tickets', None).all() if hasattr(user, 'support_tickets') else [], # type: ignore
         }
-        return render(request, self.template_name, context)
+
+    def get(self, request):
+        active_tab = request.GET.get('tab', 'dashboard')
+        return render(request, self.template_name, self._get_context(request, active_tab=active_tab))
 
     def post(self, request):
         user = request.user
-        customer_profile, vendor_profile = self._get_role_data(user)
+        action = request.POST.get('action', 'update_profile')
 
-        # 1. Common User Fields
+        if action == 'update_preferences':
+            return self._handle_preferences_update(request, user)
+
+        if action == 'change_password':
+            return self._handle_password_change(request, user)
+
+        return self._handle_profile_update(request, user)
+
+    def _handle_profile_update(self, request, user):
         full_name = request.POST.get('full_name', '').strip()
         phone = request.POST.get('phone', '').strip()
-        avatar = request.FILES.get('avatar')
+        country = request.POST.get('country', user.country).strip()
+        user_category = request.POST.get('user_category', user.user_category).strip()
 
-        # 2. Customer Fields
+        # Optional academic fields (students)
+        student_id = request.POST.get('student_id', '').strip()
         course = request.POST.get('course', '').strip()
         cohort = request.POST.get('cohort', '').strip().upper()
+
+        # Conditional location fields
         residence = request.POST.get('residence', '').strip()
         room_number = request.POST.get('room_number', '').strip().upper()
+        street_address = request.POST.get('street_address', '').strip()
+        city = request.POST.get('city', '').strip()
+        postal_code = request.POST.get('postal_code', '').strip().upper()
 
-        # 3. VendorProfile Fields
-        business_name = request.POST.get('business_name', '').strip()
-        tagline = request.POST.get('tagline', '').strip()
-        description = request.POST.get('description', '').strip()
-        contact_email = request.POST.get('contact_email', '').strip()
-        contact_phone = request.POST.get('contact_phone', '').strip()
-        whatsapp = request.POST.get('whatsapp', '').strip()
+        avatar = request.FILES.get('avatar')
 
-        instagram = request.POST.get('instagram', '').strip()
-        tiktok = request.POST.get('tiktok', '').strip()
-        website = request.POST.get('website', '').strip()
-
-        logo = request.FILES.get('logo')
-        banner = request.FILES.get('banner')
-
-
-        error_context = {
-            'user_obj': user,
-            'customer_profile': customer_profile,
-            'vendor_profile': vendor_profile,
-            'residence_choices': User.Residence.choices,
-            'edit_mode': True,
-            'form_data': request.POST,
-        }
-
-        # 4. Validate Common Fields
         if not full_name:
             messages.error(request, "Full name is required.")
-            return render(request, self.template_name, error_context)
+            return render(request, self.template_name, self._get_context(request, active_tab='profile'))
 
         if not phone:
             messages.error(request, "Phone number is required.")
-            return render(request, self.template_name, error_context)
+            return render(request, self.template_name, self._get_context(request, active_tab='profile'))
 
-        # 5. Validate & Save Role-Specific Profile
-        if user.role == User.Role.CUSTOMER:
-            if cohort and not re.match(r"^[A-Z]'\d{2}$", cohort):
-                messages.error(request, "Cohort must strictly match the format F'25.")
-                return render(request, self.template_name, error_context)
-
-            if residence and residence not in User.Residence.values:
-                messages.error(request, "Please select a valid campus residence.")
-                return render(request, self.template_name, error_context)
-
-            if room_number and not re.match(r"^[A-Z]\d{3}$", room_number):
-                messages.error(request, "Room number must strictly match the format S101.")
-                return render(request, self.template_name, error_context)
-
-            assert customer_profile is not None
-            customer_profile.course = course
-            customer_profile.cohort = cohort
-            customer_profile.residence = residence
-            customer_profile.room_number = room_number
-            
-            customer_profile.save()
-
-        elif user.role == User.Role.VENDOR:
-            if not business_name:
-                messages.error(request, "Business name is required for vendors.")
-                return render(request, self.template_name, error_context)
-
-            social_links = {}
-            if instagram:
-                social_links['instagram'] = instagram
-            if tiktok:
-                social_links['tiktok'] = tiktok
-            if website:
-                social_links['website'] = website
-
-            assert vendor_profile is not None
-            if Store.name != business_name:
-                vendor_profile.slug = Store.generate_unique_slug(business_name) # type: ignore
-
-            vendor_profile.name = business_name
-            vendor_profile.tagline = tagline
-            vendor_profile.description = description
-            vendor_profile.contact_email = contact_email or user.email
-            vendor_profile.contact_phone = contact_phone or phone
-            vendor_profile.whatsapp = whatsapp
-            vendor_profile.social_links = social_links
-
-            if logo:
-                vendor_profile.logo = logo
-            if banner:
-                vendor_profile.banner = banner
-
-            vendor_profile.save()
-
-        # 6. Save Base User Updates
         user.full_name = full_name
         user.phone = phone
+        user.country = country
+        user.user_category = user_category
+        user.student_id = student_id
+        user.course = course
+        user.cohort = cohort
+        user.residence = residence
+        user.room_number = room_number
+        user.street_address = street_address
+        user.city = city
+        user.postal_code = postal_code
+
         if avatar:
             user.avatar = avatar
-        user.save(update_fields=['full_name', 'phone', 'avatar'])
 
+        try:
+            user.full_clean()
+        except ValidationError as exc:
+            for field_errors in exc.message_dict.values():
+                for err in field_errors:
+                    messages.error(request, err)
+            return render(request, self.template_name, self._get_context(request, active_tab='profile'))
+
+        user.save()
         messages.success(request, "Your profile has been updated successfully.")
-        return redirect('accounts:user_profile')
+        return redirect(f"{reverse('accounts:user_profile')}?tab=profile")
+
+    def _handle_preferences_update(self, request, user):
+        preferences, _ = UserPreference.objects.get_or_create(user=user)
+
+        preferred_currency = request.POST.get('preferred_currency', preferences.preferred_currency).strip()
+        preferred_language = request.POST.get('preferred_language', preferences.preferred_language).strip()
+        marketplace_scope = request.POST.get('marketplace_scope', preferences.marketplace_scope).strip()
+
+        if preferred_currency not in UserPreference.Currency.values:
+            messages.error(request, "Please select a valid currency.")
+            return render(request, self.template_name, self._get_context(request, active_tab='preferences'))
+
+        if preferred_language not in UserPreference.Language.values:
+            messages.error(request, "Please select a valid language.")
+            return render(request, self.template_name, self._get_context(request, active_tab='preferences'))
+
+        if marketplace_scope not in UserPreference.MarketplaceScope.values:
+            messages.error(request, "Please select a valid marketplace visibility scope.")
+            return render(request, self.template_name, self._get_context(request, active_tab='preferences'))
+
+        preferences.preferred_currency = preferred_currency
+        preferences.preferred_language = preferred_language
+        preferences.marketplace_scope = marketplace_scope
+        preferences.email_order_updates = bool(request.POST.get('email_order_updates'))
+        preferences.email_booking_updates = bool(request.POST.get('email_booking_updates'))
+        preferences.email_announcements = bool(request.POST.get('email_announcements'))
+        preferences.whatsapp_order_alerts = bool(request.POST.get('whatsapp_order_alerts'))
+        preferences.in_app_notifications = bool(request.POST.get('in_app_notifications'))
+        preferences.show_phone_to_vendors = bool(request.POST.get('show_phone_to_vendors'))
+        preferences.save()
+
+        messages.success(request, "Your preferences have been updated.")
+        return redirect(f"{reverse('accounts:user_profile')}?tab=preferences")
+
+    def _handle_password_change(self, request, user):
+        if not user.has_usable_password():
+            messages.error(request, "Google-authenticated accounts cannot set a local password here.")
+            return redirect(f"{reverse('accounts:user_profile')}?tab=password")
+
+        password_form = PasswordChangeForm(user, request.POST)
+        if password_form.is_valid():
+            updated_user = password_form.save()
+            update_session_auth_hash(request, updated_user)
+            messages.success(request, "Your password has been updated.")
+            return redirect(f"{reverse('accounts:user_profile')}?tab=password")
+
+        for field_errors in password_form.errors.values():
+            for err in field_errors:
+                messages.error(request, err) # type: ignore
+        return render(
+            request,
+            self.template_name,
+            self._get_context(request, active_tab='password', password_form=password_form),
+        )
 
 class PasswordResetRequestView(View):
     

@@ -64,7 +64,6 @@
 
                         <!-- Email and Phone -->
                         <div class="account-inner-form">
-
                             <div class="review-form-name">
                                 <label for="email" class="form-label">Email Address*</label>
                                 <input
@@ -85,10 +84,102 @@
                                     name="phone"
                                     value="{{ phone|default:'' }}"
                                     class="form-control"
-                                    placeholder="+230 5000 0000"
+                                    placeholder="+23050000000"
                                     required>
                             </div>
+                        </div>
 
+                        <!-- Country & User Category -->
+                        <div class="account-inner-form">
+                            <div class="review-form-name">
+                                <label for="country" class="form-label">Country*</label>
+                                <select id="country" name="country" class="form-select" required>
+                                    <option value="MU" {% if country == 'MU' or not country %}selected{% endif %}>Mauritius</option>
+                                    <option value="RW" {% if country == 'RW' %}selected{% endif %}>Rwanda</option>
+                                </select>
+                            </div>
+
+                            <div class="review-form-name">
+                                <label for="user_category" class="form-label">I am a...*</label>
+                                <select id="user_category" name="user_category" class="form-select" required>
+                                    <option value="ALCHE_MU" data-country="MU" {% if user_category == 'ALCHE_MU' or not user_category %}selected{% endif %}>
+                                        ALCHE Student (Mauritius)
+                                    </option>
+                                    <option value="OUTSIDER_MU" data-country="MU" {% if user_category == 'OUTSIDER_MU' %}selected{% endif %}>
+                                        Outsider (Mauritius)
+                                    </option>
+                                    <option value="ALU_RW" data-country="RW" {% if user_category == 'ALU_RW' %}selected{% endif %}>
+                                        ALU Student (Rwanda)
+                                    </option>
+                                    <option value="OUTSIDER_RW" data-country="RW" {% if user_category == 'OUTSIDER_RW' %}selected{% endif %}>
+                                        Outsider (Rwanda)
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- 1. ALCHE Mauritius Students Only: Residence + Room Number -->
+                        <div class="account-inner-form" id="alche-residence-fields">
+                            <div class="review-form-name">
+                                <label for="residence" class="form-label">Residence Hall*</label>
+                                <select id="residence" name="residence" class="form-select">
+                                    <option value="">Select Residence...</option>
+                                    <option value="Maps" {% if residence == 'Maps' %}selected{% endif %}>Maps</option>
+                                    <option value="Songhai" {% if residence == 'Songhai' %}selected{% endif %}>Songhai</option>
+                                    <option value="Kongo" {% if residence == 'Kongo' %}selected{% endif %}>Kongo</option>
+                                    <option value="Aksum" {% if residence == 'Aksum' %}selected{% endif %}>Aksum</option>
+                                </select>
+                            </div>
+
+                            <div class="review-form-name">
+                                <label for="room_number" class="form-label">Room Number*</label>
+                                <input
+                                    type="text"
+                                    id="room_number"
+                                    name="room_number"
+                                    value="{{ room_number|default:'' }}"
+                                    class="form-control"
+                                    placeholder="e.g., S101"
+                                    maxlength="4">
+                            </div>
+                        </div>
+
+                        <!-- 2. ALU Rwanda + Outsiders (MU & RW): Address -->
+                        <div class="review-form-name" id="street-address-field" style="display: none;">
+                            <label for="street_address" class="form-label" id="street-address-label">Address*</label>
+                            <input
+                                type="text"
+                                id="street_address"
+                                name="street_address"
+                                value="{{ street_address|default:'' }}"
+                                class="form-control"
+                                placeholder="Enter your address">
+                        </div>
+
+                        <!-- 3. Outsiders (MU & RW): City + Mauritius Postal Code -->
+                        <div class="account-inner-form" id="city-postal-fields" style="display: none;">
+                            <div class="review-form-name" id="city-field-wrapper">
+                                <label for="city" class="form-label">Town / City / District*</label>
+                                <input
+                                    type="text"
+                                    id="city"
+                                    name="city"
+                                    value="{{ city|default:'' }}"
+                                    class="form-control"
+                                    placeholder="e.g., Port Louis / Kigali">
+                            </div>
+
+                            <div class="review-form-name" id="postal-code-wrapper">
+                                <label for="postal_code" class="form-label">Postal Code*</label>
+                                <input
+                                    type="text"
+                                    id="postal_code"
+                                    name="postal_code"
+                                    value="{{ postal_code|default:'' }}"
+                                    class="form-control"
+                                    placeholder="e.g., 21001"
+                                    maxlength="10">
+                            </div>
                         </div>
 
                         <!-- Password -->
@@ -120,7 +211,7 @@
                         <!-- Terms & Conditions + Privacy Policy -->
                         <div class="review-form-name checkbox">
                             <label for="terms" class="checkbox-item mb-0" style="cursor: pointer;">
-                                <input type="checkbox" id="terms" name="agree_terms" required>
+                                <input type="checkbox" id="terms" name="agree_terms" {% if agree_terms %}checked{% endif %} required>
                                 <p class="remember">
                                     I agree to <span class="inner-text">The Spotlight's</span>
                                     <a href="{% url 'core:terms' %}" target="_blank" rel="noopener">Terms &amp; Conditions</a>
@@ -150,5 +241,127 @@
         </div>
     </section>
     <!--------------- register-section-end --------------->
+    {% endblock %}
+
+    {% block extra_js %}
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const countrySelect = document.getElementById("country");
+            const categorySelect = document.getElementById("user_category");
+            const phoneInput = document.getElementById("phone");
+
+            const alcheFields = document.getElementById("alche-residence-fields");
+            const residenceInput = document.getElementById("residence");
+            const roomInput = document.getElementById("room_number");
+
+            const streetField = document.getElementById("street-address-field");
+            const streetLabel = document.getElementById("street-address-label");
+            const streetInput = document.getElementById("street_address");
+
+            const cityPostalRow = document.getElementById("city-postal-fields");
+            const cityInput = document.getElementById("city");
+            const postalWrapper = document.getElementById("postal-code-wrapper");
+            const postalInput = document.getElementById("postal_code");
+
+            const rules = {
+                ALCHE_MU: {
+                    alche: true,
+                    street: false,
+                    city: false,
+                    postal: false
+                },
+                ALU_RW: {
+                    alche: false,
+                    street: true,
+                    city: false,
+                    postal: false,
+                    streetLabel: "Campus / Kigali Address*",
+                    streetPlaceholder: "e.g., Bumbogo, Kigali Innovation City"
+                },
+                OUTSIDER_MU: {
+                    alche: false,
+                    street: true,
+                    city: true,
+                    postal: true,
+                    streetLabel: "Full Street Address*",
+                    streetPlaceholder: "House/Building No., Street Name"
+                },
+                OUTSIDER_RW: {
+                    alche: false,
+                    street: true,
+                    city: true,
+                    postal: false,
+                    streetLabel: "Full Street / Sector Address*",
+                    streetPlaceholder: "Street / Cell / Sector"
+                }
+            };
+
+            function filterCategoriesByCountry() {
+                const selectedCountry = countrySelect.value;
+                let firstValidOption = null;
+                let currentStillValid = false;
+
+                Array.from(categorySelect.options).forEach((opt) => {
+                    const matches = opt.dataset.country === selectedCountry;
+                    opt.hidden = !matches;
+                    opt.disabled = !matches;
+                    if (matches) {
+                        if (!firstValidOption) firstValidOption = opt;
+                        if (opt.value === categorySelect.value) currentStillValid = true;
+                    }
+                });
+
+                if (!currentStillValid && firstValidOption) {
+                    categorySelect.value = firstValidOption.value;
+                }
+
+                if (phoneInput && !phoneInput.value) {
+                    phoneInput.placeholder = selectedCountry === "RW" ? "+250780000000" : "+23050000000";
+                }
+            }
+
+            function syncLocationFields() {
+                const cat = categorySelect.value;
+                const rule = rules[cat] || rules.ALCHE_MU;
+
+                // ALCHE Mauritius
+                alcheFields.style.display = rule.alche ? "" : "none";
+                residenceInput.required = rule.alche;
+                roomInput.required = rule.alche;
+
+                // Street Address (ALU RW + Outsiders)
+                streetField.style.display = rule.street ? "" : "none";
+                streetInput.required = rule.street;
+                if (rule.streetLabel) streetLabel.textContent = rule.streetLabel;
+                if (rule.streetPlaceholder) streetInput.placeholder = rule.streetPlaceholder;
+
+                // City & Postal Code (Outsiders)
+                cityPostalRow.style.display = rule.city ? "" : "none";
+                cityInput.required = rule.city;
+
+                postalWrapper.style.display = rule.postal ? "" : "none";
+                postalInput.required = rule.postal;
+            }
+
+            countrySelect.addEventListener("change", function () {
+                filterCategoriesByCountry();
+                syncLocationFields();
+            });
+
+            categorySelect.addEventListener("change", syncLocationFields);
+
+            // Auto-uppercase room number (e.g. s101 -> S101)
+            if (roomInput) {
+                roomInput.addEventListener("input", function () {
+                    this.value = this.value.toUpperCase();
+                });
+            }
+
+            // Initialize on page load (preserves values on validation error re-render)
+            filterCategoriesByCountry();
+            syncLocationFields();
+        });
+    </script>
 
 {% endblock %}
