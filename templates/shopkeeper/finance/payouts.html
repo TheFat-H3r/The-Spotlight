@@ -17,16 +17,58 @@
 
 <!-- Summary Strip -->
 <div class="row g-3 mb-4">
-  <div class="col-md-6">
-    <div class="card card-body">
-      <small class="text-body-secondary">Total Disbursed</small>
-      <h4 class="text-success mt-1 mb-0">{{ total_paid|floatformat:2 }} {{ currency }}</h4>
+  <div class="col-6 col-xl-3">
+    <div class="card card-body h-100">
+      <small class="text-body-secondary">Unsettled Balance</small>
+      <h4 class="text-warning mt-1 mb-0">
+        {% if store.country == "RW" %}
+          {{ unsettled_amount|floatformat:2 }} RWF
+        {% else %}
+          Rs {{ unsettled_amount|floatformat:2 }}
+        {% endif %}
+      </h4>
+      <small class="text-body-secondary">
+        {{ unsettled_count }} completed transaction{{ unsettled_count|pluralize }} awaiting payout
+      </small>
     </div>
   </div>
-  <div class="col-md-6">
-    <div class="card card-body">
+
+  <div class="col-6 col-xl-3">
+    <div class="card card-body h-100">
+      <small class="text-body-secondary">Total Disbursed</small>
+      <h4 class="text-success mt-1 mb-0">
+        {% if store.country == "RW" %}
+          {{ total_paid|floatformat:2 }} RWF
+        {% else %}
+          Rs {{ total_paid|floatformat:2 }}
+        {% endif %}
+      </h4>
+      <small class="text-body-secondary">Paid out to your account</small>
+    </div>
+  </div>
+
+  <div class="col-6 col-xl-3">
+    <div class="card card-body h-100">
       <small class="text-body-secondary">In Processing</small>
-      <h4 class="mt-1 mb-0">{{ total_processing|floatformat:2 }} {{ currency }}</h4>
+      <h4 class="mt-1 mb-0">
+        {% if store.country == "RW" %}
+          {{ total_processing|floatformat:2 }} RWF
+        {% else %}
+          Rs {{ total_processing|floatformat:2 }}
+        {% endif %}
+      </h4>
+      <small class="text-body-secondary">Scheduled disbursements</small>
+    </div>
+  </div>
+
+  <div class="col-6 col-xl-3">
+    <div class="card card-body h-100">
+      <small class="text-body-secondary">My Placed Activity</small>
+      <h4 class="text-primary mt-1 mb-0">{{ user_total_activity_count|default:0 }}</h4>
+      <small class="text-body-secondary">
+        {{ user_orders_count|default:0 }} order{{ user_orders_count|default:0|pluralize }} &middot;
+        {{ user_bookings_count|default:0 }} booking{{ user_bookings_count|default:0|pluralize }}
+      </small>
     </div>
   </div>
 </div>
@@ -34,7 +76,12 @@
 <!-- Payouts Table -->
 <div class="card">
   <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-    <strong>Disbursement History</strong>
+    <div class="d-flex align-items-center gap-2">
+      <strong>Disbursement History</strong>
+      <span class="badge bg-secondary-subtle text-secondary-emphasis">
+        {{ payouts|length }} record{{ payouts|length|pluralize }}
+      </span>
+    </div>
 
     <div class="btn-group btn-group-sm" role="group" aria-label="Filter payouts">
       <a
@@ -56,6 +103,12 @@
         Processing
       </a>
       <a
+        href="?status=pending"
+        class="btn {% if status_filter == 'pending' %}btn-dark{% else %}btn-outline-secondary{% endif %}"
+      >
+        Pending
+      </a>
+      <a
         href="?status=failed"
         class="btn {% if status_filter == 'failed' %}btn-dark{% else %}btn-outline-secondary{% endif %}"
       >
@@ -64,65 +117,139 @@
     </div>
   </div>
 
-  <div class="table-responsive">
-    <table class="table table-hover align-middle mb-0">
-      <thead>
-        <tr>
-          <th>Payout ID</th>
-          <th>Method</th>
-          <th>Items</th>
-          <th>Amount</th>
-          <th>Status</th>
-          <th>Date</th>
-          <th class="text-end">Statement</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for payout in payouts %}
-        <tr>
-          <td><code>{{ payout.display_id }}</code></td>
-          <td>{{ payout.method }}</td>
-          <td>
-            <span class="text-muted small">
-              {{ payout.item_count }} {% if store.business_type == "service" %}booking{% else %}order{% endif %}{{ payout.item_count|pluralize }}
-            </span>
-          </td>
-          <td class="fw-semibold">{{ payout.amount|floatformat:2 }} {{ currency }}</td>
-          <td>
-            {% if payout.status == "paid" or payout.status == "completed" or payout.status == "disbursed" %}
-              <span class="badge bg-success">{{ payout.status_display }}</span>
-            {% elif payout.status == "pending" or payout.status == "processing" %}
-              <span class="badge bg-warning text-dark">{{ payout.status_display }}</span>
-            {% elif payout.status == "failed" or payout.status == "cancelled" %}
-              <span class="badge bg-danger">{{ payout.status_display }}</span>
-            {% else %}
-              <span class="badge bg-secondary">{{ payout.status_display }}</span>
-            {% endif %}
-          </td>
-          <td>
-            {{ payout.created_at|date:"M d, Y" }}
-            {% if payout.paid_at %}
-              <div class="small text-muted">Paid {{ payout.paid_at|date:"M d, Y" }}</div>
-            {% endif %}
-          </td>
-          <td class="text-end">
-            <a
-              href="{% url 'shopkeeper:download_payout_statement' payout.id %}"
-              class="btn btn-sm btn-outline-primary"
-            >
-              CSV
-            </a>
-          </td>
-        </tr>
-        {% empty %}
-        <tr>
-          <td colspan="7" class="text-center py-4 text-body-secondary">
-            No payout history yet.
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="bg-body-tertiary">
+          <tr>
+            <th>Reference &amp; Period</th>
+            <th>Method</th>
+            <th>Items</th>
+            <th class="text-end">Gross / Fees</th>
+            <th class="text-end">Net Payout</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th class="text-end">Statement</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for payout in payouts %}
+          <tr>
+            <td>
+              <code class="fw-semibold">{{ payout.display_id }}</code>
+              {% if payout.period_start and payout.period_end %}
+                <div class="small text-body-secondary">
+                  {{ payout.period_start|date:"M d" }} &ndash; {{ payout.period_end|date:"M d, Y" }}
+                </div>
+              {% endif %}
+            </td>
+
+            <td>
+              <div>{{ payout.method }}</div>
+              {% if payout.transaction_reference %}
+                <div class="small text-body-secondary">Ref: {{ payout.transaction_reference }}</div>
+              {% endif %}
+            </td>
+
+            <td>
+              <span class="badge bg-body-secondary text-body-emphasis fw-normal">
+                {{ payout.item_count }}
+                {% if is_service_business and is_product_business %}
+                  item{{ payout.item_count|pluralize }}
+                {% elif is_service_business %}
+                  booking{{ payout.item_count|pluralize }}
+                {% else %}
+                  order{{ payout.item_count|pluralize }}
+                {% endif %}
+              </span>
+            </td>
+
+            <td class="text-end small">
+              {% if payout.gross_sales != None %}
+                <div>
+                  {% if store.country == "RW" %}
+                    {{ payout.gross_sales|floatformat:2 }} RWF
+                  {% else %}
+                    Rs {{ payout.gross_sales|floatformat:2 }}
+                  {% endif %}
+                </div>
+                {% if payout.total_deductions > 0 %}
+                  <div class="text-danger">
+                    &minus;{% if store.country == "RW" %}{{ payout.total_deductions|floatformat:2 }} RWF{% else %}Rs {{ payout.total_deductions|floatformat:2 }}{% endif %}
+                  </div>
+                {% else %}
+                  <div class="text-body-secondary">No fees</div>
+                {% endif %}
+              {% else %}
+                <span class="text-body-secondary">&mdash;</span>
+              {% endif %}
+            </td>
+
+            <td class="text-end fw-semibold text-success">
+              {% if store.country == "RW" %}
+                {{ payout.amount|floatformat:2 }} RWF
+              {% else %}
+                Rs {{ payout.amount|floatformat:2 }}
+              {% endif %}
+            </td>
+
+            <td>
+              {% if payout.status == "paid" or payout.status == "completed" or payout.status == "disbursed" %}
+                <span class="badge bg-success-subtle text-success-emphasis">
+                  <i class="fa-solid fa-circle-check me-1"></i>{{ payout.status_display }}
+                </span>
+              {% elif payout.status == "pending" or payout.status == "processing" %}
+                <span class="badge bg-warning-subtle text-warning-emphasis">
+                  <i class="fa-solid fa-clock me-1"></i>{{ payout.status_display }}
+                </span>
+              {% elif payout.status == "failed" or payout.status == "cancelled" %}
+                <span class="badge bg-danger-subtle text-danger-emphasis">
+                  <i class="fa-solid fa-circle-xmark me-1"></i>{{ payout.status_display }}
+                </span>
+              {% else %}
+                <span class="badge bg-secondary-subtle text-secondary-emphasis">{{ payout.status_display }}</span>
+              {% endif %}
+            </td>
+
+            <td>
+              <div class="small">{{ payout.created_at|date:"M d, Y" }}</div>
+              {% if payout.paid_at %}
+                <div class="small text-success">Paid {{ payout.paid_at|date:"M d, Y" }}</div>
+              {% endif %}
+            </td>
+
+            <td class="text-end">
+              <a
+                href="{% url 'shopkeeper:download_payout_statement' payout.id %}"
+                class="btn btn-sm btn-outline-primary"
+                title="Download CSV Statement"
+              >
+                <i class="fa-solid fa-file-csv me-1"></i>CSV
+              </a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="8" class="text-center py-5 text-body-secondary">
+              <i class="fa-solid fa-money-bill-transfer fa-lg mb-2 d-block opacity-50"></i>
+              {% if status_filter != "all" %}
+                No payouts matching <strong>{{ status_filter|title }}</strong>.
+                <a href="?status=all" class="ms-1 text-decoration-none">Clear filter</a>
+              {% elif unsettled_amount > 0 %}
+                No payout batch has been issued yet. Your
+                <strong>
+                  {% if store.country == "RW" %}{{ unsettled_amount|floatformat:2 }} RWF{% else %}Rs {{ unsettled_amount|floatformat:2 }}{% endif %}
+                </strong>
+                unsettled balance will appear here once processed.
+              {% else %}
+                No payout history yet.
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   </div>
 </div>
 {% endblock %}

@@ -34,12 +34,11 @@
       </small>
     </div>
   </div>
-
   <div class="col-md-4">
     <div class="card card-body h-100">
-      <small class="text-body-secondary">Total Withdrawn</small>
-      <h3 class="mt-1 mb-1">{{ total_withdrawn|floatformat:2 }} {{ store.currency }}</h3>
-      <small class="text-muted">Disbursed to your payout account</small>
+      <small class="text-body-secondary">Lifetime Earnings</small>
+      <h3 class="mt-1 mb-1">{{ lifetime_earnings|floatformat:2 }} {{ store.currency }}</h3>
+      <small class="text-muted">Total earnings since store creation</small>
     </div>
   </div>
 </div>
@@ -68,12 +67,7 @@
       >
         Pending
       </a>
-      <a
-        href="?filter=withdrawn"
-        class="btn {% if status_filter == 'withdrawn' %}btn-dark{% else %}btn-outline-secondary{% endif %}"
-      >
-        Withdrawn
-      </a>
+      
     </div>
   </div>
 
@@ -105,8 +99,6 @@
                   <span class="badge bg-success">Available</span>
                 {% elif row.payout_state == "Pending Clearance" %}
                   <span class="badge bg-warning text-dark">Pending Clearance</span>
-                {% else %}
-                  <span class="badge bg-secondary">Withdrawn</span>
                 {% endif %}
               </td>
               <td class="text-end fw-semibold">{{ row.net_amount|floatformat:2 }} {{ store.currency }}</td>

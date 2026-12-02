@@ -52,7 +52,9 @@
             Rs {{ stats.total_revenue|floatformat:2 }}
           {% endif %}
         </div>
-        <div class="small text-body-secondary">vs  {% if store.country == "RW" %}{{ stats.previous_revenue|floatformat:2 }} RWF{% else %}Rs {{ stats.previous_revenue|floatformat:2 }}{% endif %} ({{ prev_label }})</div>
+        <div class="small text-body-secondary">
+          vs {% if store.country == "RW" %}{{ stats.previous_revenue|floatformat:2 }} RWF{% else %}Rs {{ stats.previous_revenue|floatformat:2 }}{% endif %} ({{ prev_label }})
+        </div>
       </div>
     </div>
   </div>
@@ -138,7 +140,7 @@
     </div>
   </div>
   <div class="card-body">
-    <div style="height: 280px;">
+    <div style="position: relative; height: 280px; width: 100%;">
       <canvas id="salesComparisonChart"></canvas>
     </div>
   </div>
@@ -340,10 +342,12 @@
                 <span class="text-body-secondary">Service:</span>
                 <span class="fw-semibold">{{ sale.booking.service.name }}</span>
               </div>
-              <div class="d-flex justify-content-between mb-1">
-                <span class="text-body-secondary">Slot:</span>
-                <span>{{ sale.booking.slot.start_at|date:"M d, Y · H:i" }}</span>
-              </div>
+              {% if sale.booking.slot %}
+                <div class="d-flex justify-content-between mb-1">
+                  <span class="text-body-secondary">Slot:</span>
+                  <span>{{ sale.booking.slot.start_at|date:"M d, Y · H:i" }}</span>
+                </div>
+              {% endif %}
               <div class="d-flex justify-content-between mb-1">
                 <span class="text-body-secondary">Seats:</span>
                 <span>{{ sale.booking.seats }}</span>
@@ -393,9 +397,18 @@
     const canvas = document.getElementById("salesComparisonChart");
     if (!canvas || !window.Chart) return;
 
+    const isRwanda = "{{ store.country|escapejs }}" === "RW";
     const styles = getComputedStyle(document.documentElement);
     const textColor = styles.getPropertyValue("--cui-body-color").trim() || "#6c757d";
     const borderColor = styles.getPropertyValue("--cui-border-color").trim() || "rgba(128,128,128,0.2)";
+
+    function formatCurrency(amount, decimals = 2) {
+      const num = Number(amount || 0).toLocaleString(undefined, {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+      return isRwanda ? `${num} RWF` : `Rs ${num}`;
+    }
 
     let chartType = "bar";
     let chartInstance = null;
@@ -442,7 +455,7 @@
             tooltip: {
               callbacks: {
                 label: function (ctx) {
-                  return ctx.dataset.label + ': {% if store.country == "RW" %}{{ ctx.parsed.y|floatformat:2 }} RWF{% else %}Rs {{ ctx.parsed.y|floatformat:2 }}{% endif %}';
+                  return `${ctx.dataset.label}: ${formatCurrency(ctx.parsed.y, 2)}`;
                 }
               }
             }
@@ -457,7 +470,7 @@
               ticks: {
                 color: textColor,
                 callback: function (value) {
-                  return '{% if store.country == "RW" %}{{ value|floatformat:2 }} RWF{% else %}Rs {{ value|floatformat:2 }}{% endif %}';
+                  return formatCurrency(value, 0);
                 }
               },
               grid: { color: borderColor }

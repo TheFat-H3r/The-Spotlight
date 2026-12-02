@@ -3,145 +3,296 @@
 
 {% block title %}My Orders | The Spotlight{% endblock %}
 
+{% block extra_css %}
+    <style>
+        .orders-page-enhanced .wrapper-heading {
+            font-size: 1.85rem;
+        }
+        .orders-page-enhanced .paragraph,
+        .orders-page-enhanced small,
+        .orders-page-enhanced a:not(.shop-btn) {
+            font-size: 1.45rem;
+        }
+        .orders-page-enhanced .shop-btn {
+            font-size: 1.5rem;
+            padding: 1.1rem 1.8rem;
+        }
+        .orders-page-enhanced .detail-label {
+            font-size: 1.3rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #6c757d;
+            margin-bottom: 0.25rem;
+        }
+        .orders-page-enhanced .detail-value {
+            font-size: 1.55rem;
+            font-weight: 600;
+            color: #111;
+        }
+        .orders-page-enhanced .order-action-btn {
+            font-size: 1.4rem;
+            font-weight: 600;
+            padding: 0.7rem 1.3rem;
+            border-radius: 0.5rem;
+        }
+        .orders-page-enhanced .order-card-wrapper {
+            height: auto !important;
+            min-height: 0 !important;
+        }
+        .orders-page-enhanced .account-section.billing-section {
+            height: auto !important;
+            min-height: 0 !important;
+            padding: 2.2rem !important;
+            margin-bottom: 0 !important;
+        }
+        .orders-page-enhanced .order-item-row {
+            padding: 1rem 0;
+            border-bottom: 1px solid #eee;
+        }
+        .orders-page-enhanced .order-item-row:last-child {
+            border-bottom: 0;
+            padding-bottom: 0;
+        }
+    </style>
+{% endblock %}
+
 {% block content %}
-<main class="container py-5">
-    <div class="mb-3">
-        <a href="{% url 'core:home' %}" class="btn btn-outline-dark btn-sm">
-            <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
-            Back to Marketplace
-        </a>
-    </div>
 
-    <div class="mb-4">
-        <span class="section-label">ORDER TRACKER</span>
-        <h1 class="h3 fw-bold text-black">My Orders</h1>
-        <p class="text-muted mb-0">Review your order details and the latest store response.</p>
-    </div>
+    <!--------------- blog-tittle-section---------------->
+    <section class="blog about-blog">
+        <div class="container">
+            <div class="blog-bradcrum">
+                <span><a href="{% url 'core:home' %}">Home</a></span>
+                <span class="devider">/</span>
+                <span><a href="{% url 'core:product_list' %}">Products</a></span>
+                <span class="devider">/</span>
+                <span>My Orders</span>
+            </div>
+            <div class="blog-heading about-heading">
+                <h1 class="heading">My Orders</h1>
+            </div>
+        </div>
+    </section>
+    <!--------------- blog-tittle-section-end---------------->
 
-    <div class="row g-4">
-        {% for order in orders %}
-            <div class="col-12">
-                <article class="card border-0 shadow-sm overflow-hidden">
-                    <div class="card-header bg-dark text-white d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
-                        <div>
-                            <span class="text-warning fw-bold">{{ order.order_number }}</span>
-                            <span class="mx-2 text-white-50">·</span>
-                            <span class="fw-semibold">{{ order.store.name }}</span>
-                        </div>
-                        <span class="badge bg-warning text-dark">{{ order.get_status_display }}</span>
+    <!--------------- orders-tracker-section---------------->
+    <section class="checkout product footer-padding orders-page-enhanced">
+        <div class="container">
+            <div class="checkout-section">
+
+                <!-- Top Navigation & Tracker Subtitle -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                    <div>
+                        <span class="badge bg-dark text-warning fs-6 px-3 py-2 mb-2">ORDER TRACKER</span>
+                        <p class="paragraph text-muted mb-0">
+                            Track your product orders, delivery updates, and store responses.
+                        </p>
                     </div>
+                    <a href="{% url 'core:home' %}" class="shop-btn">
+                        <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>
+                        Back to Marketplace
+                    </a>
+                </div>
 
-                    <div class="card-body">
-                        <div class="row g-3">
-                            <div class="col-lg-7">
-                                <h2 class="h6 fw-bold mb-3">Items</h2>
-                                <ul class="list-group list-group-flush mb-3">
-                                    {% for item in order.items.all %}
-                                        <li class="list-group-item px-0 d-flex justify-content-between gap-3">
-                                            <span>{{ item.quantity }} × {{ item.display_name }}</span>
-                                            <span class="fw-semibold text-nowrap">MUR {{ item.line_total }}</span>
-                                        </li>
-                                    {% empty %}
-                                        <li class="list-group-item px-0 text-muted">No item details available.</li>
-                                    {% endfor %}
-                                </ul>
+                {% if tracking_reference and not orders %}
+                    <div class="alert alert-warning fs-5 p-4 mb-4 shadow-sm" role="status">
+                        <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+                        No order with reference <strong>{{ tracking_reference }}</strong> was found on your account.
+                    </div>
+                {% endif %}
 
-                                <div class="small text-muted">
-                                    <span class="fw-semibold">{{ order.get_fulfilment_method_display }}</span>
-                                    {% if order.fulfilment_method == "delivery" and order.delivery_address %}
-                                        · {{ order.delivery_address }}
-                                    {% elif order.pickup_location %}
-                                        · {{ order.pickup_location }}
-                                    {% endif %}
-                                    <span class="mx-1">|</span>
-                                    {{ order.get_payment_method_display }}
-                                    ({{ order.get_payment_status_display }})
-                                </div>
+                <div class="row gy-4">
+                    {% for order in orders %}
+                        <div class="col-12">
+                            <article class="checkout-wrapper order-card-wrapper">
+                                <div class="account-section billing-section shadow-sm">
 
-                                {% if order.cancel_reason %}
-                                    <div class="alert alert-secondary small mt-3 mb-0">
-                                        {{ order.cancel_reason }}
+                                    <!-- Card Top Bar: Reference, Store Name, Date & Status -->
+                                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 mb-4 border-bottom">
+                                        <div class="d-flex flex-wrap align-items-center gap-2">
+                                            <span class="badge bg-dark text-warning fs-5 px-3 py-2">
+                                                {{ order.reference }}
+                                            </span>
+                                            {% if order.store %}
+                                                <h5 class="wrapper-heading mb-0 ms-1">{{ order.store.name }}</h5>
+                                            {% endif %}
+                                            <span class="text-muted fs-5 ms-1">
+                                                · {{ order.created_at|date:"d M Y, H:i" }}
+                                            </span>
+                                        </div>
+                                        <span class="badge bg-warning text-dark fs-5 px-3 py-2">
+                                            {{ order.get_status_display }}
+                                        </span>
                                     </div>
-                                {% endif %}
-                            </div>
 
-                            <div class="col-lg-5">
-                                <div class="row g-3 small">
-                                    <div class="col-12">
-                                        <div class="text-muted">Vendor contact</div>
-                                        <div class="d-flex flex-column">
-                                            {% with vendor_email=order.store.contact_email|default:order.store.owner.email %}
-                                                {% if vendor_email %}
-                                                    <a class="fw-semibold text-dark text-break"
-                                                       href="mailto:{{ vendor_email }}">
-                                                        <i class="bi bi-envelope me-1" aria-hidden="true"></i>{{ vendor_email }}
+                                    <!-- Order Summary Metadata Grid -->
+                                    <div class="row g-4 mb-4">
+                                        <!-- Store / Seller -->
+                                        {% if order.store %}
+                                            <div class="col-md-6 col-lg-3">
+                                                <div class="detail-label">Store</div>
+                                                <div class="d-flex align-items-center gap-2">
+                                                    {% if order.store.logo %}
+                                                        <img src="{{ order.store.logo.url }}"
+                                                             alt=""
+                                                             class="rounded-circle border"
+                                                             style="width: 32px; height: 32px; object-fit: cover;">
+                                                    {% endif %}
+                                                    <a href="{% url 'core:store_detail' order.store.slug %}"
+                                                       class="detail-value text-decoration-none">
+                                                        {{ order.store.name }}
                                                     </a>
+                                                </div>
+                                            </div>
+
+                                            <!-- Vendor Contact -->
+                                            <div class="col-md-6 col-lg-3">
+                                                <div class="detail-label">Vendor Contact</div>
+                                                <div class="d-flex flex-column gap-1">
+                                                    {% with vendor_email=order.store.contact_email|default:order.store.owner.email %}
+                                                        {% if vendor_email %}
+                                                            <a class="detail-value text-break text-decoration-none"
+                                                               href="mailto:{{ vendor_email }}">
+                                                                <i class="bi bi-envelope me-1 text-muted" aria-hidden="true"></i>{{ vendor_email }}
+                                                            </a>
+                                                        {% endif %}
+                                                    {% endwith %}
+                                                    {% if order.store.contact_phone %}
+                                                        <a class="detail-value text-decoration-none"
+                                                           href="tel:{{ order.store.contact_phone }}">
+                                                            <i class="bi bi-telephone me-1 text-muted" aria-hidden="true"></i>{{ order.store.contact_phone }}
+                                                        </a>
+                                                    {% endif %}
+                                                    {% if not order.store.contact_email and not order.store.owner.email and not order.store.contact_phone %}
+                                                        <span class="paragraph text-muted">No contact details listed</span>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        {% endif %}
+
+                                        <!-- Delivery / Fulfillment Info -->
+                                        <div class="col-md-6 col-lg-3">
+                                            <div class="detail-label">Delivery / Pickup</div>
+                                            <div class="detail-value">
+                                                {% if order.delivery_address %}
+                                                    <i class="bi bi-geo-alt-fill text-primary me-1" aria-hidden="true"></i>{{ order.delivery_address }}
+                                                {% elif order.fulfillment_method %}
+                                                    {{ order.get_fulfillment_method_display|default:order.fulfillment_method }}
+                                                {% else %}
+                                                    Standard Order Fulfillment
                                                 {% endif %}
-                                            {% endwith %}
-                                            {% if order.store.contact_phone %}
-                                                <a class="fw-semibold text-dark"
-                                                   href="tel:{{ order.store.contact_phone }}">
-                                                    <i class="bi bi-telephone me-1" aria-hidden="true"></i>{{ order.store.contact_phone }}
-                                                </a>
-                                            {% endif %}
-                                            {% if not order.store.contact_email and not order.store.owner.email and not order.store.contact_phone %}
-                                                <span class="text-muted">No contact details listed</span>
-                                            {% endif %}
+                                            </div>
+                                        </div>
+
+                                        <!-- Order Total -->
+                                        <div class="col-md-6 col-lg-3">
+                                            <div class="detail-label">Total Amount</div>
+                                            <div class="detail-value">
+                                                {{ order.product.currency|default:"MUR" }} {{ order.total_amount }}
+                                            </div>
                                         </div>
                                     </div>
-                                    <div class="col-12">
-                                        <div class="text-muted">Order placed</div>
-                                        <div class="fw-semibold text-dark">{{ order.created_at|date:"D, d M Y · H:i" }}</div>
+
+                                    <!-- Ordered Items List -->
+                                    <div class="bg-light rounded border p-3 p-md-4">
+                                        <div class="detail-label mb-2">Ordered Items</div>
+                                        {% for item in order.items.all %}
+                                            <div class="order-item-row d-flex flex-wrap justify-content-between align-items-center gap-3">
+                                                <div class="d-flex align-items-center gap-3">
+                                                    {% if item.product.image %}
+                                                        <img src="{{ item.product.image.url }}"
+                                                             alt="{{ item.product.name }}"
+                                                             class="rounded border bg-white"
+                                                             style="width: 64px; height: 64px; object-fit: cover;">
+                                                    {% else %}
+                                                        <div class="bg-white border rounded d-flex align-items-center justify-content-center"
+                                                             style="width: 64px; height: 64px;">
+                                                            <i class="bi bi-bag-check fs-3 text-muted" aria-hidden="true"></i>
+                                                        </div>
+                                                    {% endif %}
+                                                    <div>
+                                                        <div class="detail-value">
+                                                            {{ item.product.name|default:item.product_name }}
+                                                        </div>
+                                                        <div class="paragraph text-muted">
+                                                            Qty: <strong>{{ item.quantity }}</strong> × {{ order.product.currency|default:"MUR" }} {{ item.unit_price }}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="detail-value">
+                                                    {{ order.product.currency|default:"MUR" }} {{ item.subtotal|default:item.line_total }}
+                                                </div>
+                                            </div>
+                                        {% empty %}
+                                            <p class="paragraph text-muted mb-0">Order item details unavailable.</p>
+                                        {% endfor %}
                                     </div>
-                                    <div class="col-12">
-                                        <div class="text-muted">Order total</div>
-                                        <div class="fw-bold fs-5 text-dark">MUR {{ order.total }}</div>
+
+                                    <!-- Status Reason / Store Note -->
+                                    {% if order.status_reason %}
+                                        <div class="alert alert-secondary fs-5 mt-4 mb-0">
+                                            <strong>Store Note:</strong> {{ order.status_reason }}
+                                        </div>
+                                    {% endif %}
+
+                                    <!-- Action Buttons -->
+                                    <div class="border-top mt-4 pt-3 d-flex flex-wrap gap-2">
+                                        {% if order.can_customer_cancel %}
+                                            <form method="post"
+                                                  action="{% url 'transactions:customer-cancel-order' order.pk %}"
+                                                  onsubmit="return confirm('Cancel this order?');">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-outline-warning order-action-btn">
+                                                    <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Cancel Order
+                                                </button>
+                                            </form>
+                                        {% endif %}
+                                        {% if order.status == "cancelled_by_customer" or order.status == "cancelled_by_vendor" %}
+                                            <form method="post"
+                                                  action="{% url 'transactions:customer-delete-order' order.pk %}"
+                                                  onsubmit="return confirm('Permanently delete this cancelled order?');">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-outline-danger order-action-btn">
+                                                    <i class="bi bi-trash me-1" aria-hidden="true"></i>Delete
+                                                </button>
+                                            </form>
+                                        {% endif %}
+                                        {% if order.review_url %}
+                                            <a href="{{ order.review_url }}" class="btn btn-outline-primary order-action-btn">
+                                                <i class="bi bi-star me-1" aria-hidden="true"></i>Leave Review
+                                            </a>
+                                        {% endif %}
+                                        
+                                            <a href="{% url 'core:support' %}" class="btn btn-outline-secondary order-action-btn">
+                                                <i class="bi bi-flag me-1" aria-hidden="true"></i>Report Issue
+                                            </a>
+                                        
+                                    </div>
+
+                                </div>
+                            </article>
+                        </div>
+                    {% empty %}
+                        {% if not tracking_reference %}
+                            <div class="col-12">
+                                <div class="checkout-wrapper order-card-wrapper">
+                                    <div class="account-section billing-section text-center py-5">
+                                        <i class="bi bi-bag-x fs-1 text-muted d-block mb-3" aria-hidden="true"></i>
+                                        <h2 class="wrapper-heading mb-2">No Orders Yet</h2>
+                                        <p class="paragraph text-muted mb-4">Your product orders will appear here once you place an order.</p>
+                                        <a href="{% url 'core:product_list' %}" class="shop-btn">
+                                            Browse Marketplace
+                                        </a>
                                     </div>
                                 </div>
                             </div>
-                        </div>
-
-                        <div class="border-top mt-3 pt-3 d-flex flex-wrap gap-2">
-                            {% if order.edit_request_url %}
-                                <a href="{{ order.edit_request_url }}" class="btn btn-outline-primary btn-sm">
-                                    <i class="bi bi-pencil me-1" aria-hidden="true"></i>Request edit
-                                </a>
-                            {% endif %}
-                            {% if order.can_customer_cancel %}
-                                <form method="post"
-                                      action="{% url 'transactions:customer-cancel-order' order.pk %}"
-                                      onsubmit="return confirm('Cancel this order?');">
-                                    {% csrf_token %}
-                                    <button type="submit" class="btn btn-outline-warning btn-sm">
-                                        <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Cancel order
-                                    </button>
-                                </form>
-                            {% endif %}
-                            {% if order.status == "cancelled" %}
-                                <form method="post"
-                                      action="{% url 'transactions:customer-delete-order' order.pk %}"
-                                      onsubmit="return confirm('Permanently delete this cancelled order?');">
-                                    {% csrf_token %}
-                                    <button type="submit" class="btn btn-outline-danger btn-sm">
-                                        <i class="bi bi-trash me-1" aria-hidden="true"></i>Delete
-                                    </button>
-                                </form>
-                            {% endif %}
-                            <a href="{{ order.report_url }}" class="btn btn-outline-secondary btn-sm">
-                                <i class="bi bi-flag me-1" aria-hidden="true"></i>Report issue
-                            </a>
-                        </div>
-                    </div>
-                </article>
-            </div>
-        {% empty %}
-            <div class="col-12">
-                <div class="empty-state p-4 text-center">
-                    <h2 class="h5 text-black">No orders yet</h2>
-                    <p class="text-muted mb-0">Your product orders will appear here.</p>
+                        {% endif %}
+                    {% endfor %}
                 </div>
+
             </div>
-        {% endfor %}
-    </div>
-</main>
+        </div>
+    </section>
+    <!--------------- orders-tracker-section-end---------------->
+
 {% endblock %}

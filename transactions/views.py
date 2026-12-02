@@ -327,7 +327,7 @@ def _send_order_notifications(customer, customer_name, created_orders, request=N
     sender = getattr(
         settings, "DEFAULT_FROM_EMAIL", "The Spotlight <e.mugisha7@gmail.com>"
     )
-    support_email = getattr(settings, "SUPPORT_EMAIL", "e.mugisha7@gmail.com")
+    support_email = getattr(settings, "SUPPORT_EMAIL", "support@the-spotlight.net")
     base_url = (
         request.build_absolute_uri("/").rstrip("/")
         if request is not None
