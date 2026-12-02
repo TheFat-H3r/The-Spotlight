@@ -763,7 +763,7 @@ def create_booking(request, store_slug, service_slug):
                                 f"Phone/WhatsApp: {booking.customer_phone}\n"
                                 f"Customer email: {request.user.email}\n"
                                 f"Customer note: {booking.customer_note or 'None'}\n"
-                                f"Estimated total: {booking.service.currency|default:'MUR'} {booking.total_price}"
+                                f"Estimated total: {booking.service.currency} {booking.total_price}"
                             ),
                         )
                 except ValidationError as error:
@@ -807,7 +807,7 @@ def _send_booking_notifications(request, booking):
         "service_image_url": service_image_url,
         "store_url": _abs_url(
             base_url,
-            reverse("store:store-profile", kwargs={"slug": store.slug}),
+            reverse("core:store_details", kwargs={"slug": store.slug}),
         ),
         "global_track_url": _abs_url(
             base_url,

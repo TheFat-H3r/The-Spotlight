@@ -3,6 +3,87 @@
 
 {% block title %}Book {{ service.name }} | The Spotlight{% endblock %}
 
+{% block extra_css %}
+    <style>
+        .booking-page-enhanced .wrapper-heading {
+            font-size: 1.85rem;
+        }
+        .booking-page-enhanced .form-label {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        .booking-page-enhanced .form-control {
+            font-size: 1.55rem !important;
+            padding: 1rem 1.35rem !important;
+            height: auto !important;
+            border-radius: 0.6rem;
+        }
+        .booking-page-enhanced select.form-control {
+            appearance: auto;
+        }
+        .booking-page-enhanced .paragraph,
+        .booking-page-enhanced small,
+        .booking-page-enhanced a {
+            font-size: 1.4rem;
+        }
+        .booking-page-enhanced .shop-btn {
+            font-size: 1.55rem;
+            padding: 1.1rem 2rem;
+        }
+
+        /* Keep full col-lg-6 width while forcing height to wrap content tightly */
+        .booking-cols-row {
+            align-items: flex-start !important;
+        }
+        .booking-fit-col {
+            height: auto !important;
+            min-height: 0 !important;
+            max-height: fit-content !important;
+            align-self: flex-start !important;
+        }
+        .booking-fit-col .checkout-wrapper,
+        .booking-fit-col .account-section.billing-section,
+        .booking-fit-col .review-form,
+        .booking-fit-col .order-summery {
+            height: auto !important;
+            min-height: 0 !important;
+            max-height: fit-content !important;
+            flex: 0 0 auto !important;
+        }
+        .booking-fit-col .account-section.billing-section {
+            padding-top: 2rem !important;
+            padding-bottom: 2rem !important;
+            margin-bottom: 0 !important;
+        }
+        .booking-fit-col .review-form-name {
+            margin-bottom: 1.25rem !important;
+        }
+        .booking-fit-col .review-form-name:last-child {
+            margin-bottom: 0 !important;
+        }
+
+        /* Appointment / Pickup Location Toggle & Box */
+        .location-toggle-btn {
+            font-size: 1.35rem;
+            font-weight: 600;
+            padding: 0.65rem 1.2rem;
+            border-radius: 0.5rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .pickup-location-card {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-left: 4px solid #0d6efd;
+            border-radius: 0.6rem;
+            padding: 1.1rem 1.3rem;
+            margin-top: 0.9rem;
+        }
+    </style>
+{% endblock %}
+
 {% block content %}
 
     <!--------------- blog-tittle-section---------------->
@@ -30,7 +111,7 @@
                     <div class="alert alert-danger fs-5 mb-4" role="alert">{{ form_error }}</div>
                 {% endif %}
 
-                {% with active_country=user_country|default:request.user.country|default:"RW" service_store=store|default:service.store %}
+                {% with active_country=user_country|default:request.user.country|default:"RW" service_store=store|default:service.store fixed_location=pickup_location|default:service.store.pickup_location %}
 
                 <!-- Cross-Country Warning Banner (Both initial server-side check & live JS update) -->
                 <div id="booking-cross-country-alert"
@@ -49,19 +130,19 @@
 
                 <form method="post" id="service-booking-form">
                     {% csrf_token %}
-                    <div class="row gy-5">
+                    <div class="row gy-5 booking-cols-row align-items-start">
 
                         <!-- Left Column: Customer & Appointment Details -->
-                        <div class="col-lg-6">
-                            <div class="checkout-wrapper">
+                        <div class="col-lg-6 booking-fit-col">
+                            <div class="checkout-wrapper" style="height: auto; min-height: 0; max-height: fit-content;">
                                 <a href="{% url 'core:service_detail' service.store.slug service.slug %}" class="shop-btn">
                                     Back to Service Details
                                 </a>
 
                                 <!-- 1. Your Information -->
-                                <div class="account-section billing-section">
+                                <div class="account-section billing-section" style="height: auto; min-height: 0; max-height: fit-content;">
                                     <h5 class="wrapper-heading">1. Your Information</h5>
-                                    <div class="review-form">
+                                    <div class="review-form" style="height: auto; min-height: 0; max-height: fit-content;">
                                         <div class="account-inner-form">
                                             <div class="review-form-name">
                                                 <label for="customer-name" class="form-label">Full Name*</label>
@@ -117,9 +198,9 @@
                                 </div>
 
                                 <!-- 2. Appointment Details -->
-                                <div class="account-section billing-section mt-4">
+                                <div class="account-section billing-section mt-4" style="height: auto; min-height: 0; max-height: fit-content;">
                                     <h5 class="wrapper-heading">2. Appointment Details</h5>
-                                    <div class="review-form">
+                                    <div class="review-form" style="height: auto; min-height: 0; max-height: fit-content;">
                                         <div class="review-form-name">
                                             <label for="booking-slot" class="form-label">Available Time*</label>
                                             <select id="booking-slot"
@@ -130,6 +211,7 @@
                                                 <option value="">Select a date and time</option>
                                                 {% for slot in slots %}
                                                     <option value="{{ slot.pk }}"
+                                                            data-pickup-location="{{ slot.pickup_location|default:fixed_location|default:'' }}"
                                                             {% if form_data.slot_id == slot.pk|stringformat:"s" %}selected{% endif %}>
                                                         {{ slot.start_at|date:"D, d M Y" }} ·
                                                         {{ slot.start_at|date:"H:i" }}–{{ slot.end_at|date:"H:i" }}
@@ -142,6 +224,40 @@
                                                     No appointment times are currently available. Please check back later.
                                                 </small>
                                             {% endif %}
+                                        </div>
+
+                                        <!-- Option for Booking Personnel to View Fixed Appointment / Pickup Location -->
+                                        <div class="review-form-name">
+                                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                                <span class="form-label mb-0">Appointment Location</span>
+                                                <button type="button"
+                                                        id="toggle-pickup-location-btn"
+                                                        class="btn btn-outline-primary location-toggle-btn"
+                                                        aria-expanded="false"
+                                                        aria-controls="pickup-location-panel">
+                                                    <i class="bi bi-geo-alt-fill"></i>
+                                                    <span id="toggle-pickup-location-label">View Appointment Location</span>
+                                                </button>
+                                            </div>
+
+                                            <div id="pickup-location-panel" class="pickup-location-card" style="display: none;">
+                                                <div class="d-flex align-items-start gap-2">
+                                                    <i class="bi bi-pin-map-fill text-primary fs-4 mt-1 flex-shrink-0"></i>
+                                                    <div>
+                                                        <strong class="d-block fs-5 text-dark">Fixed Pickup / Appointment Location</strong>
+                                                        <p id="pickup-location-text" class="paragraph mb-1 text-dark">
+                                                            {{ fixed_location|default:"Fixed location provided by store upon confirmation." }}
+                                                        </p>
+                                                        <small class="text-muted">
+                                                            This is a fixed appointment location set by {{ service_store.name }}.
+                                                        </small>
+                                                    </div>
+                                                </div>
+                                                <input type="hidden"
+                                                       name="pickup_location"
+                                                       id="pickup-location-input"
+                                                       value="{{ fixed_location|default:'' }}">
+                                            </div>
                                         </div>
 
                                         <div class="review-form-name">
@@ -187,15 +303,15 @@
                         </div>
 
                         <!-- Right Column: Booking Summary -->
-                        <div class="col-lg-6">
-                            <div class="checkout-wrapper">
+                        <div class="col-lg-6 booking-fit-col">
+                            <div class="checkout-wrapper" style="height: auto; min-height: 0; max-height: fit-content;">
                                 <span class="shop-btn">
                                     {{ service_store.name }} · {{ service_store.get_country_display|default:service_store.country }}
                                 </span>
 
-                                <div class="account-section billing-section">
+                                <div class="account-section billing-section" style="height: auto; min-height: 0; max-height: fit-content;">
                                     <h5 class="wrapper-heading">Booking Summary</h5>
-                                    <div class="order-summery">
+                                    <div class="order-summery" style="height: auto; min-height: 0; max-height: fit-content;">
                                         <div class="subtotal product-total">
                                             <h5 class="wrapper-heading">SERVICE</h5>
                                             <h5 class="wrapper-heading">RATE</h5>
@@ -226,6 +342,17 @@
                                             </ul>
                                         </div>
                                         <hr>
+
+                                        <!-- Summary Location Row (shown when personnel toggles location view) -->
+                                        <div id="summary-location-row" class="subtotal product-total" style="display: none;">
+                                            <div class="product-info">
+                                                <p class="paragraph mb-0">APPOINTMENT LOCATION</p>
+                                                <h5 class="wrapper-heading fs-5" id="summary-location-value">
+                                                    {{ fixed_location|default:"Fixed location provided by store upon confirmation." }}
+                                                </h5>
+                                            </div>
+                                        </div>
+                                        <hr id="summary-location-divider" style="display: none;">
 
                                         <div class="subtotal product-total">
                                             <h5 class="wrapper-heading">PRICE PER PERSON</h5>
@@ -293,35 +420,6 @@
     </section>
     <!--------------- booking-section-end---------------->
 
-    <style>
-        .booking-page-enhanced .wrapper-heading {
-            font-size: 1.85rem;
-        }
-        .booking-page-enhanced .form-label {
-            font-size: 1.5rem;
-            font-weight: 600;
-            margin-bottom: 0.6rem;
-        }
-        .booking-page-enhanced .form-control {
-            font-size: 1.55rem !important;
-            padding: 1.1rem 1.4rem !important;
-            height: auto !important;
-            border-radius: 0.6rem;
-        }
-        .booking-page-enhanced select.form-control {
-            appearance: auto;
-        }
-        .booking-page-enhanced .paragraph,
-        .booking-page-enhanced small,
-        .booking-page-enhanced a {
-            font-size: 1.4rem;
-        }
-        .booking-page-enhanced .shop-btn {
-            font-size: 1.55rem;
-            padding: 1.2rem 2rem;
-        }
-    </style>
-
 {% endblock %}
 
 {% block extra_js %}
@@ -345,6 +443,53 @@
         if (seatsInput) {
             updateEstimatedTotal();
             seatsInput.addEventListener("input", updateEstimatedTotal);
+        }
+
+        // Toggle & sync fixed appointment / pickup location for booking personnel
+        const toggleLocationBtn = document.getElementById("toggle-pickup-location-btn");
+        const toggleLocationLabel = document.getElementById("toggle-pickup-location-label");
+        const locationPanel = document.getElementById("pickup-location-panel");
+        const locationText = document.getElementById("pickup-location-text");
+        const locationInput = document.getElementById("pickup-location-input");
+        const summaryLocationRow = document.getElementById("summary-location-row");
+        const summaryLocationDivider = document.getElementById("summary-location-divider");
+        const summaryLocationValue = document.getElementById("summary-location-value");
+        const slotSelect = document.getElementById("booking-slot");
+        const defaultPickupLocation = "{{ pickup_location|default:service.store.pickup_location|default:''|escapejs }}";
+
+        function syncPickupLocationFromSlot() {
+            if (!slotSelect) return;
+            const selectedOption = slotSelect.options[slotSelect.selectedIndex];
+            const slotLocation = selectedOption ? selectedOption.getAttribute("data-pickup-location") : "";
+            const resolvedLocation = (slotLocation || defaultPickupLocation || "").trim();
+            const displayLocation = resolvedLocation || "Fixed location provided by store upon confirmation.";
+
+            if (locationText) locationText.textContent = displayLocation;
+            if (summaryLocationValue) summaryLocationValue.textContent = displayLocation;
+            if (locationInput) locationInput.value = resolvedLocation;
+        }
+
+        if (slotSelect) {
+            syncPickupLocationFromSlot();
+            slotSelect.addEventListener("change", syncPickupLocationFromSlot);
+        }
+
+        if (toggleLocationBtn && locationPanel) {
+            toggleLocationBtn.addEventListener("click", function () {
+                const isHidden = locationPanel.style.display === "none";
+                locationPanel.style.display = isHidden ? "block" : "none";
+                toggleLocationBtn.setAttribute("aria-expanded", String(isHidden));
+
+                if (toggleLocationLabel) {
+                    toggleLocationLabel.textContent = isHidden
+                        ? "Hide Appointment Location"
+                        : "View Appointment Location";
+                }
+                if (summaryLocationRow && summaryLocationDivider) {
+                    summaryLocationRow.style.display = isHidden ? "flex" : "none";
+                    summaryLocationDivider.style.display = isHidden ? "block" : "none";
+                }
+            });
         }
 
         // Cross-country warning & acknowledgment toggle

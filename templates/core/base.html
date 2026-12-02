@@ -733,11 +733,20 @@
                                 </a>
                             </div>
                             <div class="footer-link order-link">
+                                {% if request.user.is_authenticated %}
                                 <ul>
                                     <li><a href="{% url 'transactions:customer-orders' %}">My Orders</a></li>
                                     <li><a href="{% url 'transactions:customer-bookings' %}">My Bookings</a></li>
                                     <li><a href="{% url 'transactions:cart_detail' %}">Shopping Cart</a></li>
                                 </ul>
+                                {% else %}
+                                <ul>
+                                    <li><a href="{% url 'accounts:login' %}">Sign In</a></li>
+                                    <li><a href="{% url 'accounts:register' %}">Register</a></li>
+                                    <li><a href="{% url 'accounts:become_vendor' %}">Become a Vendor</a></li>
+                                </ul>
+                                {% endif %}
+                                
                             </div>
                         </div>
                     </div>
@@ -751,7 +760,7 @@
                                     <li><a href="{% url 'core:store_list' %}">Featured Stores</a></li>
                                     <li><a href="{% url 'core:product_list' %}">All Products</a></li>
                                     <li><a href="{% url 'core:service_list' %}">All Services</a></li>
-                                    <li><a href="{% url 'accounts:become_vendor' %}">Become a Vendor</a></li>
+                                    <li><a href="{% url 'core:home' %}#one-time-deals">One Time Deals</a></li>
                                 </ul>
                             </div>
                         </div>
@@ -763,10 +772,10 @@
                             </h4>
                             <div class="footer-link useful-link">
                                 <ul>
-                                    <li><a href="{% url 'core:support' %}">Contact Support</a></li>
-                                    <li><a href="{% url 'accounts:login' %}">Sign In</a></li>
-                                    <li><a href="{% url 'core:home' %}#products-section">Featured Deals</a></li>
-                                    <li><a href="{% url 'core:home' %}#services-section">Bookable Services</a></li>
+                                    <li><a href="{% url 'core:contact' %}">Contact us</a></li>
+                                    <li><a href="{% url 'core:support' %}">Support</a></li>
+                                    <li><a href="{% url 'core:about' %}">About us</a></li>
+                                    <li><a href="{% url 'core:faq' %}">FAQ</a></li>
                                 </ul>
                             </div>
                         </div>
@@ -777,6 +786,11 @@
                                 Contact Info
                             </h4>
                             <div class="footer-link contact-link">
+                                <div class="phone address">
+                                    <ul>
+                                        <li><a href="{% url 'core:privacy' %}">Privacy Policy</a> / <a href="{% url 'core:terms' %}">Terms of Service</a></li>
+                                    </ul>
+                                </div>
                                 <div class="address">
                                     <div class="icon">
                                         <span>
@@ -799,6 +813,7 @@
                                         <p><a href="mailto:support@the-spotlight.net">support@the-spotlight.net</a></p>
                                     </div>
                                 </div>
+                                
                             </div>
                         </div>
                     </div>
