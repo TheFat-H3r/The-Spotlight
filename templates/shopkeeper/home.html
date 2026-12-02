@@ -99,7 +99,7 @@
         <div class="card-body py-3 d-flex justify-content-between align-items-start gap-2">
           <div>
             <div class="small text-body-secondary mb-1">Completed Revenue</div>
-            <div class="fs-4 fw-bold text-success">Rs {{ completed_booking_value|floatformat:2 }}</div>
+            <div class="fs-4 fw-bold text-success">{% if store.country == "RW" %}{{ completed_booking_value|floatformat:2 }} RWF{% else %}Rs {{ completed_booking_value|floatformat:2 }}{% endif %}</div>
             <div class="small text-body-secondary mt-1">
               {{ completed_bookings }} completed booking{{ completed_bookings|pluralize }}
             </div>
@@ -152,7 +152,7 @@
           <div>
             <div class="small text-body-secondary mb-1">Completed Revenue</div>
             <div class="fs-4 fw-bold text-success">
-              Rs {% if is_service_business %}{{ completed_order_value|add:completed_booking_value|floatformat:2 }}{% else %}{{ completed_order_value|floatformat:2 }}{% endif %}
+              {% if store.country == "RW" %}{{ completed_booking_value|floatformat:2 }} RWF{% else %}Rs {{ completed_booking_value|floatformat:2 }}{% endif %}
             </div>
             <div class="small text-body-secondary mt-1">
               {{ completed_orders_count }} completed order{{ completed_orders_count|pluralize }}
@@ -306,7 +306,7 @@
               </div>
               <div class="d-flex justify-content-between py-1">
                 <span class="text-body-secondary">Paid order revenue</span>
-                <span class="fw-semibold text-success">Rs {{ paid_order_value|floatformat:2 }}</span>
+                <span class="fw-semibold text-success">{% if store.country == "RW" %}{{ paid_order_value|floatformat:2 }} RWF{% else %}Rs {{ paid_order_value|floatformat:2 }}{% endif %}</span>
               </div>
             {% endif %}
           </div>
@@ -456,7 +456,11 @@
                   {% endif %}
                 </td>
                 <td class="text-end fw-semibold" data-order="{{ order.total }}">
-                  Rs {{ order.total|floatformat:2 }}
+                  {% if store.country == "RW" %}
+                    {{ order.total|floatformat:2 }} RWF
+                  {% else %}
+                    Rs {{ order.total|floatformat:2 }}
+                  {% endif %}
                 </td>
               </tr>
             {% endfor %}
@@ -545,7 +549,13 @@
             <div class="d-flex justify-content-between align-items-center gap-3 py-2 {% if not forloop.last %}border-bottom{% endif %} {% if forloop.first %}pt-0{% endif %}">
               <div class="min-w-0">
                 <div class="fw-semibold small text-truncate">{{ product.name }}</div>
-                <div class="small text-body-secondary">Rs {{ product.price|floatformat:2 }}</div>
+                <div class="small text-body-secondary">
+                  {% if store.country == "RW" %}
+                    {{ product.price|floatformat:2 }} RWF
+                  {% else %}
+                    Rs {{ product.price|floatformat:2 }}
+                  {% endif %}
+                </div>
               </div>
               {% if product.stock == 0 %}
                 <span class="badge bg-danger flex-shrink-0">Out of stock</span>
@@ -675,7 +685,7 @@
         data: {
           labels: labels,
           datasets: [{
-            label: "Revenue (Rs)",
+            label: 'Revenue ({% if store.country == "RW" %}RWF{% else %}Rs{% endif %})',
             data: values,
             backgroundColor: "rgba(25, 135, 84, 0.75)",
             borderColor: "rgba(25, 135, 84, 1)",
@@ -698,7 +708,7 @@
                     minimumFractionDigits: 2,
                     maximumFractionDigits: 2
                   });
-                  return `Rs ${val} (${counts[idx]} completed)`;
+                  return `{% if store.country == "RW" %}RWF{% else %}Rs{% endif %} ${val} (${counts[idx]} completed)`;
                 }
               }
             }
@@ -713,7 +723,7 @@
               ticks: {
                 color: textColor,
                 callback: function (v) {
-                  return "Rs " + v.toLocaleString();
+                  return '{% if store.country == "RW" %}RWF{% else %}Rs{% endif %} ' + v.toLocaleString();
                 }
               },
               grid: { color: borderColor }

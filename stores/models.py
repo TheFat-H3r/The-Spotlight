@@ -220,7 +220,7 @@ class Store(models.Model):
     def currency(self) -> str:
         """Default currency code based on store country."""
         return {
-            self.Country.RWANDA: "MUR",
+            self.Country.RWANDA: "RWF",
             self.Country.MAURITIUS: "MUR",
         }.get(self.country, "MUR")
 
@@ -273,7 +273,12 @@ class Service(models.Model):
         Store, on_delete=models.CASCADE, related_name="services"
     )
     name = models.CharField(max_length=255)
-    slug = models.SlugField(max_length=265, unique=True, blank=False, help_text="Auto-generated from the name if left blank.")
+    slug = models.SlugField(
+        max_length=265,
+        unique=True,
+        blank=True,
+        help_text="Auto-generated from the name if left blank.",
+    )
     description = models.TextField(blank=True, default="")
     category = models.ForeignKey(
         Category,
@@ -285,10 +290,14 @@ class Service(models.Model):
     starting_price = models.DecimalField(
         max_digits=10, decimal_places=2, default=ZERO, blank=True
     )
-    currency = models.CharField(max_length=3, default="MUR", blank=True)
-    price_cut = models.DecimalField(max_digits=10, decimal_places=2, default=ZERO, blank=True, null=True)
+    currency = models.CharField(max_length=3, blank=True)
+    price_cut = models.DecimalField(
+        max_digits=10, decimal_places=2, default=ZERO, blank=True, null=True
+    )
     duration_minutes = models.PositiveIntegerField(
-        default=30, blank=True, help_text="Approximate duration of the service in minutes."
+        default=30,
+        blank=True,
+        help_text="Approximate duration of the service in minutes.",
     )
     image = models.ImageField(upload_to="services/images/", blank=True, null=True)
     is_available = models.BooleanField(default=True)
@@ -296,9 +305,17 @@ class Service(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.name)
+        if not self.currency and self.store_id:
+            self.currency = (
+                "MUR" if self.store.country == self.store.Country.MAURITIUS else "RWF"
+            )
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return f"{self.name} - {self.store.name}"
-
 
 class Product(models.Model):
     if TYPE_CHECKING:
@@ -309,7 +326,12 @@ class Product(models.Model):
         Store, on_delete=models.CASCADE, related_name="products"
     )
     name = models.CharField(max_length=255)
-    slug = models.SlugField(max_length=255, unique=True, blank=False, help_text="Auto-generated from the name if left blank.")
+    slug = models.SlugField(
+        max_length=255,
+        unique=True,
+        blank=True,
+        help_text="Auto-generated from the name if left blank.",
+    )
     description = models.TextField(blank=True, default="")
     category = models.ForeignKey(
         Category,
@@ -321,8 +343,10 @@ class Product(models.Model):
     price = models.DecimalField(
         max_digits=10, decimal_places=2, default=ZERO, blank=True
     )
-    currency = models.CharField(max_length=3, default="MUR", blank=True)
-    price_cut = models.DecimalField(max_digits=10, decimal_places=2, default=ZERO, blank=True, null=True)
+    currency = models.CharField(max_length=3, blank=True)
+    price_cut = models.DecimalField(
+        max_digits=10, decimal_places=2, default=ZERO, blank=True, null=True
+    )
     image = models.ImageField(upload_to="products/images/", blank=True, null=True)
     stock = models.PositiveIntegerField(default=0)
     is_available = models.BooleanField(default=True)
@@ -334,6 +358,15 @@ class Product(models.Model):
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.name)
+        if not self.currency and self.store_id:
+            self.currency = (
+                "MUR" if self.store.country == self.store.Country.MAURITIUS else "RWF"
+            )
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.name} ({self.store.name})"

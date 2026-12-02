@@ -2729,11 +2729,12 @@ def transactions_list(request):
 
     # CSV Export support (?export=csv)
     if request.GET.get("export") == "csv":
+        currency = getattr(store, "currency", "Rs")
         response = HttpResponse(content_type="text/csv; charset=utf-8")
         assert store is not None
         response["Content-Disposition"] = f'attachment; filename="{store.slug or "store"}-transactions.csv"'
         writer = csv.writer(response)
-        writer.writerow(["Txn ID", "Source Ref", "Description", "Category", "Type", "Method", "Amount (Rs)", "Date"])
+        writer.writerow(["Txn ID", "Source Ref", "Description", "Category", "Type", "Method", f"Amount ({currency})", "Date"])
         for txn in transactions:
             signed_amt = txn["amount"] if txn["is_credit"] else -txn["amount"]
             writer.writerow([

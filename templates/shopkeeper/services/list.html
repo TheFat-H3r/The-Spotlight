@@ -12,7 +12,7 @@
     </p>
   </div>
   <div class="d-flex gap-2">
-    <a href="{% url 'shopkeeper:service_slots' %}" class="btn btn-outline-primary btn-sm">
+    <a href="{% url 'shopkeeper:manage_slots' %}" class="btn btn-outline-primary btn-sm">
       <i class="fa-solid fa-calendar-plus me-1"></i> Manage Slots
     </a>
     <a href="{% url 'shopkeeper:service_create' %}" class="btn btn-primary btn-sm">
@@ -147,14 +147,14 @@
                     <span class="text-body-tertiary small">Uncategorized</span>
                   {% endif %}
                 </td>
-                <td class="fw-semibold">From Rs {{ service.starting_price }}</td>
+                <td class="fw-semibold">{{ service.starting_price }} ({% if store.country == "RW" %}RWF{% else %}Rs{% endif %})</td>
                 <td>
                   {% if service.upcoming_slots_count > 0 %}
-                    <a href="{% url 'shopkeeper:service_slots' %}?service={{ service.id }}" class="badge text-bg-info text-decoration-none">
+                    <a href="{% url 'shopkeeper:manage_slots' %}?service={{ service.id }}" class="badge text-bg-info text-decoration-none">
                       {{ service.upcoming_slots_count }} open slot(s)
                     </a>
                   {% else %}
-                    <a href="{% url 'shopkeeper:service_slots' %}?service={{ service.id }}" class="badge text-bg-warning text-decoration-none">
+                    <a href="{% url 'shopkeeper:manage_slots' %}?service={{ service.id }}" class="badge text-bg-warning text-decoration-none">
                       0 upcoming — Add slots
                     </a>
                   {% endif %}
@@ -168,7 +168,7 @@
                 </td>
                 <td class="text-end">
                   <div class="d-inline-flex gap-1">
-                    <a href="{% url 'shopkeeper:service_slots' %}?service={{ service.id }}" class="btn btn-sm btn-outline-info" title="Manage time slots">
+                    <a href="{% url 'shopkeeper:manage_slots' %}?service={{ service.id }}" class="btn btn-sm btn-outline-info" title="Manage time slots">
                       <i class="fa-solid fa-calendar-days"></i>
                     </a>
                     <a href="{% url 'shopkeeper:service_edit' service.id %}" class="btn btn-sm btn-outline-primary" title="Edit service">

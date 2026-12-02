@@ -157,10 +157,11 @@ def service_list(request):
 
     return render(request, "core/service_list.html", context)
 
-def service_detail(request, slug):
+def service_detail(request, store_slug, service_slug):
     service = get_object_or_404(
             Service.objects.select_related("category", "store"),
-            slug=slug,
+            slug=service_slug,
+            store__slug=store_slug,
             is_available=True,
         )
     

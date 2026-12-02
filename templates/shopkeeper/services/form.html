@@ -17,7 +17,7 @@
   </div>
   <div class="d-flex gap-2">
     {% if is_editing %}
-      <a href="{% url 'shopkeeper:service_slots' %}?service={{ service.id }}" class="btn btn-outline-primary btn-sm">
+      <a href="{% url 'shopkeeper:manage_slots' %}?service={{ service.id }}" class="btn btn-outline-primary btn-sm">
         <i class="fa-solid fa-calendar-days me-1"></i> Manage Slots
       </a>
     {% endif %}
@@ -55,7 +55,7 @@
             </div>
 
             <div class="col-md-6">
-              <label for="{{ form.starting_price.id_for_label }}" class="form-label fw-semibold">Starting Price (Rs) <span class="text-danger">*</span></label>
+              <label for="{{ form.starting_price.id_for_label }}" class="form-label fw-semibold">Starting Price ({% if store.country == "RW" %}RWF{% else %}Rs{% endif %}) <span class="text-danger">*</span></label>
               {{ form.starting_price }}
               {% if form.starting_price.errors %}<div class="text-danger small mt-1">{{ form.starting_price.errors|join:", " }}</div>{% endif %}
             </div>

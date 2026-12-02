@@ -30,7 +30,13 @@
     <div class="card h-100">
       <div class="card-body py-3">
         <div class="text-body-secondary small">Total Credits (Inflow)</div>
-        <div class="fs-4 fw-bold text-success">+Rs {{ stats.total_credits|floatformat:2 }}</div>
+        <div class="fs-4 fw-bold text-success">
+          {% if store.country == "RW" %}
+            +{{ stats.total_credits|floatformat:2 }} RWF
+          {% else %}
+            +Rs {{ stats.total_credits|floatformat:2 }}
+          {% endif %}
+        </div>
       </div>
     </div>
   </div>
@@ -39,7 +45,13 @@
     <div class="card h-100">
       <div class="card-body py-3">
         <div class="text-body-secondary small">Total Debits (Refunds / Fees)</div>
-        <div class="fs-4 fw-bold text-danger">-Rs {{ stats.total_debits|floatformat:2 }}</div>
+        <div class="fs-4 fw-bold text-danger">
+          {% if store.country == "RW" %}
+            -{{ stats.total_debits|floatformat:2 }} RWF
+          {% else %}
+            -Rs {{ stats.total_debits|floatformat:2 }}
+          {% endif %}
+        </div>
       </div>
     </div>
   </div>
@@ -49,7 +61,11 @@
       <div class="card-body py-3">
         <div class="text-body-secondary small">Net Ledger Balance</div>
         <div class="fs-4 fw-bold {% if stats.net_balance >= 0 %}text-primary{% else %}text-danger{% endif %}">
-          Rs {{ stats.net_balance|floatformat:2 }}
+          {% if store.country == "RW" %}
+            {{ stats.net_balance|floatformat:2 }} RWF
+          {% else %}
+            Rs {{ stats.net_balance|floatformat:2 }}
+          {% endif %}
         </div>
       </div>
     </div>
@@ -140,7 +156,12 @@
                 data-order="{% if txn.is_credit %}{{ txn.amount }}{% else %}-{{ txn.amount }}{% endif %}"
                 class="fw-semibold {% if txn.is_credit %}text-success{% else %}text-danger{% endif %}"
               >
-                {% if txn.is_credit %}+{% else %}-{% endif %}Rs {{ txn.amount|floatformat:2 }}
+                {% if txn.is_credit %}+{% else %}-{% endif %}
+                {% if store.country == "RW" %}
+                  {{ txn.amount|floatformat:2 }} RWF
+                {% else %}
+                  Rs {{ txn.amount|floatformat:2 }}
+                {% endif %}
               </td>
 
               <td data-order="{{ txn.created_at|date:'U' }}">
