@@ -345,10 +345,10 @@
                 <h5>Services</h5>
                 <a href="{% url 'core:service_list' %}" class="view">View All</a>
             </div>
-            <div class="top-selling-section">
+            <div class="arrival-section">
                 <div class="row g-5">
                     {% for service in all_services %}
-                    <div class="col-lg-4 col-md-6">
+                    <div class="col-lg-3 col-md-6">
                         <div class="product-wrapper" data-aos="fade-right">
                             <div class="product-img">
                                 <img src="{{ service.image.url }}"
@@ -379,13 +379,12 @@
                                     <a href="{% url 'core:service_detail' service.store.slug service.slug %}" class="product-details">{{ service.name }}
                                     </a>
                                     <div class="price">
-                                        {% if service.price_cut %}<span class="price-cut">{{ service.currency }} {{ service.price_cut }}</span>{% endif %}
                                         <span class="new-price">{{ service.currency }} {{ service.starting_price }}</span>
                                     </div>
                                 </div>
                             </div>
                             <div class="product-cart-btn">
-                                <a href="{% url 'transactions:create-booking' service.store.slug service.slug %}" class="product-btn">Add To Cart</a>
+                                <a href="{% url 'transactions:create-booking' service.store.slug service.slug %}" class="product-btn">Book Now</a>
                             </div>
                         </div>
                     </div>

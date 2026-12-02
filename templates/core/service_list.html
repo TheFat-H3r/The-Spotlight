@@ -79,22 +79,25 @@
                                                 <img src="{% static 'core/images/homepage-one/product-img/product-img-1.webp' %}"
                                                     alt="Service image">
                                             {% endif %}
+                                            <!-- Country -->
                                         </div>
 
                                         <div class="product-info">
-
+                                             <span class="badge bg-dark text-white text-uppercase">
+                                                {{ service.store.get_country_display }}
+                                            </span>
                                             <div class="ratings">
                                                 <!-- Dynamic service ratings, if available -->
                                             </div>
 
                                             <div class="product-description">
-                                                <a href="{% url 'core:service_detail' service.slug %}" class="product-details">
+                                                <a href="{% url 'core:service_detail' service.store.slug service.slug %}" class="product-details">
                                                     {{ service.name }}
                                                 </a>
 
                                                 <div class="price">
                                                     <span class="new-price">
-                                                        MUR {{ service.starting_price }}
+                                                        {{ service.store.currency }} {{ service.starting_price }}
                                                     </span>
                                                 </div>
                                             </div>
@@ -102,8 +105,8 @@
                                         </div>
 
                                         <div class="product-cart-btn">
-                                            <a href="{% url 'core:create-booking' service.slug service.store.slug %}" class="product-btn">Book Now</a>
-                                            <a href="{% url 'core:service_detail' service.slug %}" class="product-btn">More Details</a>
+                                            <a href="{% url 'transactions:create-booking' service.slug service.store.slug %}" class="product-btn">Book Now</a>
+                                            <a href="{% url 'core:service_detail' service.store.slug service.slug %}" class="product-btn">More Details</a>
                                         </div>
 
                                     </div>

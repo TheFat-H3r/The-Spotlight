@@ -3249,7 +3249,7 @@ def available_plans(request):
                 StoreSubscription.Status.GRACE,
             ):
                 messages.info(request, f"You are already subscribed to {selected_plan.name}.")
-                return redirect(reverse("shopkeeper:my_plan"))
+                return redirect(reverse("shopkeeper:my_subscription"))
 
             subscription.plan = selected_plan
             subscription.custom_commission_rate = None
@@ -3281,7 +3281,7 @@ def available_plans(request):
             )
             messages.success(request, f"Subscribed to {selected_plan.name}!")
 
-        return redirect(reverse("shopkeeper:my_plan"))
+        return redirect(reverse("shopkeeper:my_subscription"))
 
     plans = []
     for p in plans_qs:
@@ -3331,7 +3331,7 @@ def my_subscription(request):
                 request,
                 "Your subscription has been cancelled. Access continues until the current period ends.",
             )
-        return redirect(reverse("shopkeeper:my_plan"))
+        return redirect(reverse("shopkeeper:my_subscription"))
 
     now = timezone.now()
     in_trial = bool(subscription and subscription.trial_ends_at and now <= subscription.trial_ends_at)

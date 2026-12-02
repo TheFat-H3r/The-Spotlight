@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import admin_home, admin_notification_create, admin_settings, authorize_stores, booking_detail, broadcast_form, order_detail, user_delete
+from .views import admin_home, admin_notification_create, admin_settings, authorize_stores, booking_detail, broadcast_form, manage_commission_plans, order_detail, user_delete
 from .views import business_type_form, catalog_management, categories_management, category_form, complaint_form, complaints
 from .views import manage_bookings, manage_orders, manage_payouts, reviews_management, marketing, marketing_ad_form, marketing_announcement_form
 from .views import notifications_management, payout_detail, product_form, service_form, store_form, stores_management, user_form, users_management
@@ -60,6 +60,7 @@ urlpatterns = [
     # Transactions & Payouts
     path("payouts/", manage_payouts, name="payouts"),
     path("payouts/<int:pk>/", payout_detail, name="payout-detail"),
+    path("plans/", manage_commission_plans, name="manage_plans"),
 
     # System 
     path("reviews/", reviews_management, name="reviews"),

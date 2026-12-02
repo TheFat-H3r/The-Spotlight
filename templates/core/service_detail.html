@@ -145,7 +145,7 @@
                         <!-- Quantity and cart -->
                         {% if service.is_available %}
                             <div class="product-quantity">
-                                <a href="{% url 'core:create-booking' service.slug service.store.slug %}" class="shop-btn">
+                                <a href="{% url 'transactions:create-booking' service.slug service.store.slug %}" class="shop-btn">
                                     <span>Book Now</span>
                                 </a>
                             </div>
@@ -324,7 +324,7 @@
 
                                 <div class="product-description">
 
-                                    <a href="{% url 'core:service_detail' service.slug %}"
+                                    <a href="{% url 'core:service_detail' service.store.slug service.slug %}"
                                        class="product-details">
                                         {{ service.name }}
                                     </a>
@@ -339,7 +339,7 @@
                             </div>
 
                             <div class="product-cart-btn">
-                                <a href="{% url 'core:service_detail' service.slug %}"
+                                <a href="{% url 'core:service_detail' service.store.slug service.slug %}"
                                    class="product-btn">
                                     View Service
                                 </a>

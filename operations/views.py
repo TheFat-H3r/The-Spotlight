@@ -9,12 +9,14 @@ from django.db import IntegrityError
 from django.db.models import Q, Avg, Count, ProtectedError, Sum
 from django.forms import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.dateparse import parse_date, parse_datetime
 from django.views.decorators.http import require_POST
 
 from accounts.models import User
 from marketing.models import Advertisement, Announcement
+from operations.forms import CommissionPlanForm
 from operations.models import AdminNotification, BroadcastAnnouncement, CommissionPlan, Complaint, Payout, PlatformSettings, StoreSubscription
 from stores.models import BusinessType, Category, Product, Review, Service, Store, unique_slug
 from transactions.models import Booking, Order
@@ -1425,6 +1427,71 @@ def manage_payouts(request):
         },
     )
 
+@staff_member_required
+def manage_commission_plans(request):
+    edit_id = request.GET.get("edit") or request.POST.get("plan_id")
+    editing_plan = None
+
+    if edit_id and str(edit_id).isdigit():
+        editing_plan = get_object_or_404(CommissionPlan, pk=edit_id)
+
+    if request.method == "POST":
+        action = request.POST.get("action", "save")
+
+        # 1. Quick Toggle Active / Inactive
+        if action == "toggle_active" and editing_plan:
+            editing_plan.is_active = not editing_plan.is_active
+            editing_plan.save(update_fields=["is_active"])
+            status_word = "activated" if editing_plan.is_active else "deactivated"
+            messages.success(request, f"Plan '{editing_plan.name}' has been {status_word}.")
+            return redirect(reverse("operations:manage_plans"))
+
+        # 2. Delete Plan (protected if StoreSubscriptions reference it)
+        if action == "delete" and editing_plan:
+            plan_name = editing_plan.name
+            try:
+                editing_plan.delete()
+                messages.success(request, f"Plan '{plan_name}' was deleted.")
+            except ProtectedError:
+                messages.error(
+                    request,
+                    f"Cannot delete '{plan_name}' because one or more stores are currently assigned to it. "
+                    "Deactivate the plan instead or migrate those stores first.",
+                )
+            return redirect(reverse("operations:manage_plans"))
+
+        # 3. Create or Update Plan
+        form = CommissionPlanForm(request.POST, instance=editing_plan)
+        if form.is_valid():
+            saved_plan = form.save()
+            verb = "updated" if editing_plan else "created"
+            messages.success(request, f"Commission plan '{saved_plan.name}' {verb} successfully.")
+            return redirect(reverse("operations:manage_plans"))
+    else:
+        form = CommissionPlanForm(instance=editing_plan)
+
+    plans = (
+        CommissionPlan.objects.annotate(
+            total_subscribers=Count("subscriptions", distinct=True),
+            active_subscribers=Count(
+                "subscriptions",
+                filter=Q(subscriptions__status__in=["trial", "active", "grace"]),
+                distinct=True,
+            ),
+        )
+        .order_by("-is_active", "commission_rate", "monthly_base_fee")
+    )
+
+    return render(
+        request,
+        "operations/manage_plans.html",
+        {
+            "page_title": "Manage Subscription & Commission Plans",
+            "plans": plans,
+            "form": form,
+            "editing_plan": editing_plan,
+        },
+    )
 
 @staff_member_required
 def payout_detail(request, pk):
