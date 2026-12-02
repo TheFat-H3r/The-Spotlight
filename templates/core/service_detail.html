@@ -53,7 +53,7 @@
                                 {% if not service.image and not service.image2 and not service.image3 %}
                                     <div class="swiper-slide slider-top-img">
                                         <img src="{% static 'core/images/homepage-one/product-img/product-img-14.webp' %}"
-                                             alt="Product image unavailable">
+                                             alt="Service image unavailable">
                                     </div>
                                 {% endif %}
 
@@ -114,7 +114,7 @@
                         <!-- Price -->
                         <div class="price">
                             <span class="new-price">
-                                MUR {{ service.starting_price }}
+                                {{ service.starting_price }} {{ service.currency|default:'MUR' }}
                             </span>
                         </div>
 
@@ -129,12 +129,12 @@
                         <div class="product-availability">
                             <span>Availability:</span>
 
-                            {% if service.is_available %}
+                            {% if service.is_available and service.store.is_accepting_orders %}
                                 <span class="inner-text">
                                     {{ service.stock }} Available
                                 </span>
                             {% else %}
-                                <span class="inner-text">
+                                <span class="inner-text text-danger">
                                     Currently unavailable
                                 </span>
                             {% endif %}
@@ -145,7 +145,7 @@
                         <!-- Quantity and cart -->
                         {% if service.is_available %}
                             <div class="product-quantity">
-                                <a href="{% url 'transactions:create-booking' service.slug service.store.slug %}" class="shop-btn">
+                                <a href="{% url 'transactions:create-booking' service.slug service.store.slug %}" class="shop-btn {% if not service.is_available or not service.store.is_accepting_orders %}disabled{% endif %}">
                                     <span>Book Now</span>
                                 </a>
                             </div>
@@ -169,6 +169,12 @@
                                 Store:
                                 <span class="inner-text">
                                     {{ service.store.name }}
+                                </span>
+                            </p>
+                            <p class="sku">
+                                Country:
+                                <span class="inner-text">
+                                    {{ service.store.get_country_display }}
                                 </span>
                             </p>
 

@@ -21,6 +21,14 @@ from operations.models import AdminNotification, BroadcastAnnouncement, Commissi
 from stores.models import BusinessType, Category, Product, Review, Service, Store, unique_slug
 from transactions.models import Booking, Order
 
+RWANDA_PROVINCES = [
+    "Kigali City",
+    "Northern Province",
+    "Southern Province",
+    "Eastern Province",
+    "Western Province",
+]
+
 @staff_member_required
 def admin_home(request):
     open_order_statuses = (
@@ -1750,19 +1758,43 @@ def admin_settings(request):
             student_id = request.POST.get("student_id", "").strip()
             course = request.POST.get("course", "").strip()
             cohort = request.POST.get("cohort", "").strip().upper()
+            country = request.POST.get("country", "MU").strip().upper()
             residence = request.POST.get("residence", "").strip()
             room_number = request.POST.get("room_number", "").strip().upper()
+            region = request.POST.get("region", "").strip()
+            city = request.POST.get("city", "").strip()
+            full_address = request.POST.get("full_address", "").strip()
 
             if not full_name:
                 messages.error(request, "Full name is required.")
+            elif country not in ("MU", "RW"):
+                messages.error(request, "Please select a valid country.")
             else:
                 user.full_name = full_name
                 user.phone = phone
                 user.student_id = student_id
                 user.course = course
                 user.cohort = cohort
-                user.residence = residence
-                user.room_number = room_number
+                user.country = country
+
+                if country == "MU":
+                    user.residence = residence
+                    user.room_number = room_number
+                    if hasattr(user, "region"):
+                        user.region = ""
+                    if hasattr(user, "city"):
+                        user.city = ""
+                    if hasattr(user, "full_address"):
+                        user.full_address = ""
+                else:
+                    user.residence = ""
+                    user.room_number = ""
+                    if hasattr(user, "region"):
+                        user.region = region
+                    if hasattr(user, "city"):
+                        user.city = city
+                    if hasattr(user, "full_address"):
+                        user.full_address = full_address
 
                 if request.FILES.get("avatar"):
                     user.avatar = request.FILES["avatar"]
@@ -1770,7 +1802,8 @@ def admin_settings(request):
                 try:
                     user.full_clean(exclude=["password"])
                     user.save()
-                    messages.success(request, "Admin profile updated.")
+                    request.session["user_country"] = country
+                    messages.success(request, "Admin profile and location updated.")
                     return redirect("operations:admin-settings")
                 except ValidationError as exc:
                     for field, errs in exc.message_dict.items():
@@ -1848,6 +1881,7 @@ def admin_settings(request):
             "platform_settings": platform_settings,
             "courses": User.Course.choices,
             "residences": User.Residence.choices,
+            "rwanda_provinces": RWANDA_PROVINCES,
             "is_email_auth": user.auth_provider == User.AuthProvider.EMAIL,
         },
     )

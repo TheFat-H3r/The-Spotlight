@@ -358,6 +358,9 @@
                                 <span class="badge bg-dark text-white text-uppercase">
                                     {{ service.store.get_country_display }}
                                 </span>
+                                {% if not service.is_available or not service.store.is_accepting_orders %}
+                                    <span class="badge bg-danger text-white">Not Available</span>
+                                {% endif %}
                                 <div class="ratings">
                                     <span>
                                         <div class="d-inline-flex align-items-center gap-0" style="width: 75px; height: 15px; color: #FFA800; font-size: 14px;">
@@ -384,7 +387,7 @@
                                 </div>
                             </div>
                             <div class="product-cart-btn">
-                                <a href="{% url 'transactions:create-booking' service.store.slug service.slug %}" class="product-btn">Book Now</a>
+                                <a href="{% url 'transactions:create-booking' service.store.slug service.slug %}" class="product-btn {% if not service.is_available or not service.store.is_accepting_orders %}disabled{% endif %}">Book Now</a>
                             </div>
                         </div>
                     </div>

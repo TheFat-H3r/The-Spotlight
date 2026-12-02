@@ -29,6 +29,20 @@
 
     {% block extra_css %}{% endblock %}
     <style>
+        .disabled {
+            pointer-events: none;
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .spotlight-auto-alert {
+            transition: opacity 0.45s ease, transform 0.45s ease;
+        }
+        .spotlight-auto-alert.is-fading-out {
+            opacity: 0 !important;
+            transform: translateY(-6px);
+        }
+
         .footer {
             background: url("{% static 'core/images/homepage-one/footer-bg.webp' %}");
         }
@@ -675,11 +689,28 @@
 
     <!--------------- message-section --------------->
     {% if messages %}
-        <div class="container mt-3">
+        <div class="container mt-3" id="django-messages-container">
             {% for message in messages %}
-                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-                    {{ message }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'debug' %}secondary{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show d-flex align-items-center shadow-sm mb-2 spotlight-auto-alert"
+                    role="alert">
+                    {% if message.tags == 'success' %}
+                        <i class="bi bi-check-circle-fill me-2 flex-shrink-0"></i>
+                    {% elif message.tags == 'error' %}
+                        <i class="bi bi-exclamation-octagon-fill me-2 flex-shrink-0"></i>
+                    {% elif message.tags == 'warning' %}
+                        <i class="bi bi-exclamation-triangle-fill me-2 flex-shrink-0"></i>
+                    {% else %}
+                        <i class="bi bi-info-circle-fill me-2 flex-shrink-0"></i>
+                    {% endif %}
+
+                    <div class="flex-grow-1">
+                        {{ message }}
+                    </div>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"
+                            aria-label="Close"></button>
                 </div>
             {% endfor %}
         </div>
@@ -842,6 +873,37 @@
                 const btn = container.querySelector('button');
                 if (btn) btn.setAttribute('aria-expanded', 'false');
             }
+        });
+        document.addEventListener("DOMContentLoaded", function () {
+            const alerts = document.querySelectorAll(".spotlight-auto-alert");
+
+            alerts.forEach(function (alertEl) {
+                let dismissTimer;
+
+                function startDismissTimer() {
+                    dismissTimer = setTimeout(function () {
+                        alertEl.classList.add("is-fading-out");
+                        setTimeout(function () {
+                            if (window.bootstrap && bootstrap.Alert) {
+                                bootstrap.Alert.getOrCreateInstance(alertEl).close();
+                            } else {
+                                alertEl.remove();
+                            }
+                        }, 450);
+                    }, 5000);
+                }
+
+                // Pause auto-fade while hovering so users can read longer messages
+                alertEl.addEventListener("mouseenter", function () {
+                    clearTimeout(dismissTimer);
+                });
+
+                alertEl.addEventListener("mouseleave", function () {
+                    startDismissTimer();
+                });
+
+                startDismissTimer();
+            });
         });
     </script>
 

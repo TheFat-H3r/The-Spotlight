@@ -4,167 +4,394 @@
 {% block title %}Book {{ service.name }} | The Spotlight{% endblock %}
 
 {% block content %}
-<main class="container py-5">
-    <div class="mb-4">
-        <a href="{% url 'core:service-detail' service.slug %}"
-           class="text-decoration-none small">
-            <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
-            Back to service
-        </a>
-        <h1 class="h3 fw-bold mt-3 mb-1">Confirm your booking</h1>
-        <p class="text-muted mb-0">
-            Review your contact information and choose an available time.
-        </p>
-    </div>
 
-    {% if form_error %}
-        <div class="alert alert-danger" role="alert">{{ form_error }}</div>
-    {% endif %}
-
-    <form method="post">
-        {% csrf_token %}
-        <div class="row g-4">
-            <div class="col-lg-7">
-                <section class="card border-0 shadow-sm mb-4">
-                    <div class="card-header bg-dark text-white py-3">
-                        <h2 class="h6 fw-bold text-uppercase text-warning mb-0">
-                            <i class="bi bi-person-lines-fill me-2" aria-hidden="true"></i>
-                            Your information
-                        </h2>
-                    </div>
-                    <div class="card-body">
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <label for="customer-name" class="form-label">Full name</label>
-                                <input id="customer-name"
-                                       type="text"
-                                       class="form-control"
-                                       value="{{ default_name }}"
-                                       readonly>
-                            </div>
-                            <div class="col-md-6">
-                                <label for="customer-email" class="form-label">Email</label>
-                                <input id="customer-email"
-                                       type="email"
-                                       class="form-control"
-                                       value="{{ default_email }}"
-                                       readonly>
-                            </div>
-                            <div class="col-12">
-                                <label for="customer-phone" class="form-label">
-                                    Phone or WhatsApp <span aria-hidden="true">*</span>
-                                </label>
-                                <input id="customer-phone"
-                                       name="customer_phone"
-                                       type="tel"
-                                       class="form-control"
-                                       value="{{ form_data.customer_phone }}"
-                                       autocomplete="tel"
-                                       required>
-                                <div class="form-text">
-                                    The provider will use this number to follow up about your booking.
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <section class="card border-0 shadow-sm">
-                    <div class="card-header bg-dark text-white py-3">
-                        <h2 class="h6 fw-bold text-uppercase text-warning mb-0">
-                            <i class="bi bi-calendar-check me-2" aria-hidden="true"></i>
-                            Appointment details
-                        </h2>
-                    </div>
-                    <div class="card-body">
-                        <div class="mb-3">
-                            <label for="booking-slot" class="form-label">
-                                Available time <span aria-hidden="true">*</span>
-                            </label>
-                            <select id="booking-slot"
-                                    name="slot_id"
-                                    class="form-select"
-                                    required
-                                    {% if not slots %}disabled{% endif %}>
-                                <option value="">Select a date and time</option>
-                                {% for slot in slots %}
-                                    <option value="{{ slot.pk }}"
-                                            {% if form_data.slot_id == slot.pk|stringformat:"s" %}selected{% endif %}>
-                                        {{ slot.start_at|date:"D, d M Y" }} ·
-                                        {{ slot.start_at|date:"H:i" }}–{{ slot.end_at|date:"H:i" }}
-                                        ({{ slot.spots_left }} spot{{ slot.spots_left|pluralize }} left)
-                                    </option>
-                                {% endfor %}
-                            </select>
-                            {% if not slots %}
-                                <div class="form-text text-danger">
-                                    No appointment times are currently available. Please check back later.
-                                </div>
-                            {% endif %}
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="booking-seats" class="form-label">Number of people</label>
-                            <input id="booking-seats"
-                                   name="seats"
-                                   type="number"
-                                   class="form-control"
-                                   min="1"
-                                   value="{{ form_data.seats }}"
-                                   required>
-                        </div>
-
-                        <div>
-                            <label for="booking-note" class="form-label">Note for the provider (optional)</label>
-                            <textarea id="booking-note"
-                                      name="customer_note"
-                                      class="form-control"
-                                      rows="3"
-                                      maxlength="2000"
-                                      placeholder="Share any details that will help prepare for your appointment.">{{ form_data.customer_note }}</textarea>
-                        </div>
-                    </div>
-                </section>
+    <!--------------- blog-tittle-section---------------->
+    <section class="blog about-blog">
+        <div class="container">
+            <div class="blog-bradcrum">
+                <span><a href="{% url 'core:home' %}">Home</a></span>
+                <span class="devider">/</span>
+                <span><a href="{% url 'core:service_list' %}">Services</a></span>
+                <span class="devider">/</span>
+                <span><a href="{% url 'core:service_detail' service.store.slug service.slug %}">{{ service.name }}</a></span>
             </div>
-
-            <aside class="col-lg-5">
-                <section class="card border-0 shadow-sm sticky-top" style="top: 90px;">
-                    <div class="card-header bg-dark text-white py-3">
-                        <h2 class="h6 fw-bold text-uppercase text-warning mb-0">Booking summary</h2>
-                    </div>
-                    <div class="card-body">
-                        <p class="fw-bold mb-1">{{ service.name }}</p>
-                        <p class="text-muted small mb-3">
-                            Provided by {{ store.name }}
-                        </p>
-
-                        {% if service.description %}
-                            <p class="small">{{ service.description|truncatewords:24 }}</p>
-                        {% endif %}
-
-                        <hr>
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <span class="fw-semibold">Price per person</span>
-                            <span class="fw-bold">MUR {{ service.starting_price }}</span>
-                        </div>
-                        <p class="form-text mb-3">
-                            This is an estimated service price. Confirm payment arrangements directly with the provider.
-                        </p>
-
-                        <button type="submit"
-                                class="btn btn-spotlight w-100 fw-bold py-2"
-                                {% if not slots %}disabled{% endif %}>
-                            <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>
-                            Confirm booking request
-                        </button>
-                        <a href="{% url 'core:service-detail' service.slug %}"
-                           class="btn btn-outline-secondary w-100 mt-2">
-                            Cancel
-                        </a>
-                    </div>
-                </section>
-            </aside>
+            <div class="blog-heading about-heading">
+                <h1 class="heading">Confirm Your Booking</h1>
+            </div>
         </div>
-    </form>
-</main>
+    </section>
+    <!--------------- blog-tittle-section-end---------------->
+
+    <!--------------- booking-section---------------->
+    <section class="checkout product footer-padding booking-page-enhanced">
+        <div class="container">
+            <div class="checkout-section">
+                {% if form_error %}
+                    <div class="alert alert-danger fs-5 mb-4" role="alert">{{ form_error }}</div>
+                {% endif %}
+
+                {% with active_country=user_country|default:request.user.country|default:"RW" service_store=store|default:service.store %}
+
+                <!-- Cross-Country Warning Banner (Both initial server-side check & live JS update) -->
+                <div id="booking-cross-country-alert"
+                     class="alert alert-warning d-flex align-items-start gap-3 p-4 mb-4 fs-5 shadow-sm"
+                     role="alert"
+                     style="{% if not service_store.country or service_store.country == active_country %}display: none !important;{% endif %}">
+                    <i class="bi bi-exclamation-triangle-fill fs-3 mt-1 flex-shrink-0"></i>
+                    <div>
+                        <strong class="d-block mb-1">Cross-Border Service Warning</strong>
+                        <span id="booking-cross-country-text">
+                            <strong>{{ service_store.name }}</strong> is based in
+                            <strong>{{ service_store.get_country_display|default:service_store.country }}</strong>, which is a different country from your selected location. Please confirm with the provider whether this service can be delivered remotely or if you will be on-site before confirming.
+                        </span>
+                    </div>
+                </div>
+
+                <form method="post" id="service-booking-form">
+                    {% csrf_token %}
+                    <div class="row gy-5">
+
+                        <!-- Left Column: Customer & Appointment Details -->
+                        <div class="col-lg-6">
+                            <div class="checkout-wrapper">
+                                <a href="{% url 'core:service_detail' service.store.slug service.slug %}" class="shop-btn">
+                                    Back to Service Details
+                                </a>
+
+                                <!-- 1. Your Information -->
+                                <div class="account-section billing-section">
+                                    <h5 class="wrapper-heading">1. Your Information</h5>
+                                    <div class="review-form">
+                                        <div class="account-inner-form">
+                                            <div class="review-form-name">
+                                                <label for="customer-name" class="form-label">Full Name*</label>
+                                                <input id="customer-name"
+                                                       type="text"
+                                                       class="form-control form-control-lg"
+                                                       value="{{ default_name }}"
+                                                       readonly>
+                                            </div>
+                                            <div class="review-form-name">
+                                                <label for="customer-email" class="form-label">Email*</label>
+                                                <input id="customer-email"
+                                                       type="email"
+                                                       class="form-control form-control-lg"
+                                                       value="{{ default_email }}"
+                                                       readonly>
+                                            </div>
+                                        </div>
+
+                                        <div class="review-form-name">
+                                            <label for="customer-country" class="form-label">Your Country Scope*</label>
+                                            <select id="customer-country"
+                                                    name="country"
+                                                    class="form-control form-control-lg"
+                                                    required>
+                                                <option value="RW" {% if active_country == "RW" %}selected{% endif %}>
+                                                    Rwanda (RW)
+                                                </option>
+                                                <option value="MU" {% if active_country == "MU" %}selected{% endif %}>
+                                                    Mauritius (MU)
+                                                </option>
+                                            </select>
+                                            <small class="text-muted d-block mt-1">
+                                                Service Provider Country: <strong>{{ service_store.get_country_display|default:service_store.country }}</strong>
+                                            </small>
+                                        </div>
+
+                                        <div class="review-form-name">
+                                            <label for="customer-phone" class="form-label">Phone or WhatsApp*</label>
+                                            <input id="customer-phone"
+                                                   name="customer_phone"
+                                                   type="tel"
+                                                   class="form-control form-control-lg"
+                                                   value="{{ form_data.customer_phone }}"
+                                                   placeholder="{% if active_country == 'MU' %}+230 5*** ****{% else %}+250 7** *** ***{% endif %}"
+                                                   autocomplete="tel"
+                                                   required>
+                                            <small class="text-muted d-block mt-1">
+                                                The provider will use this number to follow up about your booking.
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 2. Appointment Details -->
+                                <div class="account-section billing-section mt-4">
+                                    <h5 class="wrapper-heading">2. Appointment Details</h5>
+                                    <div class="review-form">
+                                        <div class="review-form-name">
+                                            <label for="booking-slot" class="form-label">Available Time*</label>
+                                            <select id="booking-slot"
+                                                    name="slot_id"
+                                                    class="form-control form-control-lg"
+                                                    required
+                                                    {% if not slots %}disabled{% endif %}>
+                                                <option value="">Select a date and time</option>
+                                                {% for slot in slots %}
+                                                    <option value="{{ slot.pk }}"
+                                                            {% if form_data.slot_id == slot.pk|stringformat:"s" %}selected{% endif %}>
+                                                        {{ slot.start_at|date:"D, d M Y" }} ·
+                                                        {{ slot.start_at|date:"H:i" }}–{{ slot.end_at|date:"H:i" }}
+                                                        ({{ slot.spots_left }} spot{{ slot.spots_left|pluralize }} left)
+                                                    </option>
+                                                {% endfor %}
+                                            </select>
+                                            {% if not slots %}
+                                                <small class="text-danger d-block mt-1">
+                                                    No appointment times are currently available. Please check back later.
+                                                </small>
+                                            {% endif %}
+                                        </div>
+
+                                        <div class="review-form-name">
+                                            <label for="booking-seats" class="form-label">Number of People*</label>
+                                            <input id="booking-seats"
+                                                   name="seats"
+                                                   type="number"
+                                                   class="form-control form-control-lg"
+                                                   min="1"
+                                                   value="{{ form_data.seats|default:1 }}"
+                                                   required>
+                                        </div>
+
+                                        <div class="review-form-name">
+                                            <label for="booking-note" class="form-label">Note for the Provider (Optional)</label>
+                                            <textarea id="booking-note"
+                                                      name="customer_note"
+                                                      class="form-control form-control-lg"
+                                                      rows="3"
+                                                      maxlength="2000"
+                                                      placeholder="Share any details that will help prepare for your appointment.">{{ form_data.customer_note }}</textarea>
+                                        </div>
+
+                                        <!-- Explicit Cross-Country Confirmation Checkbox (shown only on country mismatch) -->
+                                        <div id="cross-country-confirm-box"
+                                             class="review-form-name checkbox p-3 rounded border border-warning bg-warning-subtle mt-3"
+                                             style="{% if not service_store.country or service_store.country == active_country %}display: none;{% endif %}">
+                                            <div class="checkbox-item d-flex align-items-start gap-2">
+                                                <input type="checkbox"
+                                                       id="confirm-cross-country"
+                                                       name="confirm_cross_country"
+                                                       class="form-check-input mt-1"
+                                                       {% if service_store.country and service_store.country != active_country %}required{% endif %}>
+                                                <label for="confirm-cross-country" class="form-label mb-0">
+                                                    I understand this service provider is located in
+                                                    <strong>{{ service_store.get_country_display|default:service_store.country }}</strong> (a different country) and have verified availability.
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Booking Summary -->
+                        <div class="col-lg-6">
+                            <div class="checkout-wrapper">
+                                <span class="shop-btn">
+                                    {{ service_store.name }} · {{ service_store.get_country_display|default:service_store.country }}
+                                </span>
+
+                                <div class="account-section billing-section">
+                                    <h5 class="wrapper-heading">Booking Summary</h5>
+                                    <div class="order-summery">
+                                        <div class="subtotal product-total">
+                                            <h5 class="wrapper-heading">SERVICE</h5>
+                                            <h5 class="wrapper-heading">RATE</h5>
+                                        </div>
+                                        <hr>
+
+                                        <div class="subtotal product-total">
+                                            <ul class="product-list">
+                                                <li>
+                                                    <div class="product-info">
+                                                        <h5 class="wrapper-heading">{{ service.name }}</h5>
+                                                        <p class="paragraph">
+                                                            Provided by {{ service_store.name }}
+                                                            <span class="badge bg-light text-dark border ms-1">
+                                                                {{ service_store.get_country_display|default:service_store.country }}
+                                                            </span>
+                                                        </p>
+                                                        {% if service.description %}
+                                                            <p class="paragraph mt-1">{{ service.description|truncatewords:24 }}</p>
+                                                        {% endif %}
+                                                    </div>
+                                                    <div class="price">
+                                                        <h5 class="wrapper-heading">
+                                                            {{ service.currency|default:"MUR" }} {{ service.starting_price }}
+                                                        </h5>
+                                                    </div>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                        <hr>
+
+                                        <div class="subtotal product-total">
+                                            <h5 class="wrapper-heading">PRICE PER PERSON</h5>
+                                            <h5 class="wrapper-heading">{{ service.currency|default:"MUR" }} {{ service.starting_price }}</h5>
+                                        </div>
+
+                                        <div class="subtotal product-total">
+                                            <ul class="product-list">
+                                                <li>
+                                                    <div class="product-info">
+                                                        <p class="paragraph">PEOPLE / SEATS</p>
+                                                        <h5 class="wrapper-heading">Selected Guests</h5>
+                                                    </div>
+                                                    <div class="price">
+                                                        <h5 class="wrapper-heading" id="summary-seats-display">
+                                                            × {{ form_data.seats|default:1 }}
+                                                        </h5>
+                                                    </div>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                        <hr>
+
+                                        <div class="subtotal total">
+                                            <h5 class="wrapper-heading">ESTIMATED TOTAL</h5>
+                                            <h5 class="wrapper-heading price" id="summary-total-display">
+                                                {{ service.currency|default:"MUR" }} {{ service.starting_price }}
+                                            </h5>
+                                        </div>
+
+                                        <div class="subtotal payment-type">
+                                            <div class="checkbox-item">
+                                                <div class="bank">
+                                                    <h5 class="wrapper-heading">Direct Provider Settlement</h5>
+                                                    <p class="paragraph">
+                                                        This is an estimated service price. Confirm final payment arrangements directly with
+                                                        <span class="inner-text">{{ service_store.name }}</span>.
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <button type="submit"
+                                                class="shop-btn border-0 w-100 text-center"
+                                                {% if not slots %}disabled{% endif %}>
+                                            Confirm Booking Request
+                                        </button>
+
+                                        <div class="text-center mt-3">
+                                            <a href="{% url 'core:service_detail' service.store.slug service.slug %}"
+                                               class="text-decoration-underline text-muted">
+                                                Cancel and Return to Service
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </form>
+                {% endwith %}
+            </div>
+        </div>
+    </section>
+    <!--------------- booking-section-end---------------->
+
+    <style>
+        .booking-page-enhanced .wrapper-heading {
+            font-size: 1.85rem;
+        }
+        .booking-page-enhanced .form-label {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.6rem;
+        }
+        .booking-page-enhanced .form-control {
+            font-size: 1.55rem !important;
+            padding: 1.1rem 1.4rem !important;
+            height: auto !important;
+            border-radius: 0.6rem;
+        }
+        .booking-page-enhanced select.form-control {
+            appearance: auto;
+        }
+        .booking-page-enhanced .paragraph,
+        .booking-page-enhanced small,
+        .booking-page-enhanced a {
+            font-size: 1.4rem;
+        }
+        .booking-page-enhanced .shop-btn {
+            font-size: 1.55rem;
+            padding: 1.2rem 2rem;
+        }
+    </style>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const seatsInput = document.getElementById("booking-seats");
+        const seatsDisplay = document.getElementById("summary-seats-display");
+        const totalDisplay = document.getElementById("summary-total-display");
+        const unitPrice = parseFloat("{{ service.starting_price|default:0 }}") || 0;
+        const currency = "{{ service.currency|default:'MUR' }}";
+
+        function updateEstimatedTotal() {
+            const seats = Math.max(1, parseInt(seatsInput.value, 10) || 1);
+            if (seatsDisplay) seatsDisplay.textContent = `× ${seats}`;
+            if (totalDisplay) {
+                const total = (unitPrice * seats).toFixed(2);
+                totalDisplay.textContent = `${currency} ${total}`;
+            }
+        }
+
+        if (seatsInput) {
+            updateEstimatedTotal();
+            seatsInput.addEventListener("input", updateEstimatedTotal);
+        }
+
+        // Cross-country warning & acknowledgment toggle
+        const countrySelect = document.getElementById("customer-country");
+        const phoneInput = document.getElementById("customer-phone");
+        const crossCountryAlert = document.getElementById("booking-cross-country-alert");
+        const crossCountryText = document.getElementById("booking-cross-country-text");
+        const confirmBox = document.getElementById("cross-country-confirm-box");
+        const confirmCheckbox = document.getElementById("confirm-cross-country");
+
+        const storeCountry = "{{ store.country|default:service.store.country }}";
+        const storeCountryName = "{{ store.get_country_display|default:service.store.get_country_display|default:store.country }}";
+        const storeName = "{{ store.name|default:service.store.name|escapejs }}";
+
+        function checkCountryMismatch() {
+            if (!countrySelect) return;
+            const selectedCountry = countrySelect.value;
+            const isMauritius = selectedCountry === "MU";
+
+            if (phoneInput) {
+                phoneInput.placeholder = isMauritius ? "+230 5*** ****" : "+250 7** *** ***";
+            }
+
+            const isMismatch = storeCountry && storeCountry !== selectedCountry;
+            const userCountryLabel = selectedCountry === "MU" ? "Mauritius" : "Rwanda";
+
+            if (crossCountryAlert && crossCountryText) {
+                if (isMismatch) {
+                    crossCountryAlert.style.setProperty("display", "flex", "important");
+                    crossCountryText.innerHTML =
+                        `<strong>${storeName}</strong> is based in <strong>${storeCountryName}</strong>, which differs from your selected country (<strong>${userCountryLabel}</strong>). Please confirm with the provider whether this service can be delivered remotely or if you will be on-site before confirming.`;
+                } else {
+                    crossCountryAlert.style.setProperty("display", "none", "important");
+                }
+            }
+
+            if (confirmBox && confirmCheckbox) {
+                confirmBox.style.display = isMismatch ? "block" : "none";
+                confirmCheckbox.required = isMismatch;
+                if (!isMismatch) confirmCheckbox.checked = false;
+            }
+        }
+
+        if (countrySelect) {
+            checkCountryMismatch();
+            countrySelect.addEventListener("change", checkCountryMismatch);
+        }
+    });
+</script>
 {% endblock %}

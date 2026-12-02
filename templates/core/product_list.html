@@ -83,7 +83,9 @@
                                         </div>
 
                                         <div class="product-info">
-
+                                            <span class="badge bg-dark text-white text-uppercase">
+                                                {{ product.store.get_country_display }}
+                                            </span>
                                             <div class="ratings">
                                                 <!-- Add dynamic ratings here if your model supports them -->
                                             </div>
@@ -95,7 +97,7 @@
 
                                                 <div class="price">
                                                     <span class="new-price">
-                                                        {{ product.price }}
+                                                        {{ product.price }} {{ product.currency|default:'MUR' }}
                                                     </span>
                                                 </div>
                                             </div>
@@ -104,7 +106,6 @@
 
                                         <div class="product-cart-btn">
                                             <a href="{% url 'transactions:add_to_cart' product.pk %}" class="product-btn">Add to cart</a>
-                                            <a href="{% url 'core:product_detail' product.slug %}" class="product-btn">View Product</a>
                                         </div>
 
                                     </div>

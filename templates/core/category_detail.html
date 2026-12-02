@@ -172,11 +172,14 @@
                                                     <span class="badge bg-dark text-white text-uppercase">
                                                         {{ item.store.get_country_display }}
                                                     </span>
+                                                    {% if not item.is_available or not item.store.is_accepting_orders %}
+                                                        <span class="badge bg-danger text-white">Not Available</span>
+                                                    {% endif %}
                                                 </div>
 
                                                 <div class="product-description">
                                                     {% if item.listing_kind == 'service' %}
-                                                        <a href="{% url 'core:service_detail' item.slug %}" class="product-details">
+                                                        <a href="{% url 'core:service_detail' item.store.slug item.slug %}" class="product-details">
                                                             {{ item.name }}
                                                         </a>
                                                     {% else %}
@@ -187,7 +190,7 @@
 
                                                     <div class="price">
                                                         <span class="new-price">
-                                                            {{ item.currency|default:'MUR' }} {{ item.price }}
+                                                            {{ item.store.currency|default:'MUR' }} {% if item.listing_kind == 'service' %}{{ item.starting_price }}{% else %}{{ item.price }}{% endif %}
                                                         </span>
                                                     </div>
                                                 </div>
@@ -196,7 +199,7 @@
 
                                         <div class="product-cart-btn d-flex flex-wrap gap-2 mt-3">
                                             {% if item.listing_kind == 'service' %}
-                                                <a href="{% url 'core:book_service' item.slug %}" class="product-btn flex-grow-1 text-center">Book Service</a>
+                                                <a href="{% url 'transactions:create-booking' item.store.slug item.slug %}" class="product-btn flex-grow-1 text-center {% if not item.is_available or not item.store.is_accepting_orders %}disabled{% endif %}">Book Service</a>
                                             {% else %}
                                                 <a href="{% url 'transactions:add_to_cart' item.pk %}" class="product-btn flex-grow-1 text-center">Add to cart</a>
                                             {% endif %}

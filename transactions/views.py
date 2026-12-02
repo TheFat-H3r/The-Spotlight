@@ -694,8 +694,9 @@ def create_booking(request, store_slug, service_slug):
         slug=store_slug,
         status=Store.Status.ACTIVE,
     ).first()
-    if not store or not store.accepts_bookings:
-        return redirect("stores-home")
+    if not store or not store.accepts_bookings or not store.is_accepting_orders:
+        messages.error(request, "The requested store is not accepting bookings.")
+        return redirect("core:service_list")
 
     service = Service.objects.filter(
         slug=service_slug,
@@ -703,7 +704,8 @@ def create_booking(request, store_slug, service_slug):
         is_available=True,
     ).first()
     if not service:
-        return redirect("stores-home")
+        messages.error(request, "The requested service is not available.")
+        return redirect("core:store_detail", slug=store.slug)
 
     slots = AvailabilitySlot.objects.all().filter(
         service=service,
