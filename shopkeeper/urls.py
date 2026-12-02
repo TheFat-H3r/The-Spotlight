@@ -93,5 +93,5 @@ urlpatterns = [
     # Reviews
     path("reviews/", views.reviews_list, name="reviews"),
     path("reviews/<int:pk>/reply/", views.review_reply, name="review_reply"),
-    path("support/", views.help_support, name="support"),
+    path("support/", views.seller_submit_complaint, name="support"),
 ]

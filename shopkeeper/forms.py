@@ -4,8 +4,9 @@ from django import forms
 from django.utils import timezone
 from django.utils.text import slugify
 from marketing.models import Advertisement, Announcement
-from stores.models import BusinessType, Category, Product, Service, Store
-from transactions.models import AvailabilitySlot
+from operations.models import Complaint
+from stores.models import BusinessType, Category, Product, Review, Service, Store
+from transactions.models import AvailabilitySlot, Booking, Order
 
 
 DAYS_OF_WEEK = [
@@ -739,3 +740,243 @@ class AnnouncementForm(forms.ModelForm):
         if start_date and end_date and end_date <= start_date:
             self.add_error("end_date", "Expiration date & time must be after the start date & time.")
         return cleaned
+
+class ComplaintForm(forms.ModelForm):
+    """Public form for logged-in customers and anonymous visitors."""
+
+    guest_name = forms.CharField(
+        max_length=120,
+        required=False,
+        widget=forms.TextInput(
+            attrs={"class": "form-control", "placeholder": "Your Full Name"}
+        ),
+    )
+    guest_email = forms.EmailField(
+        required=False,
+        widget=forms.EmailInput(
+            attrs={"class": "form-control", "placeholder": "user@gmail.com"}
+        ),
+    )
+    store = forms.ModelChoiceField(
+        queryset=Store.objects.all(),
+        required=False,
+        empty_label="Select a store (optional)",
+        widget=forms.Select(attrs={"class": "form-control"}),
+    )
+
+    class Meta:
+        model = Complaint
+        fields = [
+            "category",
+            "priority",
+            "store",
+            "order",
+            "booking",
+            "review",
+            "subject",
+            "description",
+            "evidence",
+        ]
+        widgets = {
+            "category": forms.Select(attrs={"class": "form-control"}),
+            "priority": forms.Select(attrs={"class": "form-control"}),
+            "order": forms.HiddenInput(),
+            "booking": forms.HiddenInput(),
+            "review": forms.HiddenInput(),
+            "subject": forms.TextInput(
+                attrs={"class": "form-control", "placeholder": "Brief summary of the issue"}
+            ),
+            "description": forms.Textarea(
+                attrs={
+                    "class": "form-control",
+                    "rows": 4,
+                    "placeholder": "Describe what happened in detail...",
+                }
+            ),
+            "evidence": forms.ClearableFileInput(
+                attrs={"class": "form-control", "accept": "image/*,.pdf"}
+            ),
+        }
+
+    def __init__(self, *args, store=None, user=None, **kwargs):
+        self.store = store
+        self.user = user
+        super().__init__(*args, **kwargs)
+
+        business_type = getattr(self.store, "business_type", "products")
+
+        # Filter categories relevant to the store's business_type
+        excluded = {Complaint.Category.STORE_CONDUCT}
+        if business_type == "service":
+            excluded.add(Complaint.Category.ORDER_ISSUE)
+        else:
+            excluded.add(Complaint.Category.BOOKING_ISSUE)
+
+        self.fields["category"].choices = [ # type: ignore
+            choice for choice in Complaint.Category.choices if choice[0] not in excluded
+        ]
+
+        # Only query the transaction table matching this store's business_type
+        if self.store is not None:
+            if business_type == "service":
+                self.fields["order"].queryset = Order.objects.none() # type: ignore
+                self.fields["booking"].queryset = ( # type: ignore
+                    Booking.objects.filter(service__store=self.store)
+                    .select_related("service")
+                    .order_by("-created_at")[:100]
+                )
+            else:
+                self.fields["booking"].queryset = Booking.objects.none() # type: ignore
+                self.fields["order"].queryset = ( # type: ignore
+                    Order.objects.filter(store=self.store).order_by("-created_at")[:100]
+                )
+
+            self.fields["review"].queryset = ( # type: ignore
+                Review.objects.filter(store=self.store).order_by("-created_at")[:100]
+            )
+        else:
+            self.fields["order"].queryset = Order.objects.none() # type: ignore
+            self.fields["booking"].queryset = Booking.objects.none() # type: ignore
+            self.fields["review"].queryset = Review.objects.none() # type: ignore
+
+        self.fields["order"].required = False
+        self.fields["booking"].required = False
+        self.fields["review"].required = False
+        self.fields["order"].empty_label = "— None —" # type: ignore
+        self.fields["booking"].empty_label = "— None —" # type: ignore
+        self.fields["review"].empty_label = "— None —" # type: ignore
+
+    def clean(self):
+        cleaned_data = super().clean()
+        assert cleaned_data is not None
+        store = cleaned_data.get("store")
+        order = cleaned_data.get("order")
+        booking = cleaned_data.get("booking")
+        review = cleaned_data.get("review")
+
+        # Auto-infer store from linked entity if not explicitly selected
+        if not store:
+            if order and getattr(order, "store", None):
+                cleaned_data["store"] = order.store
+            elif booking and getattr(getattr(booking, "service", None), "store", None):
+                cleaned_data["store"] = booking.service.store
+            elif review and getattr(review, "store", None):
+                cleaned_data["store"] = review.store
+
+        return cleaned_data
+
+    def save(self, commit=True):
+        complaint = super().save(commit=False)
+
+        if self.user and self.user.is_authenticated:
+            complaint.reporter = self.user
+        else:
+            complaint.reporter = None
+            guest_name = self.cleaned_data.get("guest_name", "").strip()
+            guest_email = self.cleaned_data.get("guest_email", "").strip()
+            contact_header = f"[Guest Submission — {guest_name} <{guest_email}>]\n\n"
+            complaint.description = contact_header + complaint.description
+
+        if commit:
+            complaint.save()
+        return complaint
+
+
+class SellerComplaintForm(forms.ModelForm):
+    """Store dashboard form scoped strictly to the seller's active store."""
+
+    SELLER_CATEGORIES = [
+        choice
+        for choice in Complaint.Category.choices
+        if choice[0] != Complaint.Category.STORE_CONDUCT
+    ]
+
+    category = forms.ChoiceField(
+        choices=SELLER_CATEGORIES,
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+
+    class Meta:
+        model = Complaint
+        fields = [
+            "category",
+            "priority",
+            "order",
+            "booking",
+            "review",
+            "subject",
+            "description",
+            "evidence",
+        ]
+        widgets = {
+            "priority": forms.Select(attrs={"class": "form-select"}),
+            "order": forms.Select(attrs={"class": "form-select"}),
+            "booking": forms.Select(attrs={"class": "form-select"}),
+            "review": forms.Select(attrs={"class": "form-select"}),
+            "subject": forms.TextInput(
+                attrs={
+                    "class": "form-control",
+                    "placeholder": "e.g., Abusive review on Order #1042 or Payout discrepancy",
+                }
+            ),
+            "description": forms.Textarea(
+                attrs={
+                    "class": "form-control",
+                    "rows": 4,
+                    "placeholder": "Provide details, timelines, or relevant reference numbers...",
+                }
+            ),
+            "evidence": forms.ClearableFileInput(
+                attrs={"class": "form-control", "accept": "image/*,.pdf"}
+            ),
+        }
+
+    def __init__(self, *args, store=None, user=None, **kwargs):
+        self.store = store
+        self.user = user
+        super().__init__(*args, **kwargs)
+
+        if self.store is not None:
+            self.fields["order"].queryset = ( # type: ignore
+                Order.objects.filter(store=self.store).order_by("-created_at")[:100]
+            )
+            self.fields["booking"].queryset = ( # type: ignore
+                Booking.objects.filter(service__store=self.store)
+                .select_related("service")
+                .order_by("-created_at")[:100]
+            )
+            self.fields["review"].queryset = ( # type: ignore
+                Review.objects.filter(store=self.store).order_by("-created_at")[:100]
+            )
+        else:
+            self.fields["order"].queryset = Order.objects.none() # type: ignore
+            self.fields["booking"].queryset = Booking.objects.none() # type: ignore
+            self.fields["review"].queryset = Review.objects.none() # type: ignore
+
+        self.fields["order"].required = False
+        self.fields["booking"].required = False
+        self.fields["review"].required = False
+        self.fields["order"].empty_label = "— None —" # type: ignore
+        self.fields["booking"].empty_label = "— None —" # type: ignore
+        self.fields["review"].empty_label = "— None —" # type: ignore
+
+    def clean(self):
+        cleaned_data = super().clean()
+        category = cleaned_data.get("category") # type: ignore
+        review = cleaned_data.get("review") # type: ignore
+
+        if category == Complaint.Category.REVIEW_ABUSE and not review:
+            self.add_error(
+                "review",
+                "Please select the review you are reporting for abuse.",
+            )
+
+        return cleaned_data
+
+    def save(self, commit=True):
+        complaint = super().save(commit=False)
+        complaint.reporter = self.user
+        complaint.store = self.store
+        if commit:
+            complaint.save()
+        return complaint

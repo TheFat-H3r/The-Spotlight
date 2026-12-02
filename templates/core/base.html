@@ -320,7 +320,7 @@
                                 <li><a href="{% url 'core:store_list' %}"><span class="list-text">Stores</span></a></li>
                                 <li><a href="{% url 'core:product_list' %}"><span class="list-text">Products</span></a></li>
                                 <li><a href="{% url 'core:service_list' %}"><span class="list-text">Services</span></a></li>
-                                <li><a href="{% url 'core:faq' %}"><span class="list-text">Support</span></a></li>
+                                <li><a href="{% url 'core:support' %}"><span class="list-text">Support</span></a></li>
                                 <li><a href="{% url 'core:contact' %}"><span class="list-text">Contact</span></a></li>
                                 <li><a href="{% url 'core:about' %}"><span class="list-text">About</span></a></li>
                                 {% if not request.user.is_authenticated %}
@@ -571,7 +571,7 @@
                     <li><a href="{% url 'core:store_list' %}" class="fw-semibold text-decoration-none d-block py-1">Stores</a></li>
                     <li><a href="{% url 'core:product_list' %}" class="fw-semibold text-decoration-none d-block py-1">Products</a></li>
                     <li><a href="{% url 'core:service_list' %}" class="fw-semibold text-decoration-none d-block py-1">Services</a></li>
-                    <li><a href="{% url 'core:faq' %}" class="fw-semibold text-decoration-none d-block py-1">Support</a></li>
+                    <li><a href="{% url 'core:support' %}" class="fw-semibold text-decoration-none d-block py-1">Support</a></li>
                     <li><a href="{% url 'core:contact' %}" class="fw-semibold text-decoration-none d-block py-1">Contact</a></li>
                     <li><a href="{% url 'core:about' %}" class="fw-semibold text-decoration-none d-block py-1">About</a></li>
                     {% if not request.user.is_authenticated %}
@@ -672,6 +672,18 @@
         </div>
     </header>
     <!--------------- header-section-end --------------->
+
+    <!--------------- message-section --------------->
+    {% if messages %}
+        <div class="container mt-3">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
 
     {% block content %}
 

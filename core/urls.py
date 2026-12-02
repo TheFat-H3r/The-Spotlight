@@ -1,5 +1,5 @@
 from .views import (
-    category_items_view, home, about, contact, faq, privacy, report, terms,
+    category_items_view, home, about, contact, faq, privacy, report, submit_complaint, terms,
     product_list, product_detail,
     service_list, service_detail, store_list, store_detail, flash_sale
 )
@@ -14,7 +14,7 @@ urlpatterns = [
     path('', home, name='home'),
     path('about/', about, name='about'),
     path('contact/', contact, name='contact'),
-    path('support/', contact, name='support'),
+    path('support/', submit_complaint, name='support'),
     path('faq/', faq, name='faq'),
     path('report/<slug:slug>/<slug:store>', report, name='report'),
     path('privacy-policy/', privacy, name='privacy'),

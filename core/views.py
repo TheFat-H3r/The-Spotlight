@@ -1,10 +1,15 @@
 from itertools import chain
 from operator import attrgetter
 
+from django.contrib import messages
 from django.core.paginator import Paginator
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from core.forms import ComplaintForm
 from marketing.models import Advertisement, Announcement, OneTimeOffer
+from operations.models import AdminNotification, Complaint
 from stores.models import BusinessType, Category, Product, Review, Service, Store
+from transactions.models import Booking, Order
 
 
 # --- Main & Static Pages ---
@@ -43,6 +48,89 @@ def about(request):
 
 def contact(request):
     return render(request, 'core/contact.html')
+
+def submit_complaint(request):
+    # Optional pre-fill from query params (e.g., "Report Order" or "Report Store" button)
+    initial = {}
+    linked_context = {}
+
+    store_id = request.GET.get("store")
+    order_id = request.GET.get("order")
+    booking_id = request.GET.get("booking")
+    review_id = request.GET.get("review")
+
+    if store_id and store_id.isdigit():
+        store = Store.objects.filter(pk=store_id).first()
+        if store:
+            initial["store"] = store
+            linked_context["store"] = store
+
+    if order_id and order_id.isdigit() and request.user.is_authenticated:
+        order = Order.objects.filter(pk=order_id, user=request.user).first()
+        if order:
+            initial["order"] = order
+            initial["category"] = Complaint.Category.ORDER_ISSUE
+            linked_context["order"] = order
+
+    if booking_id and booking_id.isdigit() and request.user.is_authenticated:
+        booking = Booking.objects.filter(pk=booking_id, user=request.user).first()
+        if booking:
+            initial["booking"] = booking
+            initial["category"] = Complaint.Category.BOOKING_ISSUE
+            linked_context["booking"] = booking
+
+    if review_id and review_id.isdigit():
+        review = Review.objects.filter(pk=review_id).first()
+        if review:
+            initial["review"] = review
+            initial["category"] = Complaint.Category.REVIEW_ABUSE
+            linked_context["review"] = review
+
+    if request.method == "POST":
+        form = ComplaintForm(request.POST, request.FILES, user=request.user)
+        if form.is_valid():
+            complaint = form.save()
+
+            # Trigger operations-wide AdminNotification
+            level = (
+                AdminNotification.Level.DANGER
+                if complaint.priority == Complaint.Priority.URGENT
+                else AdminNotification.Level.WARNING
+            )
+            reporter_label = (
+                request.user.get_full_name() or request.user.email
+                if request.user.is_authenticated
+                else "Guest User"
+            )
+            AdminNotification.objects.create(
+                category=AdminNotification.Category.COMPLAINT,
+                level=level,
+                title=f"New Complaint {complaint.reference}: {complaint.subject[:100]}",
+                message=f"Submitted by {reporter_label} ({complaint.get_category_display()}).",
+                action_url=f"/admin/operations/complaint/{complaint.pk}/change/",
+            )
+
+            # Store reference in session to show confirmation banner on redirect
+            request.session["last_complaint_ref"] = complaint.reference
+            messages.success(
+                request,
+                f"Your complaint has been logged under reference {complaint.reference}.",
+            )
+            return redirect(reverse("core:home"))
+    else:
+        form = ComplaintForm(initial=initial, user=request.user)
+
+    submitted_ref = request.session.pop("last_complaint_ref", None)
+
+    return render(
+        request,
+        "core/support.html",
+        {
+            "form": form,
+            "linked_context": linked_context,
+            "submitted_ref": submitted_ref,
+        },
+    )
 
 def faq(request):
     return render(request, 'core/faq.html')

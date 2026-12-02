@@ -4,6 +4,7 @@ from datetime import datetime, time, timedelta
 import json
 from django.apps import apps
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db.models.functions import TruncDate, TruncMonth
 from django.forms import ValidationError
@@ -13,12 +14,14 @@ from django.contrib import messages
 from django.db.models import F, Avg, Count, Q, DecimalField, ExpressionWrapper, Sum
 
 from django.template.loader import render_to_string
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from marketing.models import Advertisement, Announcement
+from operations.models import AdminNotification, Complaint
 from shopkeeper.context_processors import _resolve_business_mode
-from shopkeeper.forms import DAYS_OF_WEEK, StoreProfileForm, StoreSettingsForm, VerificationComplaintForm, ProductForm, AvailabilitySlotForm, BulkSlotGeneratorForm, ServiceForm, AdvertisementForm, AnnouncementForm
+from shopkeeper.forms import DAYS_OF_WEEK, SellerComplaintForm, StoreProfileForm, StoreSettingsForm, VerificationComplaintForm, ProductForm, AvailabilitySlotForm, BulkSlotGeneratorForm, ServiceForm, AdvertisementForm, AnnouncementForm
 from stores.models import Category, Product, Review, Service, Store
 from transactions.models import AvailabilitySlot, Booking, Order, VendorNotification
 
@@ -47,6 +50,18 @@ def _get_vendor_store(
         return None, redirect("shopkeeper:store_profile")
 
     return store, None
+
+def _get_seller_store(request):
+    """
+    Resolve the authenticated seller's store.
+    Adapt this to match your store ownership / active-store session pattern.
+    """
+    if hasattr(request, "store") and request.store is not None:
+        return request.store
+    store = Store.objects.filter(owner=request.user).first()
+    if not store:
+        raise PermissionDenied("You do not have an active store dashboard.")
+    return store
 
 def _require_product_store(request: HttpRequest) -> tuple[Store | None, HttpResponse | None]:
     """
@@ -2965,8 +2980,75 @@ def review_reply(request, pk):
     return redirect("shopkeeper:reviews")
 
 @login_required
-def help_support(request):
+def seller_submit_complaint(request):
+    store = _get_seller_store(request)
+
+    # Optional pre-fill from dashboard action links (e.g., ?review=12 or ?order=88)
+    initial = {}
+    if request.GET.get("review", "").isdigit():
+        initial["review"] = int(request.GET["review"])
+        initial["category"] = Complaint.Category.REVIEW_ABUSE
+    elif request.GET.get("order", "").isdigit():
+        initial["order"] = int(request.GET["order"])
+        initial["category"] = Complaint.Category.ORDER_ISSUE
+    elif request.GET.get("booking", "").isdigit():
+        initial["booking"] = int(request.GET["booking"])
+        initial["category"] = Complaint.Category.BOOKING_ISSUE
+
     if request.method == "POST":
-        messages.success(request, "Support ticket submitted.")
-        return redirect("shopkeeper:support")
-    return render(request, "shopkeeper/communication/support.html", {"page_title": "Help & Support"})
+        form = SellerComplaintForm(
+            request.POST, request.FILES, store=store, user=request.user
+        )
+        if form.is_valid():
+            complaint = form.save()
+
+            level = (
+                AdminNotification.Level.DANGER
+                if complaint.priority == Complaint.Priority.URGENT
+                else AdminNotification.Level.WARNING
+            )
+            AdminNotification.objects.create(
+                category=AdminNotification.Category.COMPLAINT,
+                level=level,
+                title=f"[Vendor: {store.name}] {complaint.reference} — {complaint.subject[:80]}", # type: ignore
+                message=(
+                    f"Store '{store.name}' submitted a {complaint.get_category_display()} " # type: ignore
+                    f"ticket (Priority: {complaint.get_priority_display()})."
+                ),
+                action_url=f"/admin/operations/complaint/{complaint.pk}/change/",
+            )
+
+            messages.success(
+                request,
+                f"Support ticket {complaint.reference} has been logged. Our operations team will review it shortly.",
+            )
+            return redirect(reverse("shopkeeper:support"))
+    else:
+        form = SellerComplaintForm(initial=initial, store=store, user=request.user)
+
+    tickets = (
+        Complaint.objects.filter(
+            Q(store=store) | Q(reporter=request.user)
+        )
+        .select_related("order", "booking", "review")
+        .order_by("-created_at")
+    )
+
+    status_counts = tickets.aggregate(
+        open=Count("id", filter=Q(status=Complaint.Status.OPEN)),
+        in_progress=Count("id", filter=Q(status=Complaint.Status.IN_PROGRESS)),
+        resolved=Count("id", filter=Q(status=Complaint.Status.RESOLVED)),
+        dismissed=Count("id", filter=Q(status=Complaint.Status.DISMISSED)),
+    )
+
+    return render(
+        request,
+        "shopkeeper/communication/support.html",
+        {
+            "page_title": "Log a Complaint / Support Ticket",
+            "store": store,
+            "form": form,
+            "tickets": tickets,
+            "status_counts": status_counts,
+        },
+    )
