@@ -83,7 +83,10 @@ urlpatterns = [
 
     # Financial Management
     path("finance/earnings/", views.earnings_overview, name="earnings_overview"),
+    path("finance/earnings/download/", views.download_earnings_report, name="download_earnings_report"),
     path("finance/payouts/", views.payout_history, name="payout_history"),
+    path("finance/payouts/<int:payout_id>/statement/", views.download_payout_statement, name="download_payout_statement"),
+
     path("subscriptions/my-plan/", views.my_subscription, name="my_subscription"),
     path("subscriptions/plans/", views.available_plans, name="available_plans"),
     path("subscriptions/billing/", views.billing_history, name="billing_history"),

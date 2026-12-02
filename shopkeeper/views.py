@@ -19,7 +19,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from marketing.models import Advertisement, Announcement
-from operations.models import AdminNotification, Complaint
+from operations.models import AdminNotification, CommissionPlan, Complaint, Payout, StoreSubscription
 from shopkeeper.context_processors import _resolve_business_mode
 from shopkeeper.forms import DAYS_OF_WEEK, SellerComplaintForm, StoreProfileForm, StoreSettingsForm, VerificationComplaintForm, ProductForm, AvailabilitySlotForm, BulkSlotGeneratorForm, ServiceForm, AdvertisementForm, AnnouncementForm
 from stores.models import Category, Product, Review, Service, Store
@@ -371,13 +371,194 @@ def home(request):
 # --- OVERVIEW & NOTIFICATIONS ---
 @login_required
 def analytics_reports(request):
-    context = {
-        "page_title": "Analytics & Reports",
-        "total_revenue": "12,450.00",
-        "total_orders_or_bookings": 148,
-        "conversion_rate": "4.2%",
-    }
-    return render(request, "shopkeeper/analytics.html", context)
+    store = _get_seller_store(request)
+    is_service = getattr(store, "business_type", "products") == "service"
+
+    # 1. Resolve date range from ?period=7d|30d|year
+    period = request.GET.get("period", "30d")
+    now = timezone.now()
+
+    if period == "7d":
+        start_date = now - timedelta(days=7)
+        period_label = "Last 7 Days"
+        trunc_fn = TruncDate
+        date_fmt = "%b %d"
+    elif period == "year":
+        start_date = now.replace(month=1, day=1, hour=0, minute=0, second=0, microsecond=0)
+        period_label = "This Year"
+        trunc_fn = TruncMonth
+        date_fmt = "%b %Y"
+    else:
+        period = "30d"
+        start_date = now - timedelta(days=30)
+        period_label = "Last 30 Days"
+        trunc_fn = TruncDate
+        date_fmt = "%b %d"
+
+    # 2. Query metrics, trend data, and top items based on store.business_type
+    top_items_list = []
+
+    if is_service:
+        qs = Booking.objects.filter(service__store=store, created_at__gte=start_date)
+        completed_qs = qs.filter(status="completed")
+
+        aggregates = qs.aggregate(
+            total_count=Count("id"),
+            completed_count=Count("id", filter=Q(status="completed")),
+            cancelled_count=Count("id", filter=Q(status="cancelled")),
+            revenue=Sum("total_price", filter=Q(status="completed")),
+        )
+
+        trend_rows = (
+            completed_qs.annotate(bucket=trunc_fn("created_at"))
+            .values("bucket")
+            .annotate(revenue=Sum("total_price"), count=Count("id"))
+            .order_by("bucket")
+        )
+
+        top_items = (
+            completed_qs.values("service__name")
+            .annotate(units=Count("id"), revenue=Sum("total_price"))
+            .order_by("-revenue")[:5]
+        )
+        top_items_list = [
+            {
+                "name": row["service__name"] or "Unnamed Service",
+                "units": row["units"] or 0,
+                "revenue": row["revenue"] or Decimal("0.00"),
+            }
+            for row in top_items
+        ]
+    else:
+        qs = Order.objects.filter(store=store, created_at__gte=start_date)
+        completed_qs = qs.filter(status="completed")
+
+        aggregates = qs.aggregate(
+            total_count=Count("id"),
+            completed_count=Count("id", filter=Q(status="completed")),
+            cancelled_count=Count("id", filter=Q(status="cancelled")),
+            revenue=Sum("total", filter=Q(status="completed")),
+        )
+
+        trend_rows = (
+            completed_qs.annotate(bucket=trunc_fn("created_at"))
+            .values("bucket")
+            .annotate(revenue=Sum("total"), count=Count("id"))
+            .order_by("bucket")
+        )
+
+        # Safely resolve Order.items whether it is an OrderItem FK or a Product M2M
+        items_field = Order._meta.get_field("items")
+        item_model = items_field.related_model
+        assert item_model is not None
+        item_field_names = {f.name for f in item_model._meta.get_fields()}
+
+        if "product" in item_field_names and "quantity" in item_field_names:
+            line_field = next(
+                (
+                    f
+                    for f in ("subtotal", "line_total", "total_price", "total")
+                    if f in item_field_names
+                ),
+                None,
+            )
+            if line_field:
+                top_items = (
+                    completed_qs.values("items__product__name")
+                    .annotate(
+                        units=Sum("items__quantity"),
+                        revenue=Sum(f"items__{line_field}"),
+                    )
+                    .order_by("-revenue")[:5]
+                )
+            elif "price" in item_field_names or "unit_price" in item_field_names:
+                price_field = "unit_price" if "unit_price" in item_field_names else "price"
+                top_items = (
+                    completed_qs.values("items__product__name")
+                    .annotate(
+                        units=Sum("items__quantity"),
+                        revenue=Sum(
+                            ExpressionWrapper(
+                                F("items__quantity") * F(f"items__{price_field}"),
+                                output_field=DecimalField(max_digits=12, decimal_places=2),
+                            )
+                        ),
+                    )
+                    .order_by("-revenue")[:5]
+                )
+            else:
+                top_items = (
+                    completed_qs.values("items__product__name")
+                    .annotate(units=Sum("items__quantity"), revenue=Sum("total"))
+                    .order_by("-units")[:5]
+                )
+
+            top_items_list = [
+                {
+                    "name": row["items__product__name"] or "Product",
+                    "units": row["units"] or 0,
+                    "revenue": row["revenue"] or Decimal("0.00"),
+                }
+                for row in top_items
+            ]
+
+        elif "name" in item_field_names:
+            top_items = (
+                completed_qs.values("items__name")
+                .annotate(units=Count("items"), revenue=Sum("total"))
+                .order_by("-units")[:5]
+            )
+            top_items_list = [
+                {
+                    "name": row["items__name"] or "Product",
+                    "units": row["units"] or 0,
+                    "revenue": row["revenue"] or Decimal("0.00"),
+                }
+                for row in top_items
+            ]
+
+    # 3. Compute KPI summary stats & format Chart.js payload
+    total_revenue = aggregates["revenue"] or Decimal("0.00")
+    total_count = aggregates["total_count"] or 0
+    completed_count = aggregates["completed_count"] or 0
+    cancelled_count = aggregates["cancelled_count"] or 0
+
+    completion_rate = (
+        round((completed_count / total_count) * 100, 1) if total_count > 0 else 0.0
+    )
+    avg_order_value = (
+        (total_revenue / completed_count).quantize(Decimal("0.01"))
+        if completed_count > 0
+        else Decimal("0.00")
+    )
+
+    chart_labels = [row["bucket"].strftime(date_fmt) for row in trend_rows if row["bucket"]]
+    chart_revenues = [float(row["revenue"] or 0) for row in trend_rows if row["bucket"]]
+    chart_counts = [row["count"] for row in trend_rows if row["bucket"]]
+
+    return render(
+        request,
+        "shopkeeper/analytics.html",
+        {
+            "page_title": "Analytics & Reports",
+            "store": store,
+            "is_service": is_service,
+            "period": period,
+            "period_label": period_label,
+            "total_revenue": total_revenue,
+            "total_orders_or_bookings": completed_count,
+            "total_initiated": total_count,
+            "cancelled_count": cancelled_count,
+            "completion_rate": f"{completion_rate}%",
+            "avg_order_value": avg_order_value,
+            "top_items": top_items_list,
+            "chart_data": {
+                "labels": chart_labels,
+                "revenues": chart_revenues,
+                "counts": chart_counts,
+            },
+        },
+    )
 
 
 @login_required
@@ -2585,36 +2766,688 @@ def announcement_delete(request, announcement_id: int):
 
 
 # --- FINANCIAL MANAGEMENT ---
+def _compute_earnings_data(store):
+    """
+    Computes Available Balance, Pending Clearance, Total Withdrawn,
+    and the unified transaction ledger for a store.
+    """
+    is_service = getattr(store, "business_type", "products") == "service"
+
+    if is_service:
+        base_qs = (
+            Booking.objects.filter(service__store=store)
+            .select_related("service", "customer", "payout_item")
+            .order_by("-created_at")
+        )
+        # Completed bookings not yet paid out -> Available Balance
+        available_qs = base_qs.filter(status="completed").filter(
+            payout_item__isnull=True
+        )
+        # Confirmed / active bookings not yet completed -> Pending Clearance
+        pending_qs = base_qs.filter(status__in=["pending", "confirmed", "in_progress"])
+        # Bookings already attached to a payout item -> Withdrawn / Paid Out
+        withdrawn_qs = base_qs.filter(payout_item__isnull=False)
+
+        available_balance = available_qs.aggregate(total=Sum("total_price"))["total"] or Decimal("0.00")
+        pending_clearance = pending_qs.aggregate(total=Sum("total_price"))["total"] or Decimal("0.00")
+        total_withdrawn = withdrawn_qs.aggregate(total=Sum("total_price"))["total"] or Decimal("0.00")
+
+        ledger = []
+        for b in base_qs.exclude(status="cancelled")[:100]:
+            if b.payout_item_id: # type: ignore
+                payout_state = "Withdrawn"
+            elif b.status == "completed":
+                payout_state = "Available"
+            else:
+                payout_state = "Pending Clearance"
+
+            ledger.append(
+                {
+                    "reference": b.reference or f"BKG-{b.id}", # type: ignore
+                    "date": b.created_at,
+                    "description": getattr(b.service, "name", "Service Booking"),
+                    "customer": getattr(b.customer, "get_full_name", lambda: "")()
+                    or getattr(b.customer, "email", "Customer"),
+                    "gross_amount": b.total_price or Decimal("0.00"),
+                    "net_amount": getattr(getattr(b, "payout_item", None), "net_amount", None)
+                    or b.total_price
+                    or Decimal("0.00"),
+                    "order_status": b.get_status_display() if hasattr(b, "get_status_display") else b.status,
+                    "payout_state": payout_state,
+                }
+            )
+    else:
+        base_qs = (
+            Order.objects.filter(store=store)
+            .select_related("customer", "payout_item")
+            .order_by("-created_at")
+        )
+        available_qs = base_qs.filter(status="completed", payout_item__isnull=True)
+        pending_qs = base_qs.filter(
+            status__in=["pending", "confirmed", "processing", "shipped"]
+        )
+        withdrawn_qs = base_qs.filter(payout_item__isnull=False)
+
+        available_balance = available_qs.aggregate(total=Sum("total"))["total"] or Decimal("0.00")
+        pending_clearance = pending_qs.aggregate(total=Sum("total"))["total"] or Decimal("0.00")
+        total_withdrawn = withdrawn_qs.aggregate(total=Sum("total"))["total"] or Decimal("0.00")
+
+        ledger = []
+        for o in base_qs.exclude(status="cancelled")[:100]:
+            if o.payout_item_id:
+                payout_state = "Withdrawn"
+            elif o.status == "completed":
+                payout_state = "Available"
+            else:
+                payout_state = "Pending Clearance"
+
+            ledger.append(
+                {
+                    "reference": o.order_number or f"ORD-{o.id}",
+                    "date": o.created_at,
+                    "description": f"Order #{o.order_number or o.id}",
+                    "customer": o.customer_name
+                    or getattr(o.customer, "email", "Customer"),
+                    "gross_amount": o.total or Decimal("0.00"),
+                    "net_amount": getattr(getattr(o, "payout_item", None), "net_amount", None)
+                    or o.total
+                    or Decimal("0.00"),
+                    "order_status": o.get_status_display() if hasattr(o, "get_status_display") else o.status,
+                    "payout_state": payout_state,
+                }
+            )
+
+    return {
+        "is_service": is_service,
+        "available_balance": available_balance,
+        "pending_clearance": pending_clearance,
+        "total_withdrawn": total_withdrawn,
+        "lifetime_earnings": available_balance + pending_clearance + total_withdrawn,
+        "ledger": ledger,
+    }
+
+
 @login_required
 def earnings_overview(request):
-    return render(request, "shopkeeper/finance/earnings.html", {"page_title": "Earnings Overview"})
+    store = _get_seller_store(request)
+    data = _compute_earnings_data(store)
+
+    # Optional filter tab (?filter=all|available|pending|withdrawn)
+    status_filter = request.GET.get("filter", "all")
+    ledger = data["ledger"]
+    if status_filter == "available":
+        ledger = [row for row in ledger if row["payout_state"] == "Available"]
+    elif status_filter == "pending":
+        ledger = [row for row in ledger if row["payout_state"] == "Pending Clearance"]
+    elif status_filter == "withdrawn":
+        ledger = [row for row in ledger if row["payout_state"] == "Withdrawn"]
+
+    return render(
+        request,
+        "shopkeeper/finance/earnings.html",
+        {
+            "page_title": "Earnings & Payouts",
+            "store": store,
+            "status_filter": status_filter,
+            "ledger": ledger,
+            **{k: v for k, v in data.items() if k != "ledger"},
+        },
+    )
+
+
+@login_required
+def download_earnings_report(request):
+    store = _get_seller_store(request)
+    data = _compute_earnings_data(store)
+
+    status_filter = request.GET.get("filter", "all")
+    ledger = data["ledger"]
+    if status_filter == "available":
+        ledger = [row for row in ledger if row["payout_state"] == "Available"]
+    elif status_filter == "pending":
+        ledger = [row for row in ledger if row["payout_state"] == "Pending Clearance"]
+    elif status_filter == "withdrawn":
+        ledger = [row for row in ledger if row["payout_state"] == "Withdrawn"]
+
+    today_str = timezone.now().strftime("%Y-%m-%d")
+    filename = f"{store.slug if hasattr(store, 'slug') else 'store'}-earnings-{today_str}.csv"
+
+    response = HttpResponse(content_type="text/csv")
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+
+    writer = csv.writer(response)
+    # Summary Header
+    writer.writerow(["Store", store.name])
+    writer.writerow(["Generated On", timezone.now().strftime("%Y-%m-%d %H:%M")])
+    writer.writerow(["Available Balance", f"{data['available_balance']:.2f}"])
+    writer.writerow(["Pending Clearance", f"{data['pending_clearance']:.2f}"])
+    writer.writerow(["Total Withdrawn", f"{data['total_withdrawn']:.2f}"])
+    writer.writerow([])
+
+    # Ledger Rows
+    writer.writerow(
+        [
+            "Reference",
+            "Date",
+            "Item / Service",
+            "Customer",
+            "Transaction Status",
+            "Payout Status",
+            "Gross Amount",
+            "Net Payout",
+        ]
+    )
+    for row in ledger:
+        writer.writerow(
+            [
+                row["reference"],
+                row["date"].strftime("%Y-%m-%d %H:%M") if row["date"] else "",
+                row["description"],
+                row["customer"],
+                row["order_status"],
+                row["payout_state"],
+                f"{row['gross_amount']:.2f}",
+                f"{row['net_amount']:.2f}",
+            ]
+        )
+
+    return response
+
+def _get_payout_model():
+    """
+    Resolve the Payout model dynamically via Order.payout_item -> payout.
+    """
+    payout_item_rel = Order._meta.get_field("payout_item").related_model
+    assert payout_item_rel is not None
+    payout_field = payout_item_rel._meta.get_field("payout")
+    return payout_field.related_model, payout_item_rel
 
 
 @login_required
 def payout_history(request):
-    return render(request, "shopkeeper/finance/payouts.html", {"page_title": "Payout History"})
+    store = _get_seller_store(request)
+    PayoutModel, _ = _get_payout_model()
 
+    assert PayoutModel is not None
+    payout_fields = {f.name for f in PayoutModel._meta.get_fields()}
+    status_filter = request.GET.get("status", "all")
+
+    # Query payouts belonging to this store
+    if "store" in payout_fields:
+        qs = PayoutModel.objects.filter(store=store)
+    else:
+        qs = PayoutModel.objects.filter(
+            Q(items__order__store=store) | Q(items__booking__service__store=store)
+        ).distinct()
+
+    if status_filter != "all" and "status" in payout_fields:
+        qs = qs.filter(status=status_filter)
+
+    qs = qs.annotate(item_count=Count("items", distinct=True)).order_by("-created_at")
+
+    # Summary totals across all store payouts
+    amount_field = next(
+        (f for f in ("net_amount", "amount", "total_amount", "total") if f in payout_fields),
+        None,
+    )
+    total_paid = Decimal("0.00")
+    total_processing = Decimal("0.00")
+
+    if amount_field:
+        all_store_payouts = (
+            PayoutModel.objects.filter(store=store)
+            if "store" in payout_fields
+            else PayoutModel.objects.filter(
+                Q(items__order__store=store) | Q(items__booking__service__store=store)
+            ).distinct()
+        )
+        agg = all_store_payouts.aggregate(
+            paid=Sum(amount_field, filter=Q(status__in=["paid", "completed", "disbursed"])),
+            processing=Sum(amount_field, filter=Q(status__in=["pending", "processing"])),
+        )
+        total_paid = agg["paid"] or Decimal("0.00")
+        total_processing = agg["processing"] or Decimal("0.00")
+
+    # Normalize rows so the template works cleanly regardless of exact field names
+    payout_rows = []
+    for p in qs:
+        display_id = getattr(p, "reference", None) or f"#{p.id}" # type: ignore
+        raw_amount = getattr(p, amount_field, Decimal("0.00")) if amount_field else Decimal("0.00")
+        method_display = (
+            p.get_method_display() # type: ignore
+            if hasattr(p, "get_method_display")
+            else getattr(p, "method", None)
+            or getattr(p, "payout_method", None)
+            or "Bank Transfer"
+        )
+        status_val = getattr(p, "status", "completed")
+        status_display = (
+            p.get_status_display() if hasattr(p, "get_status_display") else status_val.title() # type: ignore
+        )
+
+        payout_rows.append(
+            {
+                "id": p.id, # type: ignore
+                "display_id": display_id,
+                "method": method_display,
+                "amount": raw_amount or Decimal("0.00"),
+                "status": status_val,
+                "status_display": status_display,
+                "item_count": getattr(p, "item_count", 0),
+                "created_at": getattr(p, "created_at", None),
+                "paid_at": getattr(p, "paid_at", None) or getattr(p, "completed_at", None),
+            }
+        )
+
+    currency = getattr(store, "currency", "") or "USD"
+
+    return render(
+        request,
+        "shopkeeper/finance/payouts.html",
+        {
+            "page_title": "Payout History",
+            "store": store,
+            "currency": currency,
+            "payouts": payout_rows,
+            "status_filter": status_filter,
+            "total_paid": total_paid,
+            "total_processing": total_processing,
+        },
+    )
 
 
 @login_required
-def my_subscription(request):
-    return render(request, "shopkeeper/subscriptions/my_plan.html", {"page_title": "My Subscription"})
+def download_payout_statement(request, payout_id):
+    store = _get_seller_store(request)
+    PayoutModel, PayoutItemModel = _get_payout_model()
+    assert PayoutModel is not None
+    payout_fields = {f.name for f in PayoutModel._meta.get_fields()}
+
+    if "store" in payout_fields:
+        payout = get_object_or_404(Payout, pk=payout_id, store=store)
+    else:
+        payout = get_object_or_404(
+            PayoutModel.objects.filter(
+                Q(items__order__store=store) | Q(items__booking__service__store=store)
+            ).distinct(),
+            pk=payout_id,
+        )
+
+    items = PayoutItemModel.objects.filter(payout=payout).select_related("order", "booking")
+
+    ref = getattr(payout, "reference", None) or f"payout-{payout.id}" # type: ignore
+    response = HttpResponse(content_type="text/csv")
+    response["Content-Disposition"] = f'attachment; filename="{ref}-statement.csv"'
+
+    writer = csv.writer(response)
+    writer.writerow(["Store", store.name])
+    writer.writerow(["Payout Reference", ref])
+    writer.writerow(["Date", payout.created_at.strftime("%Y-%m-%d %H:%M") if getattr(payout, "created_at", None) else ""]) # type: ignore
+    writer.writerow(["Status", payout.get_status_display() if hasattr(payout, "get_status_display") else getattr(payout, "status", "")]) # type: ignore
+    writer.writerow([])
+    writer.writerow(["Type", "Reference", "Gross Amount", "Commission / Fee", "Net Payout"])
+
+    for item in items:
+        if getattr(item, "order_id", None):
+            item_type = "Order"
+            item_ref = item.order.order_number or f"ORD-{item.order.id}" # type: ignore
+            gross = getattr(item, "gross_amount", None) or item.order.total or Decimal("0.00") # type: ignore
+        elif getattr(item, "booking_id", None):
+            item_type = "Booking"
+            item_ref = item.booking.reference or f"BKG-{item.booking.id}" # type: ignore
+            gross = getattr(item, "gross_amount", None) or item.booking.total_price or Decimal("0.00") # type: ignore
+        else:
+            item_type = "Adjustment"
+            item_ref = f"ITEM-{item.id}" # type: ignore
+            gross = getattr(item, "gross_amount", Decimal("0.00"))
+
+        fee = getattr(item, "commission_amount", None) or getattr(item, "fee", Decimal("0.00"))
+        net = getattr(item, "net_amount", None) or (gross - fee)
+
+        writer.writerow([item_type, item_ref, f"{gross:.2f}", f"{fee:.2f}", f"{net:.2f}"])
+
+    return response
+
+
+def _get_currency_context(store):
+    currency = (getattr(store, "currency", None) or "MUR").upper()
+    is_frw = currency == "FRW"
+    multiplier = Decimal("30") if is_frw else Decimal("1")
+    return currency, is_frw, multiplier
+
+
+def _convert_amount(amount, multiplier, is_frw=False):
+    val = (amount or Decimal("0.00")) * multiplier
+    if is_frw:
+        return val.quantize(Decimal("1"))
+    return val.quantize(Decimal("0.01"))
+
+
+def _build_store_ledger(store, subscription=None):
+    """
+    Builds a unified ledger of subscription fees and platform commissions,
+    converting amounts by *30 if store.currency == 'FRW'.
+    """
+    is_service = getattr(store, "business_type", "products") == "service"
+    currency, is_frw, multiplier = _get_currency_context(store)
+    entries = []
+
+    if is_service:
+        qs = (
+            Booking.objects.filter(service__store=store, status="completed")
+            .select_related("service", "payout_item")
+            .order_by("-created_at")[:100]
+        )
+        for b in qs:
+            raw_gross = b.total_price or Decimal("0.00")
+            rate = (
+                subscription.get_rate_for_timestamp(b.created_at)
+                if subscription
+                else Decimal("10.00")
+            )
+            raw_fee = getattr(getattr(b, "payout_item", None), "commission_amount", None)
+            if raw_fee is None:
+                raw_fee = (raw_gross * rate / Decimal("100.00")).quantize(Decimal("0.01"))
+
+            gross = _convert_amount(raw_gross, multiplier, is_frw)
+            fee = _convert_amount(raw_fee, multiplier, is_frw)
+
+            entries.append(
+                {
+                    "id": b.id,
+                    "reference": b.reference or f"BKG-{b.id}",
+                    "description": f"Commission ({rate}%) — {getattr(b.service, 'name', 'Booking')}",
+                    "entry_type": "Commission Fee",
+                    "category": "commission",
+                    "gross_amount": gross,
+                    "rate": rate,
+                    "amount": fee,
+                    "status": "Waived (Trial/Grace)" if raw_fee == Decimal("0.00") else "Charged",
+                    "created_at": b.created_at,
+                }
+            )
+    else:
+        qs = (
+            Order.objects.filter(store=store, status="completed")
+            .select_related("payout_item")
+            .order_by("-created_at")[:100]
+        )
+        for o in qs:
+            raw_gross = o.total or Decimal("0.00")
+            rate = (
+                subscription.get_rate_for_timestamp(o.created_at)
+                if subscription
+                else Decimal("10.00")
+            )
+            raw_fee = getattr(getattr(o, "payout_item", None), "commission_amount", None)
+            if raw_fee is None:
+                raw_fee = (raw_gross * rate / Decimal("100.00")).quantize(Decimal("0.01"))
+
+            gross = _convert_amount(raw_gross, multiplier, is_frw)
+            fee = _convert_amount(raw_fee, multiplier, is_frw)
+
+            entries.append(
+                {
+                    "id": o.id,
+                    "reference": o.order_number or f"ORD-{o.id}",
+                    "description": f"Commission ({rate}%) — Order #{o.order_number or o.id}",
+                    "entry_type": "Commission Fee",
+                    "category": "commission",
+                    "gross_amount": gross,
+                    "rate": rate,
+                    "amount": fee,
+                    "status": "Waived (Trial/Grace)" if raw_fee == Decimal("0.00") else "Charged",
+                    "created_at": o.created_at,
+                }
+            )
+
+    # Recurring base subscription fee for current period
+    if subscription and subscription.plan.monthly_base_fee > Decimal("0.00"):
+        is_waived = subscription.is_commission_waived(subscription.current_period_start)
+        raw_base = subscription.plan.monthly_base_fee
+        gross_base = _convert_amount(raw_base, multiplier, is_frw)
+        billed_base = Decimal("0") if is_waived else gross_base
+
+        entries.insert(
+            0,
+            {
+                "id": f"sub-{subscription.id}",
+                "reference": f"SUB-{subscription.current_period_start.strftime('%Y%m')}-{store.id}",
+                "description": f"Monthly Base Fee — {subscription.plan.name}",
+                "entry_type": "Subscription Fee",
+                "category": "subscription",
+                "gross_amount": gross_base,
+                "rate": Decimal("0.00"),
+                "amount": billed_base,
+                "status": "Waived (Trial/Grace)" if is_waived else "Billed",
+                "created_at": subscription.current_period_start,
+            },
+        )
+
+    entries.sort(key=lambda x: x["created_at"], reverse=True)
+    return entries
 
 
 @login_required
 def available_plans(request):
-    return render(request, "shopkeeper/subscriptions/plans.html", {"page_title": "Available Plans"})
+    store = _get_seller_store(request)
+    currency, is_frw, multiplier = _get_currency_context(store)
+    plans_qs = CommissionPlan.objects.filter(is_active=True).order_by(
+        "commission_rate", "monthly_base_fee"
+    )
+    subscription = StoreSubscription.objects.filter(store=store).select_related("plan").first()
+
+    if request.method == "POST":
+        plan_id = request.POST.get("plan_id")
+        selected_plan = get_object_or_404(CommissionPlan, pk=plan_id, is_active=True)
+        now = timezone.now()
+
+        if subscription:
+            if subscription.plan_id == selected_plan.id and subscription.status in ( # type: ignore
+                StoreSubscription.Status.ACTIVE,
+                StoreSubscription.Status.TRIAL,
+                StoreSubscription.Status.GRACE,
+            ):
+                messages.info(request, f"You are already subscribed to {selected_plan.name}.")
+                return redirect(reverse("shopkeeper:my_plan"))
+
+            subscription.plan = selected_plan
+            subscription.custom_commission_rate = None
+            if subscription.status in (
+                StoreSubscription.Status.CANCELLED,
+                StoreSubscription.Status.SUSPENDED,
+            ):
+                subscription.status = StoreSubscription.Status.ACTIVE
+                subscription.current_period_start = now
+                subscription.current_period_end = now + timedelta(days=30)
+            subscription.auto_renew = True
+            subscription.save()
+            messages.success(request, f"Your store plan has been updated to {selected_plan.name}.")
+        else:
+            trial_days = selected_plan.default_trial_days
+            trial_end = now + timedelta(days=trial_days) if trial_days > 0 else None
+            StoreSubscription.objects.create(
+                store=store,
+                plan=selected_plan,
+                status=(
+                    StoreSubscription.Status.TRIAL
+                    if trial_days > 0
+                    else StoreSubscription.Status.ACTIVE
+                ),
+                current_period_start=now,
+                current_period_end=trial_end or (now + timedelta(days=30)),
+                trial_ends_at=trial_end,
+                auto_renew=True,
+            )
+            messages.success(request, f"Subscribed to {selected_plan.name}!")
+
+        return redirect(reverse("shopkeeper:my_plan"))
+
+    plans = []
+    for p in plans_qs:
+        plans.append(
+            {
+                "id": p.id, # type: ignore
+                "name": p.name,
+                "description": p.description,
+                "commission_rate": p.commission_rate,
+                "converted_base_fee": _convert_amount(p.monthly_base_fee, multiplier, is_frw),
+                "default_trial_days": p.default_trial_days,
+            }
+        )
+
+    return render(
+        request,
+        "shopkeeper/subscriptions/plans.html",
+        {
+            "page_title": "Subscription & Commission Plans",
+            "store": store,
+            "currency": currency,
+            "is_frw": is_frw,
+            "plans": plans,
+            "subscription": subscription,
+        },
+    )
 
 
 @login_required
-def billing_history(request):
-    return render(request, "shopkeeper/subscriptions/billing.html", {"page_title": "Billing History"})
+def my_subscription(request):
+    store = _get_seller_store(request)
+    currency, is_frw, multiplier = _get_currency_context(store)
+    subscription = StoreSubscription.objects.filter(store=store).select_related("plan").first()
+
+    if request.method == "POST" and subscription:
+        action = request.POST.get("action")
+        if action == "toggle_autorenew":
+            subscription.auto_renew = not subscription.auto_renew
+            subscription.save(update_fields=["auto_renew", "updated_at"])
+            state_label = "enabled" if subscription.auto_renew else "disabled"
+            messages.success(request, f"Auto-renewal has been {state_label}.")
+        elif action == "cancel":
+            subscription.status = StoreSubscription.Status.CANCELLED
+            subscription.auto_renew = False
+            subscription.save(update_fields=["status", "auto_renew", "updated_at"])
+            messages.warning(
+                request,
+                "Your subscription has been cancelled. Access continues until the current period ends.",
+            )
+        return redirect(reverse("shopkeeper:my_plan"))
+
+    now = timezone.now()
+    in_trial = bool(subscription and subscription.trial_ends_at and now <= subscription.trial_ends_at)
+    in_grace = bool(
+        subscription and subscription.grace_period_ends_at and now <= subscription.grace_period_ends_at
+    )
+    converted_base_fee = (
+        _convert_amount(subscription.plan.monthly_base_fee, multiplier, is_frw)
+        if subscription
+        else Decimal("0.00")
+    )
+
+    return render(
+        request,
+        "shopkeeper/subscriptions/my_plan.html",
+        {
+            "page_title": "My Subscription Plan",
+            "store": store,
+            "currency": currency,
+            "is_frw": is_frw,
+            "subscription": subscription,
+            "converted_base_fee": converted_base_fee,
+            "in_trial": in_trial,
+            "in_grace": in_grace,
+        },
+    )
 
 
 @login_required
 def invoices_list(request):
-    return render(request, "shopkeeper/subscriptions/invoices.html", {"page_title": "Invoices"})
+    store = _get_seller_store(request)
+    currency, is_frw, _ = _get_currency_context(store)
+    subscription = StoreSubscription.objects.filter(store=store).select_related("plan").first()
+    transactions = _build_store_ledger(store, subscription)
 
+    if request.GET.get("export") == "csv":
+        response = HttpResponse(content_type="text/csv")
+        response["Content-Disposition"] = (
+            f'attachment; filename="{store.name}-invoices-{timezone.now().strftime("%Y-%m-%d")}.csv"'
+        )
+        writer = csv.writer(response)
+        writer.writerow(["Txn ID", "Description", "Type", "Status", f"Amount ({currency})", "Date"])
+        amt_fmt = "{:.0f}" if is_frw else "{:.2f}"
+        for txn in transactions:
+            writer.writerow(
+                [
+                    txn["reference"],
+                    txn["description"],
+                    txn["entry_type"],
+                    txn["status"],
+                    amt_fmt.format(txn["amount"]),
+                    txn["created_at"].strftime("%Y-%m-%d %H:%M"),
+                ]
+            )
+        return response
+
+    total_invoiced = sum((t["amount"] for t in transactions), Decimal("0"))
+
+    return render(
+        request,
+        "shopkeeper/subscriptions/invoices.html",
+        {
+            "page_title": "Invoices & Fee Statements",
+            "store": store,
+            "currency": currency,
+            "is_frw": is_frw,
+            "subscription": subscription,
+            "transactions": transactions,
+            "total_invoiced": total_invoiced,
+        },
+    )
+
+
+
+@login_required
+def billing_history(request):
+    store = _get_seller_store(request)
+    currency, is_frw, multiplier = _get_currency_context(store)
+    subscription = StoreSubscription.objects.filter(store=store).select_related("plan").first()
+    all_transactions = _build_store_ledger(store, subscription)
+
+    entry_filter = request.GET.get("type", "all")
+    if entry_filter == "commission":
+        transactions = [t for t in all_transactions if t["category"] == "commission"]
+    elif entry_filter == "subscription":
+        transactions = [t for t in all_transactions if t["category"] == "subscription"]
+    else:
+        transactions = all_transactions
+
+    total_fees_charged = sum((t["amount"] for t in all_transactions), Decimal("0"))
+    total_gross_sales = sum(
+        (t["gross_amount"] for t in all_transactions if t["category"] == "commission"),
+        Decimal("0"),
+    )
+    converted_base_fee = (
+        _convert_amount(subscription.plan.monthly_base_fee, multiplier, is_frw)
+        if subscription
+        else Decimal("0")
+    )
+
+    return render(
+        request,
+        "shopkeeper/subscriptions/billing.html",
+        {
+            "page_title": "Billing & Commission Ledger",
+            "store": store,
+            "currency": currency,
+            "is_frw": is_frw,
+            "subscription": subscription,
+            "converted_base_fee": converted_base_fee,
+            "transactions": transactions,
+            "entry_filter": entry_filter,
+            "total_fees_charged": total_fees_charged,
+            "total_gross_sales": total_gross_sales,
+        },
+    )
 
 @login_required
 def transactions_list(request):

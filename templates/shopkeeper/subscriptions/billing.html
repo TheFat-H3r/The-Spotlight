@@ -2,22 +2,117 @@
 {% block title %}{{ page_title }}{% endblock %}
 
 {% block content %}
-<h4 class="mb-4">{{ page_title }}</h4>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h4 class="mb-0">{{ page_title }}</h4>
+    <small class="text-muted">{{ store.name }} ({{ currency }}) &middot; Subscription charges &amp; per-sale commission deductions</small>
+  </div>
+  <a href="{% url 'shopkeeper:my_subscription' %}" class="btn btn-outline-primary btn-sm">
+    Manage Subscription
+  </a>
+</div>
+
+<!-- Billing Summary Strip -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card card-body h-100">
+      <small class="text-body-secondary">Active Plan &amp; Rate</small>
+      {% if subscription %}
+        <h5 class="mt-1 mb-0">
+          {{ subscription.plan.name }} ({{ subscription.effective_commission_rate }}%)
+        </h5>
+        <small class="text-muted">
+          Base fee: {{ currency }}
+          {% if is_frw %}{{ converted_base_fee|floatformat:0 }}{% else %}{{ converted_base_fee|floatformat:2 }}{% endif %}/mo
+        </small>
+      {% else %}
+        <h5 class="mt-1 mb-0">No Plan Assigned</h5>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card card-body h-100">
+      <small class="text-body-secondary">Completed Sales Volume</small>
+      <h4 class="mt-1 mb-0">
+        {{ currency }}
+        {% if is_frw %}{{ total_gross_sales|floatformat:0 }}{% else %}{{ total_gross_sales|floatformat:2 }}{% endif %}
+      </h4>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card card-body h-100">
+      <small class="text-body-secondary">Total Platform &amp; Subscription Fees</small>
+      <h4 class="mt-1 mb-0">
+        {{ currency }}
+        {% if is_frw %}{{ total_fees_charged|floatformat:0 }}{% else %}{{ total_fees_charged|floatformat:2 }}{% endif %}
+      </h4>
+    </div>
+  </div>
+</div>
+
+<!-- Ledger Table -->
 <div class="card">
+  <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <strong>Billing Ledger</strong>
+    <div class="btn-group btn-group-sm" role="group">
+      <a
+        href="?type=all"
+        class="btn {% if entry_filter == 'all' %}btn-dark{% else %}btn-outline-secondary{% endif %}"
+      >
+        All
+      </a>
+      <a
+        href="?type=commission"
+        class="btn {% if entry_filter == 'commission' %}btn-dark{% else %}btn-outline-secondary{% endif %}"
+      >
+        Commissions
+      </a>
+      <a
+        href="?type=subscription"
+        class="btn {% if entry_filter == 'subscription' %}btn-dark{% else %}btn-outline-secondary{% endif %}"
+      >
+        Subscription Fees
+      </a>
+    </div>
+  </div>
+
   <div class="table-responsive">
     <table class="table table-hover align-middle mb-0">
-      <thead><tr><th>Txn ID</th><th>Description</th><th>Type</th><th>Amount</th><th>Date</th></tr></thead>
+      <thead>
+        <tr>
+          <th>Txn ID</th>
+          <th>Description</th>
+          <th>Type</th>
+          <th>Gross Sale</th>
+          <th>Fee Amount</th>
+          <th>Date</th>
+        </tr>
+      </thead>
       <tbody>
         {% for txn in transactions %}
         <tr>
           <td><code>{{ txn.reference }}</code></td>
           <td>{{ txn.description }}</td>
           <td>{{ txn.entry_type }}</td>
-          <td>${{ txn.amount }}</td>
+          <td class="text-muted">
+            {{ currency }}
+            {% if is_frw %}{{ txn.gross_amount|floatformat:0 }}{% else %}{{ txn.gross_amount|floatformat:2 }}{% endif %}
+          </td>
+          <td class="fw-semibold">
+            {{ currency }}
+            {% if is_frw %}{{ txn.amount|floatformat:0 }}{% else %}{{ txn.amount|floatformat:2 }}{% endif %}
+            {% if txn.amount == 0 %}
+              <span class="badge bg-success-subtle text-success ms-1">Waived</span>
+            {% endif %}
+          </td>
           <td>{{ txn.created_at|date:"M d, Y" }}</td>
         </tr>
         {% empty %}
-        <tr><td colspan="5" class="text-center py-4 text-body-secondary">No transactions recorded.</td></tr>
+        <tr>
+          <td colspan="6" class="text-center py-4 text-body-secondary">
+            No transactions recorded.
+          </td>
+        </tr>
         {% endfor %}
       </tbody>
     </table>

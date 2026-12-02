@@ -2,46 +2,183 @@
 {% block title %}{{ page_title }}{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-  <h4 class="mb-0">{{ page_title }}</h4>
-  <select class="form-select w-auto">
-    <option>Last 7 Days</option>
-    <option selected>Last 30 Days</option>
-    <option>This Year</option>
-  </select>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h4 class="mb-0">{{ page_title }}</h4>
+    <small class="text-muted">
+      {{ store.name }} &middot; {{ period_label }}
+    </small>
+  </div>
+
+  <form method="get" class="d-flex align-items-center gap-2">
+    <label for="periodSelect" class="visually-hidden">Date Range</label>
+    <select
+      id="periodSelect"
+      name="period"
+      class="form-select w-auto"
+      onchange="this.form.submit()"
+    >
+      <option value="7d" {% if period == "7d" %}selected{% endif %}>Last 7 Days</option>
+      <option value="30d" {% if period == "30d" %}selected{% endif %}>Last 30 Days</option>
+      <option value="year" {% if period == "year" %}selected{% endif %}>This Year</option>
+    </select>
+  </form>
 </div>
 
+<!-- KPI Summary Cards -->
 <div class="row g-3 mb-4">
-  <div class="col-md-4">
-    <div class="card">
+  <div class="col-sm-6 col-xl-3">
+    <div class="card h-100">
       <div class="card-body">
         <div class="text-body-secondary small">Total Revenue</div>
-        <h3 class="mt-1 mb-0">${{ total_revenue }}</h3>
+        <h3 class="mt-1 mb-1">{{ total_revenue|floatformat:2 }} {{ store.currency }}</h3>
+        <div class="small text-muted">From completed {% if is_service %}bookings{% else %}orders{% endif %}</div>
       </div>
     </div>
   </div>
-  <div class="col-md-4">
-    <div class="card">
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="card h-100">
       <div class="card-body">
-        <div class="text-body-secondary small">Completed Orders / Bookings</div>
-        <h3 class="mt-1 mb-0">{{ total_orders_or_bookings }}</h3>
+        <div class="text-body-secondary small">
+          Completed {% if is_service %}Bookings{% else %}Orders{% endif %}
+        </div>
+        <h3 class="mt-1 mb-1">{{ total_orders_or_bookings }}</h3>
+        <div class="small text-muted">
+          Out of {{ total_initiated }} total ({{ cancelled_count }} cancelled)
+        </div>
       </div>
     </div>
   </div>
-  <div class="col-md-4">
-    <div class="card">
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="card h-100">
       <div class="card-body">
-        <div class="text-body-secondary small">Conversion Rate</div>
-        <h3 class="mt-1 mb-0">{{ conversion_rate }}</h3>
+        <div class="text-body-secondary small">Completion Rate</div>
+        <h3 class="mt-1 mb-1">{{ completion_rate }}</h3>
+        <div class="small text-muted">Completed vs. initiated</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="text-body-secondary small">
+          Avg. {% if is_service %}Booking{% else %}Order{% endif %} Value
+        </div>
+        <h3 class="mt-1 mb-1">{{ avg_order_value|floatformat:2 }} {{ store.currency }}</h3>
+        <div class="small text-muted">{{ period_label }}</div>
       </div>
     </div>
   </div>
 </div>
 
-<div class="card">
-  <div class="card-header">Revenue Trend</div>
+<!-- Revenue Trend Chart -->
+<div class="card mb-4">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>Revenue Trend ({{ period_label }})</span>
+    <span class="badge bg-light text-dark border">
+      {% if is_service %}Service Bookings{% else %}Product Orders{% endif %}
+    </span>
+  </div>
   <div class="card-body">
-    <canvas id="revenueChart" height="100"></canvas>
+    {% if chart_data.labels %}
+      <canvas id="revenueChart" height="100"></canvas>
+    {% else %}
+      <div class="text-center text-muted py-5">
+        <p class="mb-1">No completed {% if is_service %}bookings{% else %}orders{% endif %} in this period.</p>
+        <small>Try selecting a wider date range from the dropdown above.</small>
+      </div>
+    {% endif %}
   </div>
 </div>
+
+<!-- Top Services / Products Breakdown -->
+{% if top_items %}
+<div class="card">
+  <div class="card-header">
+    Top {% if is_service %}Services{% else %}Products{% endif %} ({{ period_label }})
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>{% if is_service %}Service{% else %}Product{% endif %}</th>
+            <th class="text-end">{% if is_service %}Bookings{% else %}Units Sold{% endif %}</th>
+            <th class="text-end">Revenue</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in top_items %}
+          <tr>
+            <td>{{ item.name }}</td>
+            <td class="text-end">{{ item.units }}</td>
+            <td class="text-end fw-semibold">{{ item.revenue|floatformat:2 }} {{ store.currency }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{{ chart_data|json_script:"revenue-chart-data" }}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const canvas = document.getElementById("revenueChart");
+    const dataEl = document.getElementById("revenue-chart-data");
+    if (!canvas || !dataEl) return;
+
+    const chartData = JSON.parse(dataEl.textContent);
+    if (!chartData.labels || chartData.labels.length === 0) return;
+
+    new Chart(canvas, {
+      type: "line",
+      data: {
+        labels: chartData.labels,
+        datasets: [
+          {
+            label: "Revenue ({{ store.currency }})",
+            data: chartData.revenues,
+            borderColor: "#0d6efd",
+            backgroundColor: "rgba(13, 110, 253, 0.12)",
+            borderWidth: 2,
+            tension: 0.3,
+            fill: true,
+            pointRadius: 3
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function (ctx) {
+                const count = chartData.counts[ctx.dataIndex] || 0;
+                return ` {{ store.currency }}${ctx.parsed.y.toFixed(2)} (${count} completed)`;
+              }
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              callback: function (value) {
+                return "{{ store.currency }}" + value;
+              }
+            }
+          }
+        }
+      }
+    });
+  });
+</script>
 {% endblock %}

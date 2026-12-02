@@ -2,13 +2,125 @@
 {% block title %}{{ page_title }}{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-  <h4 class="mb-0">{{ page_title }}</h4>
-  <a href="#" class="btn btn-primary">Request Withdrawal</a>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h4 class="mb-0">{{ page_title }}</h4>
+    <small class="text-muted">{{ store.name }} &middot; Lifetime Earnings: {{ lifetime_earnings|floatformat:2 }} {{ store.currency }}</small>
+  </div>
+
+  <a
+    href="{% url 'shopkeeper:download_earnings_report' %}{% if status_filter != 'all' %}?filter={{ status_filter }}{% endif %}"
+    class="btn btn-primary"
+  >
+    Download Report
+  </a>
 </div>
-<div class="row g-3">
-  <div class="col-md-4"><div class="card card-body"><small class="text-body-secondary">Available Balance</small><h3 class="text-success">$2,480.00</h3></div></div>
-  <div class="col-md-4"><div class="card card-body"><small class="text-body-secondary">Pending Clearance</small><h3>$410.00</h3></div></div>
-  <div class="col-md-4"><div class="card card-body"><small class="text-body-secondary">Total Withdrawn</small><h3>$9,560.00</h3></div></div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card card-body h-100">
+      <small class="text-body-secondary">Available Balance</small>
+      <h3 class="text-success mt-1 mb-1">{{ available_balance|floatformat:2 }} {{ store.currency }}</h3>
+      <small class="text-muted">Ready for payout</small>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card card-body h-100">
+      <small class="text-body-secondary">Pending Clearance</small>
+      <h3 class="mt-1 mb-1">{{ pending_clearance|floatformat:2 }} {{ store.currency }}</h3>
+      <small class="text-muted">
+        In-progress {% if is_service %}bookings{% else %}orders{% endif %}
+      </small>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card card-body h-100">
+      <small class="text-body-secondary">Total Withdrawn</small>
+      <h3 class="mt-1 mb-1">{{ total_withdrawn|floatformat:2 }} {{ store.currency }}</h3>
+      <small class="text-muted">Disbursed to your payout account</small>
+    </div>
+  </div>
+</div>
+
+<!-- Earnings Breakdown Ledger -->
+<div class="card">
+  <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <strong>Earnings Breakdown</strong>
+
+    <div class="btn-group btn-group-sm" role="group" aria-label="Filter earnings">
+      <a
+        href="?filter=all"
+        class="btn {% if status_filter == 'all' %}btn-dark{% else %}btn-outline-secondary{% endif %}"
+      >
+        All
+      </a>
+      <a
+        href="?filter=available"
+        class="btn {% if status_filter == 'available' %}btn-dark{% else %}btn-outline-secondary{% endif %}"
+      >
+        Available
+      </a>
+      <a
+        href="?filter=pending"
+        class="btn {% if status_filter == 'pending' %}btn-dark{% else %}btn-outline-secondary{% endif %}"
+      >
+        Pending
+      </a>
+      <a
+        href="?filter=withdrawn"
+        class="btn {% if status_filter == 'withdrawn' %}btn-dark{% else %}btn-outline-secondary{% endif %}"
+      >
+        Withdrawn
+      </a>
+    </div>
+  </div>
+
+  <div class="card-body p-0">
+    {% if ledger %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Reference</th>
+              <th>Date</th>
+              <th>{% if is_service %}Service{% else %}Order{% endif %}</th>
+              <th>Customer</th>
+              <th>Status</th>
+              <th>Payout State</th>
+              <th class="text-end">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in ledger %}
+            <tr>
+              <td><code>{{ row.reference }}</code></td>
+              <td>{{ row.date|date:"M d, Y" }}</td>
+              <td>{{ row.description }}</td>
+              <td>{{ row.customer }}</td>
+              <td>{{ row.order_status }}</td>
+              <td>
+                {% if row.payout_state == "Available" %}
+                  <span class="badge bg-success">Available</span>
+                {% elif row.payout_state == "Pending Clearance" %}
+                  <span class="badge bg-warning text-dark">Pending Clearance</span>
+                {% else %}
+                  <span class="badge bg-secondary">Withdrawn</span>
+                {% endif %}
+              </td>
+              <td class="text-end fw-semibold">{{ row.net_amount|floatformat:2 }} {{ store.currency }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="p-4 text-center text-muted">
+        <p class="mb-1">No transactions found for this filter.</p>
+        <small>Completed {% if is_service %}bookings{% else %}orders{% endif %} will appear here automatically.</small>
+      </div>
+    {% endif %}
+  </div>
 </div>
 {% endblock %}

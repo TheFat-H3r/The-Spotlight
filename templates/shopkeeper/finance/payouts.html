@@ -2,22 +2,124 @@
 {% block title %}{{ page_title }}{% endblock %}
 
 {% block content %}
-<h4 class="mb-4">{{ page_title }}</h4>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h4 class="mb-0">{{ page_title }}</h4>
+    <small class="text-muted">{{ store.name }} &middot; Disbursement records &amp; statements</small>
+  </div>
+
+  <div class="d-flex align-items-center gap-2">
+    <a href="{% url 'shopkeeper:earnings_overview' %}" class="btn btn-outline-secondary btn-sm">
+      View Earnings Overview
+    </a>
+  </div>
+</div>
+
+<!-- Summary Strip -->
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="card card-body">
+      <small class="text-body-secondary">Total Disbursed</small>
+      <h4 class="text-success mt-1 mb-0">{{ total_paid|floatformat:2 }} {{ currency }}</h4>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card card-body">
+      <small class="text-body-secondary">In Processing</small>
+      <h4 class="mt-1 mb-0">{{ total_processing|floatformat:2 }} {{ currency }}</h4>
+    </div>
+  </div>
+</div>
+
+<!-- Payouts Table -->
 <div class="card">
+  <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <strong>Disbursement History</strong>
+
+    <div class="btn-group btn-group-sm" role="group" aria-label="Filter payouts">
+      <a
+        href="?status=all"
+        class="btn {% if status_filter == 'all' %}btn-dark{% else %}btn-outline-secondary{% endif %}"
+      >
+        All
+      </a>
+      <a
+        href="?status=paid"
+        class="btn {% if status_filter == 'paid' %}btn-dark{% else %}btn-outline-secondary{% endif %}"
+      >
+        Paid
+      </a>
+      <a
+        href="?status=processing"
+        class="btn {% if status_filter == 'processing' %}btn-dark{% else %}btn-outline-secondary{% endif %}"
+      >
+        Processing
+      </a>
+      <a
+        href="?status=failed"
+        class="btn {% if status_filter == 'failed' %}btn-dark{% else %}btn-outline-secondary{% endif %}"
+      >
+        Failed
+      </a>
+    </div>
+  </div>
+
   <div class="table-responsive">
-    <table class="table align-middle mb-0">
-      <thead><tr><th>Payout ID</th><th>Method</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Payout ID</th>
+          <th>Method</th>
+          <th>Items</th>
+          <th>Amount</th>
+          <th>Status</th>
+          <th>Date</th>
+          <th class="text-end">Statement</th>
+        </tr>
+      </thead>
       <tbody>
         {% for payout in payouts %}
         <tr>
-          <td>#{{ payout.id }}</td>
+          <td><code>{{ payout.display_id }}</code></td>
           <td>{{ payout.method }}</td>
-          <td>${{ payout.amount }}</td>
-          <td><span class="badge bg-success">{{ payout.status }}</span></td>
-          <td>{{ payout.created_at|date:"M d, Y" }}</td>
+          <td>
+            <span class="text-muted small">
+              {{ payout.item_count }} {% if store.business_type == "service" %}booking{% else %}order{% endif %}{{ payout.item_count|pluralize }}
+            </span>
+          </td>
+          <td class="fw-semibold">{{ payout.amount|floatformat:2 }} {{ currency }}</td>
+          <td>
+            {% if payout.status == "paid" or payout.status == "completed" or payout.status == "disbursed" %}
+              <span class="badge bg-success">{{ payout.status_display }}</span>
+            {% elif payout.status == "pending" or payout.status == "processing" %}
+              <span class="badge bg-warning text-dark">{{ payout.status_display }}</span>
+            {% elif payout.status == "failed" or payout.status == "cancelled" %}
+              <span class="badge bg-danger">{{ payout.status_display }}</span>
+            {% else %}
+              <span class="badge bg-secondary">{{ payout.status_display }}</span>
+            {% endif %}
+          </td>
+          <td>
+            {{ payout.created_at|date:"M d, Y" }}
+            {% if payout.paid_at %}
+              <div class="small text-muted">Paid {{ payout.paid_at|date:"M d, Y" }}</div>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            <a
+              href="{% url 'shopkeeper:download_payout_statement' payout.id %}"
+              class="btn btn-sm btn-outline-primary"
+            >
+              CSV
+            </a>
+          </td>
         </tr>
         {% empty %}
-        <tr><td colspan="5" class="text-center py-4 text-body-secondary">No payout history yet.</td></tr>
+        <tr>
+          <td colspan="7" class="text-center py-4 text-body-secondary">
+            No payout history yet.
+          </td>
+        </tr>
         {% endfor %}
       </tbody>
     </table>
