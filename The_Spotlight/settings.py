@@ -56,6 +56,9 @@ INSTALLED_APPS = [
     'marketing',
     'shopkeeper',
     'operations',
+
+    #For media storage
+    'cloudinary',
 ]
 
 AUTH_USER_MODEL = "accounts.User"

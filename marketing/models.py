@@ -5,6 +5,7 @@ from django.db import models
 from django.utils.text import slugify
 from stores.models import Category, Store
 from transactions.models import ZERO
+from cloudinary.models import CloudinaryField
 
 
 class Advertisement(models.Model):
@@ -34,7 +35,7 @@ class Advertisement(models.Model):
   slug = models.SlugField(max_length=220, unique=True, blank=True)
   # offer = models.CharField(max_length=200, blank=True)
   description = models.TextField(blank=True)
-  banner_image = models.ImageField(upload_to='ads/banners/', blank=True, null=True)
+  banner_image = CloudinaryField('image', folder='ads/banners', blank=True, null=True)
   target_url = models.URLField(
       blank=True, help_text='Custom landing page or store link for the ad click.'
   )
@@ -103,7 +104,7 @@ class OneTimeOffer(models.Model):
         max_digits=10, decimal_places=2, default=ZERO, blank=True
     )
     # price_cut = models.DecimalField(max_digits=10, decimal_places=2, default=ZERO, blank=True, null=True)
-    image = models.ImageField(upload_to="deals/images/", blank=True, null=True)
+    image = CloudinaryField('image', folder='deals/images', blank=True, null=True)
     stock = models.PositiveIntegerField(default=1)
     is_available = models.BooleanField(default=True)
 
@@ -134,7 +135,7 @@ class Announcement(models.Model):
   title = models.CharField(max_length=200)
   slug = models.SlugField(max_length=220, unique=True, blank=True)
   content = models.TextField()
-  banner_image = models.ImageField(upload_to='announcements/', blank=True, null=True)
+  banner_image = CloudinaryField('image', folder='announcements', blank=True, null=True)
 
   # Visibility & Scheduling
   is_active = models.BooleanField(default=True)

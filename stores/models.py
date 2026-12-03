@@ -8,6 +8,7 @@ from django.db import models, transaction
 from django.db.models import Avg, Count, Q
 from django.template.defaultfilters import slugify
 from django.utils import timezone
+from cloudinary.models import CloudinaryField
 
 ZERO = Decimal("0.00")
 RATING_VALIDATORS = [MinValueValidator(1), MaxValueValidator(5)]
@@ -104,8 +105,8 @@ class Store(models.Model):
     slug = models.SlugField(max_length=160, unique=True, blank=True)
     tagline = models.CharField(max_length=160, blank=True, default="")
     description = models.TextField(blank=True, default="")
-    logo = models.ImageField(upload_to="stores/logos/", blank=True, null=True)
-    banner = models.ImageField(upload_to="stores/banners/", blank=True, null=True)
+    logo = CloudinaryField('image', folder='stores/logos', blank=True, null=True)
+    banner = CloudinaryField('image', folder='stores/banners', blank=True, null=True)
 
     # Classification & Catalog
     business_type = models.ForeignKey(
@@ -299,7 +300,7 @@ class Service(models.Model):
         blank=True,
         help_text="Approximate duration of the service in minutes.",
     )
-    image = models.ImageField(upload_to="services/images/", blank=True, null=True)
+    image = CloudinaryField('image', folder='services/images', blank=True, null=True)
     is_available = models.BooleanField(default=True)
     is_featured = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -347,7 +348,7 @@ class Product(models.Model):
     price_cut = models.DecimalField(
         max_digits=10, decimal_places=2, default=ZERO, blank=True, null=True
     )
-    image = models.ImageField(upload_to="products/images/", blank=True, null=True)
+    image = CloudinaryField('image', folder='products/images', blank=True, null=True)
     stock = models.PositiveIntegerField(default=0)
     is_available = models.BooleanField(default=True)
     is_featured = models.BooleanField(default=False)

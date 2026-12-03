@@ -3,6 +3,7 @@ from django.contrib.auth.models import (
     BaseUserManager,
     PermissionsMixin,
 )
+from cloudinary.models import CloudinaryField
 from django.db import models
 from django.conf import settings
 from django.db.models.signals import post_save
@@ -97,7 +98,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     phone = models.CharField(
         max_length=16, blank=True, validators=[phone_validator]
     )
-    avatar = models.ImageField(upload_to="avatars/", blank=True, null=True)
+    avatar = CloudinaryField("image", folder="avatars", blank=True, null=True)
 
     # Campus info (optional; useful for trust and vendor verification)
     student_id = models.CharField(max_length=30, blank=True)

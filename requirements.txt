@@ -2,14 +2,17 @@ asgiref==3.13.0
 certifi==2026.10.23
 cffi==2.1.1
 charset-normalizer==3.5.2
+cloudinary==1.47.0
 cryptography==50.0.2
 Django==5.2.19
 django-allauth==65.21.1
+django-cloudinary-storage==0.3.0
 django-stubs==6.1.2
 django-stubs-ext==6.1.2
 djangorestframework==3.18.3
 djangorestframework_simplejwt==5.5.1
 google-auth==2.62.1
+gunicorn==27.0.1
 idna==3.20
 pillow==13.0.0
 psycopg==3.3.8
@@ -29,4 +32,3 @@ typing_extensions==4.16.0
 tzdata==2026.6
 urllib3==2.8.0
 whitenoise==6.12.0
-gunicorn
