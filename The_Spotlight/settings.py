@@ -155,8 +155,8 @@ LOGIN_URL = '/login'
 LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = "/login/"
 
-# ACCOUNT_ADAPTER = "accounts.adapters.CustomAccountAdapter"
-# ACCOUNT_ADAPTER = "accounts.adapters.CustomAccountAdapter"
+ACCOUNT_ADAPTER = "accounts.adapters.CustomAccountAdapter"
+SOCIALACCOUNT_ADAPTER = "accounts.adapters.CustomSocialAccountAdapter"
 
 # Google OAuth Credentials (Obtain from Google Cloud Console)
 SOCIALACCOUNT_PROVIDERS = {
