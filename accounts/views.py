@@ -233,8 +233,14 @@ class LoginView(View):
     template_name = 'accounts/login.html'
 
     def get(self, request):
+        # auto verify email if user login with Google and email is verified by Google
+        if request.user.is_authenticated and request.user.auth_provider == User.AuthProvider.GOOGLE:
+            if not request.user.is_email_verified:
+                request.user.is_email_verified = True
+                request.user.save(update_fields=['is_email_verified'])
+                
         if request.user.is_authenticated:
-            if request.user.is_email_verified:
+            if request.user.is_email_verified or getattr(request.user, 'auth_provider', None) != getattr(User, 'AuthProvider', None).EMAIL:  # type: ignore
                 if request.user.role == "customer":
                     return redirect('core:home')
                 elif request.user.role == "vendor":
@@ -667,3 +673,17 @@ def become_vendor(request):
         return redirect("shopkeeper:home")
 
     return render(request, "accounts/become-vendor.html", context)
+
+def google_onboard(request):
+    user = request.user
+
+    if not user.is_authenticated:
+        return redirect('accounts:login')
+
+    if user.auth_provider != User.AuthProvider.GOOGLE:
+        return redirect('accounts:login')
+
+    if not user.full_name or not user.country or not user.phone:
+        return redirect_by_role(user, onboarding=True, request=request)
+
+    return redirect_by_role(user, request=request)

@@ -1,8 +1,10 @@
 from django.shortcuts import redirect
+from rest_framework import request
 from .models import User
 import sib_api_v3_sdk
 from sib_api_v3_sdk.rest import ApiException
 from django.conf import settings
+from django.contrib import messages
 
 def send_verification_email(user_email: str, user_name: str, verification_url: str) -> bool:
     """Sends account verification link using Brevo Transactional Email API."""
@@ -99,7 +101,15 @@ def send_password_reset_email(user_email: str, user_name: str, reset_url: str) -
         return False
 
     
-def redirect_by_role(user):
+def redirect_by_role(user, onboarding=False, request=None):
+    if onboarding:
+        messages.warning(request, "Please complete your onboarding process to access your dashboard.") # type: ignore
+        if user.role == User.Role.ADMIN or user.is_superuser:
+            return redirect('/portal/settings/')
+        elif user.role == User.Role.VENDOR:
+            return redirect('/shopkeeper/')
+        else:
+            return redirect('core:user_profile')
     
     if user.role == User.Role.ADMIN or user.is_superuser:
         return redirect('/portal/')
