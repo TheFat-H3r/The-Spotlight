@@ -1,142 +1,510 @@
 {% extends 'core/base.html' %}
 {% load static %}
 
-{% block title %}Privacy | The Spotlight{% endblock %}
+{% block title %}Privacy Policy | The Spotlight{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/privacy.css' %}">
+{% endblock %}
 
 {% block content %}
-
-    <!--------------- blog-tittle-section---------------->
-    <section class="blog about-blog">
-        <div class="container">
-            <div class="blog-bradcrum">
-                <span><a href="index.html">Home</a></span>
-                <span class="devider">/</span>
-                <span><a href="#">Privacy Policy</a></span>
-            </div>
-            <div class="blog-heading about-heading">
-                <h1 class="heading">Privacy Policy</h1>
-            </div>
+<!--------------- Page Header / Breadcrumb --------------->
+<section class="blog about-blog spotlight-policy-hero" aria-labelledby="privacy-page-title">
+    <div class="container">
+        <nav class="blog-bradcrum" aria-label="Breadcrumb">
+            <span><a href="{% url 'core:home' %}">Home</a></span>
+            <span class="devider" aria-hidden="true">/</span>
+            <span aria-current="page">Privacy Policy</span>
+        </nav>
+        <div class="blog-heading about-heading">
+            <h1 id="privacy-page-title" class="heading">Privacy Policy</h1>
+            <p class="policy-subtitle">
+                How The Nova Group Ltd. protects personal data under the Mauritius Data Protection Act 2017 (DPA 2017).
+            </p>
         </div>
-    </section>
-    <!--------------- blog-tittle-section-end---------------->
+    </div>
+</section>
 
-    <!--------------- privacy-section --------------->
-    <section class="product privacy footer-padding">
-        <div class="container">
-            <div class="privacy-section">
-                <div class="policy">
-                    <h5 class="intro-heading">1. What Are Privacy Policy ?</h5>
-                    <p class="policy-details">Terms and conditions typically have a short description of your privacy
-                        policy or a statement
-                        declaring that using the site means expressing consent to the way you handle and process
-                        personal data. It has survived not only five centuries but also the on leap into electronic
-                        typesetting, remaining essentially unchanged. It wasn’t popularised in the 1960s with the
-                        release of Letraset sheets containing Lorem Ipsum passages, andei more recently with desktop
-                        publishing software like Aldus PageMaker including versions of Lorem Ipsum to make a type
-                        specimen book.</p>
+<!--------------- Main Privacy Policy Section --------------->
+<section class="product privacy footer-padding spotlight-policy-section">
+    <div class="container">
+        <div class="spotlight-policy-layout">
+
+            <!--------------- Sticky Table of Contents --------------->
+            <aside class="policy-toc" aria-label="Policy sections">
+                <div class="toc-card">
+                    <h2 class="toc-title">On This Page</h2>
+                    <ol class="toc-list">
+                        <li><a href="#section-1">1. Introduction &amp; Controller</a></li>
+                        <li><a href="#section-2">2. Personal Data Collected</a></li>
+                        <li><a href="#section-3">3. Purposes &amp; Lawful Bases</a></li>
+                        <li><a href="#section-4">4. Data Sharing &amp; Processors</a></li>
+                        <li><a href="#section-5">5. Cross-Border Transfers</a></li>
+                        <li><a href="#section-6">6. Security &amp; Breach Response</a></li>
+                        <li><a href="#section-7">7. Retention &amp; Storage</a></li>
+                        <li><a href="#section-8">8. Your DPA 2017 Rights</a></li>
+                        <li><a href="#section-9">9. Cookies &amp; Sessions</a></li>
+                        <li><a href="#section-10">10. Updates &amp; Contact</a></li>
+                    </ol>
                 </div>
-                <div class="policy">
-                    <h5 class="intro-heading">2. Ecommerce Terms and Conditions Examples</h5>
-                    <p class="policy-details">While it’s not legally required for ecommerce websites to have a terms and
-                        conditions agreement, adding one will help protect your online business.As terms and conditions
-                        are legally enforceable rules, they allow you to set standards for how users interact with your
-                        site. Here are some of the major benefits of including terms and conditions on your ecommerce
-                        site:
+            </aside>
 
-                        <span class="policy-inner-text">
-                            It has survived not only five centuries but also the on leap into electronic typesetting,
-                            remaining essentially unchanged. It wasn’t popularised in the 1960s with the release of
-                            Letraset
-                            sheets containing Lorem Ipsum passages, andei more recently with desktop.
-                        </span>
+            <!--------------- Policy Body --------------->
+            <div class="privacy-section spotlight-policy-content">
+
+                <!-- Metadata Summary Strip -->
+                <div class="policy-meta-banner" role="region" aria-label="Policy summary metadata">
+                    <div class="meta-item">
+                        <span class="meta-label">Effective Date</span>
+                        <strong class="meta-value">November 29, 2026</strong>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Data Controller</span>
+                        <strong class="meta-value">The Nova Group Ltd. (Pamplemousses, Mauritius)</strong>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Data Protection Contact</span>
+                        <strong class="meta-value">
+                            <a href="mailto:support@the-spotlight.net">support@the-spotlight.net</a>
+                        </strong>
+                    </div>
+                </div>
+
+                <!-- Section 1 -->
+                <article id="section-1" class="policy">
+                    <h2 class="intro-heading">1. Introduction &amp; Data Controller Identity</h2>
+                    <p class="policy-details">
+                        This Privacy Policy sets out the principles and practices governing the collection, processing,
+                        storage, and protection of personal data on <strong>The Spotlight</strong> platform, operated by
+                        <strong>The Nova Group Ltd.</strong> (&ldquo;we&rdquo;, &ldquo;us&rdquo;, &ldquo;our&rdquo;), an
+                        entity registered in Pamplemousses, Mauritius.
                     </p>
-                    <div class="policy-features">
-                        <h5 class="intro-heading">Features :</h5>
-                        <ul>
+                    <p class="policy-details">
+                        The Nova Group Ltd. serves as the designated Data Controller under the
+                        <strong>Mauritius Data Protection Act 2017 (DPA 2017)</strong> for all processing activities
+                        connected to The Spotlight platform. The Spotlight is custom-designed to serve the
+                        <strong>African Leadership College of Higher Education (ALCHE)</strong> campus community situated in
+                        Pamplemousses, Mauritius.
+                    </p>
+                    <p class="policy-details">
+                        We are firmly committed to safeguarding the privacy and fundamental rights of our entire
+                        community&mdash;including ALCHE students, campus vendors, service providers, and, upon
+                        implementation of Phase 2, registered off-campus buyers. Every operational layer of The Spotlight
+                        is structured in strict adherence to the DPA 2017 and the guidelines issued by the
+                        <strong>Data Protection Office (DPO) of Mauritius</strong>.
+                    </p>
+                </article>
+
+                <!-- Section 2 -->
+                <article id="section-2" class="policy">
+                    <h2 class="intro-heading">2. Categories of Personal Data We Collect</h2>
+                    <p class="policy-details">
+                        To facilitate digital commerce, venture showcases, and campus logistics, The Spotlight collects
+                        both mandatory data necessary for legal and service execution, as well as voluntary information
+                        provided by users.
+                    </p>
+
+                    <div class="policy-subblock">
+                        <h3 class="sub-heading">2.1 Account &amp; Authentication Data (Mandatory)</h3>
+                        <ul class="policy-list">
+                            <li><strong>Standard Credentials:</strong> Full legal name, verified email address, and cryptographically hashed password credentials.</li>
+                            <li><strong>Single Sign-On (SSO):</strong> When authenticating via Google OAuth, we collect your primary Google profile identifiers, specifically your full name, email address, and profile avatar link.</li>
+                        </ul>
+                    </div>
+
+                    <div class="policy-subblock">
+                        <h3 class="sub-heading">2.2 Campus &amp; Role Profile Data</h3>
+                        <ul class="policy-list">
+                            <li><strong>User Role Classifications:</strong> Category attributes designating accounts as Customer, Vendor, or Administrator.</li>
+                            <li><strong>Campus Logistics (ALCHE Community):</strong> Academic program of study, registered cohort (e.g., F&rsquo;25), assigned campus residence hall (Maps, Songhai, Kongo, or Aksum), and designated room identifier (e.g., S101).</li>
+                            <li><strong>Off-Campus Profiles (Phase 2):</strong> Primary contact numbers, secondary contact information, and physical delivery address details for external buyers.</li>
+                        </ul>
+                    </div>
+
+                    <div class="policy-subblock">
+                        <h3 class="sub-heading">2.3 Vendor Application &amp; Storefront Data</h3>
+                        <ul class="policy-list">
+                            <li>Business name, venture classification, category descriptions, storefront logos, and product/service media assets.</li>
+                            <li>Service availability schedules, booking capacities, and administrative verification documentation submitted during the formal vendor onboarding workflow.</li>
+                        </ul>
+                    </div>
+
+                    <div class="policy-subblock">
+                        <h3 class="sub-heading">2.4 Transactional &amp; Activity Data</h3>
+                        <ul class="policy-list">
+                            <li>Order histories, active cart configurations, appointment booking timestamps, fulfillment state flags, student vendor reviews, numerical ratings, and complaint/support tickets.</li>
                             <li>
-                                <p>slim body with metal cover</p>
-                            </li>
-                            <li>
-                                <p>latest Intel Core i5-1135G7 processor (4 cores / 8 threads)</p>
-                            </li>
-                            <li>
-                                <p>8GB DDR4 RAM and fast 512GB PCIe SSD</p>
-                            </li>
-                            <li>
-                                <p>NVIDIA GeForce MX350 2GB GDDR5 graphics card backlit keyboard, touchpad with gesture
-                                    support</p>
+                                <strong>Financial Data Exclusions:</strong> Payments are conducted independently between
+                                buyers and vendors through external channels or physical settlement upon delivery/pickup.
+                                The Spotlight does <strong>NOT</strong> collect, process, or store credit card numbers,
+                                debit credentials, bank account numbers, or mobile money PINs.
                             </li>
                         </ul>
                     </div>
-                </div>
-                <div class="policy">
-                    <h5 class="intro-heading">3. Ecommerce Terms and Conditions Template [Free]</h5>
-                    <p class="policy-details">Lorem Ipsum is simply dummy text of the printing and typesetting industry.
-                        Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown
-                        printer took a galley of type and scrambled it to make a type specimen book. It has survived not
-                        only five centuries but also the on leap into electronic typesetting, remaining essentially
-                        unchanged. It wasn’t popularised in the 1960s with the release of Letraset sheets containing
-                        Lorem Ipsum passages, andei more recently with desktop publishing software like Aldus PageMaker
-                        including versions of Lorem Ipsum to make a type specimen book. five centuries but also the on
-                        leap into electronic typesetting, remaining essentially unchanged. It wasn’t popularised in the
-                        1960s with the release of Letraset sheets containing Lorem Ipsum passages, andei more recently
-                        with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum to make
-                        a type specimen book.
-                    </p>
-                </div>
-                <div class="policy">
-                    <h5 class="intro-heading">4. What to Include in Terms and Conditions for Online Stores</h5>
-                    <p class="policy-details">Lorem Ipsum is simply dummy text of the printing and typesetting industry.
-                        Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown
-                        printer took a galley of type and scrambled it to make a type specimen book. It has survived not
-                        only five centuries but also the on leap into electronic typesetting, remaining essentially
-                        unchanged. It wasn’t popularised in the 1960s with the release of Letraset sheets containing
-                        Lorem Ipsum passages, andei more recently with desktop publishing software like Aldus PageMaker
-                        including versions of Lorem Ipsum to make a type specimen book.
 
-                        <span class="policy-inner-text">
-                            five centuries but also the on leap into electronic typesetting, remaining essentially
-                            unchanged. It wasn’t popularised in the 1960s with the release of Letraset sheets containing
-                            Lorem Ipsum passages, andei more recently with desktop publishing software like Aldus
-                            PageMaker including versions of Lorem Ipsum to make a type specimen book. It wasn’t
-                            popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum
-                            passages, andei more recently with desktop publishing software like Aldus PageMaker
-                            including versions of Lorem Ipsum to make a type specimen book.
-                        </span>
-                    </p>
-                </div>
-                <div class="policy">
-                    <h5 class="intro-heading">05.Pricing and Payment Terms</h5>
-                    <p class="policy-details">Lorem Ipsum is simply dummy text of the printing and typesetting industry.
-                        Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown
-                        printer took a galley of type and scrambled it to make a type specimen book. It has survived not
-                        only five centuries but also the on leap into electronic typesetting, remaining essentially
-                        unchanged. It wasn’t popularised in the 1960s with the release of Letraset sheets containing
-                        Lorem Ipsum passages, andei more recently with desktop publishing software like Aldus PageMaker
-                        including versions of Lorem Ipsum to make a type specimen book.
+                    <div class="policy-subblock">
+                        <h3 class="sub-heading">2.5 Communication &amp; Technical Data</h3>
+                        <ul class="policy-list">
+                            <li><strong>Operational Communications:</strong> Email addresses used for transactional verification, order lifecycle updates, and appointment status updates (delivered via Brevo).</li>
+                            <li><strong>Instant Notifications:</strong> Phone numbers and WhatsApp numbers for real-time order notifications and service updates.</li>
+                            <li><strong>System Logs:</strong> Network information including IP addresses, web browser signatures, access timestamps, and essential security session tokens.</li>
+                        </ul>
+                    </div>
 
-                        <span class="policy-inner-text">
-                            five centuries but also the on leap into electronic typesetting, remaining essentially
-                            unchanged. It wasn’t popularised in the 1960s with the release of Letraset sheets containing
-                            Lorem Ipsum passages, andei more recently with desktop publishing software like Aldus
-                            PageMaker including versions of Lorem Ipsum to make a type specimen book. It wasn’t
-                            popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum
-                            passages, andei more recently with desktop publishing software like Aldus PageMaker
-                            including versions of Lorem Ipsum to make a type specimen book.
-                        </span>
-                        <span class="policy-inner-text">
-                            It has survived not only five centuries but also the on leap into electronic typesetting,
-                            remaining essentially unchanged. It wasn’t popularised in the 1960s with the release of
-                            Letraset sheets containing Lorem Ipsum passages, andei more recently with desktop publishing
-                            software like Aldus PageMaker including versions of Lorem Ipsum to make a type specimen
-                            book.
-                        </span>
+                    <div class="policy-table-wrapper">
+                        <table class="policy-data-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Data Category</th>
+                                    <th scope="col">Primary Data Elements</th>
+                                    <th scope="col">Obligation Level</th>
+                                    <th scope="col">Storage Location</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Authentication</strong></td>
+                                    <td>Name, Email, Password Hash, Google OAuth ID</td>
+                                    <td>Mandatory</td>
+                                    <td>Encrypted Cloud Database</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Campus Identity</strong></td>
+                                    <td>Residence Hall, Room Number, Cohort, Role</td>
+                                    <td>Mandatory for Campus Users</td>
+                                    <td>Encrypted Cloud Database</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Vendor Assets</strong></td>
+                                    <td>Business Name, Portfolio Images, Schedules</td>
+                                    <td>Mandatory for Vendors</td>
+                                    <td>Cloud Media Storage</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Transaction Logs</strong></td>
+                                    <td>Order History, Booking Status, Support Logs</td>
+                                    <td>Mandatory for Usage</td>
+                                    <td>Database / Audit Logs</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Direct Contact</strong></td>
+                                    <td>WhatsApp Number, Email Notification Logs</td>
+                                    <td>Conditional / Operational</td>
+                                    <td>Third-Party API Service</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+
+                <!-- Section 3 -->
+                <article id="section-3" class="policy">
+                    <h2 class="intro-heading">3. Purposes &amp; Lawful Bases for Processing</h2>
+                    <p class="policy-details">
+                        Under Sections 23 and 28 of the Mauritius Data Protection Act 2017, all processing activities
+                        conducted by The Nova Group Ltd. are justified by an established lawful basis.
                     </p>
-                </div>
+
+                    <!-- Styled Visual Diagram: Purposes & Lawful Bases (DPA 2017) -->
+                    <div class="lawful-bases-diagram" aria-label="Purposes and Lawful Bases under DPA 2017">
+                        <div class="diagram-root">PURPOSES &amp; LAWFUL BASES (DPA 2017)</div>
+                        <div class="diagram-branches">
+                            <div class="diagram-card">
+                                <div class="diagram-card-header">Contract Performance</div>
+                                <ul>
+                                    <li>Account Mgmt</li>
+                                    <li>Order Routing</li>
+                                    <li>Bookings</li>
+                                </ul>
+                            </div>
+                            <div class="diagram-card">
+                                <div class="diagram-card-header">Legitimate Interests</div>
+                                <ul>
+                                    <li>Fraud Prev.</li>
+                                    <li>Moderation</li>
+                                    <li>Security</li>
+                                </ul>
+                            </div>
+                            <div class="diagram-card">
+                                <div class="diagram-card-header">Explicit Consent (Opt-In Only)</div>
+                                <ul>
+                                    <li>Featured Offers</li>
+                                    <li>Campus Newsletters</li>
+                                    <li>Marketing Updates</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="policy-subblock">
+                        <h3 class="sub-heading">3.1 Performance of a Contract (DPA 2017 Section 28(a))</h3>
+                        <p class="policy-details">
+                            Processing is necessary to create and administer platform user accounts, display storefront
+                            inventories, register appointments, and route transactional notifications. When an order or
+                            booking is initiated, necessary details (customer name, phone number, residence hall, and
+                            room number or pickup point) are transmitted to the chosen vendor to fulfill the request.
+                        </p>
+                    </div>
+
+                    <div class="policy-subblock">
+                        <h3 class="sub-heading">3.2 Legitimate Interests &amp; Campus Safety (DPA 2017 Section 28(f))</h3>
+                        <p class="policy-details">
+                            We process profile, activity, and log data to verify student vendor eligibility against ALCHE
+                            entrepreneurship standards, prevent marketplace fraud, moderate listings and reviews, settle
+                            user disputes, and maintain IT infrastructure security.
+                        </p>
+                    </div>
+
+                    <div class="policy-subblock">
+                        <h3 class="sub-heading">3.3 Explicit Consent (DPA 2017 Section 23)</h3>
+                        <p class="policy-details">
+                            Where optional marketing materials, featured campus promotions, or platform updates are
+                            distributed via email or WhatsApp, processing relies entirely on explicit opt-in consent. Users
+                            may modify their preferences or revoke consent at any time without impacting their core platform
+                            privileges.
+                        </p>
+                    </div>
+
+                    <div class="policy-subblock">
+                        <h3 class="sub-heading">3.4 Legal &amp; Regulatory Compliance (DPA 2017 Section 28(c))</h3>
+                        <p class="policy-details">
+                            We retain specific operational logs and business records to comply with statutory legal
+                            requirements under Mauritian law or to respond to valid process requests issued by judicial
+                            authorities.
+                        </p>
+                    </div>
+                </article>
+
+                <!-- Section 4 -->
+                <article id="section-4" class="policy">
+                    <h2 class="intro-heading">4. Data Sharing &amp; Third-Party Processors</h2>
+                    <p class="policy-details">
+                        The Nova Group Ltd. maintains strict protocols regarding the disclosure of personal data.
+                        Information is shared only under the conditions outlined below:
+                    </p>
+
+                    <div class="policy-subblock">
+                        <h3 class="sub-heading">4.1 Inter-User Data Transfers (Buyers &amp; Vendors)</h3>
+                        <p class="policy-details">
+                            When a buyer places an order or schedules a service, The Spotlight reveals the customer&rsquo;s
+                            name, phone/WhatsApp number, and campus residence/room location to the handling vendor. Vendors
+                            are legally bound by our terms and the DPA 2017 not to retain or use these details for
+                            unsolicited marketing.
+                        </p>
+                    </div>
+
+                    <div class="policy-subblock">
+                        <h3 class="sub-heading">4.2 Infrastructure &amp; Operational Service Processors</h3>
+                        <p class="policy-details">
+                            We engage trusted third-party service providers to maintain platform operations. These
+                            processors operate under strict data protection agreements:
+                        </p>
+                        <ul class="policy-list">
+                            <li><strong>Google Cloud &amp; OAuth Services:</strong> Secure user authentication and identity verification.</li>
+                            <li><strong>Brevo (formerly Sendinblue):</strong> Dispatch of system-critical transactional emails, verification links, and system notifications.</li>
+                            <li><strong>WhatsApp Business API Infrastructure:</strong> Delivery of transactional order updates and scheduling notifications.</li>
+                            <li><strong>Secure Cloud Hosting Providers:</strong> Managed databases and application host environments operating with end-to-end encryption.</li>
+                        </ul>
+                    </div>
+
+                    <div class="policy-subblock">
+                        <h3 class="sub-heading">4.3 ALCHE Institutional Governance</h3>
+                        <p class="policy-details">
+                            Aggregated, fully anonymized venture sales statistics may be shared with ALCHE faculty
+                            overseeing student entrepreneurship programs. Identifiable personal data will only be shared
+                            with ALCHE Administration if formally requested to investigate confirmed, severe breaches of the
+                            ALCHE Student Code of Conduct or immediate threats to campus safety.
+                        </p>
+                    </div>
+
+                    <div class="policy-subblock">
+                        <h3 class="sub-heading">4.4 Exclusion of Commercial Data Sales</h3>
+                        <p class="policy-details policy-callout">
+                            The Nova Group Ltd. does <strong>not</strong> sell, rent, lease, or trade user personal data
+                            to any external commercial entity under any circumstances.
+                        </p>
+                    </div>
+                </article>
+
+                <!-- Section 5 -->
+                <article id="section-5" class="policy">
+                    <h2 class="intro-heading">5. Cross-Border Data Transfers</h2>
+                    <span class="legal-ref-badge">Ref: Section 36 of the Mauritius Data Protection Act 2017</span>
+                    <p class="policy-details">
+                        While The Spotlight primarily serves the ALCHE community in Pamplemousses, Mauritius, our
+                        technical infrastructure relies partly on distributed cloud services. As a result, certain data
+                        operations (such as authentication through Google OAuth, hosting through Cloudflare, or system
+                        notifications via Brevo) require transfers to servers outside Mauritius.
+                    </p>
+                    <p class="policy-details">
+                        Where cross-border processing occurs, The Nova Group Ltd. ensures that international service
+                        providers provide adequate safeguards, robust encryption protocols, and contractual protections that
+                        meet or exceed the requirements of Section 36 of the DPA 2017.
+                    </p>
+                </article>
+
+                <!-- Section 6 -->
+                <article id="section-6" class="policy">
+                    <h2 class="intro-heading">6. Data Security &amp; Breach Notification</h2>
+                    <span class="legal-ref-badge">Ref: Sections 31 &amp; 37 of the Mauritius Data Protection Act 2017</span>
+
+                    <div class="policy-subblock">
+                        <h3 class="sub-heading">6.1 Technical &amp; Organizational Security Measures</h3>
+                        <p class="policy-details">
+                            The Nova Group Ltd. implements industry-standard administrative, physical, and technical
+                            safeguards to secure personal data against unauthorized access, destruction, loss, or
+                            alteration:
+                        </p>
+                        <ul class="policy-list">
+                            <li>Transport Layer Security (HTTPS/TLS) encryption across all public web endpoints.</li>
+                            <li>Strong, non-reversible cryptographic hashing algorithms applied to all stored account passwords.</li>
+                            <li>Strict Role-Based Access Control (RBAC) ensures data boundaries between Customer, Vendor, and Administrative privileges.</li>
+                            <li>Comprehensive system log auditing to track system modifications and detect unauthorized access attempts.</li>
+                        </ul>
+                    </div>
+
+                    <div class="policy-subblock">
+                        <h3 class="sub-heading">6.2 Data Breach Response Protocols</h3>
+                        <p class="policy-details">
+                            In the event of a security compromise resulting in a personal data breach likely to pose a
+                            risk to the rights and freedoms of individuals:
+                        </p>
+                        <ol class="policy-ordered-list">
+                            <li>
+                                <strong>Notification to Authorities:</strong> The Nova Group Ltd. will report the breach
+                                to the Data Protection Commissioner of Mauritius within <strong>72 hours</strong> of
+                                confirmation, in compliance with Section 37 of the DPA 2017.
+                            </li>
+                            <li>
+                                <strong>Notification to Affected Users:</strong> Where the breach is likely to result in a
+                                high risk to user rights, affected individuals will be notified directly without undue
+                                delay via their registered email address.
+                            </li>
+                        </ol>
+                    </div>
+                </article>
+
+                <!-- Section 7 -->
+                <article id="section-7" class="policy">
+                    <h2 class="intro-heading">7. Data Retention &amp; Storage Limitation</h2>
+                    <span class="legal-ref-badge">Ref: Section 21 of the Mauritius Data Protection Act 2017</span>
+                    <p class="policy-details">
+                        Personal data is retained only for as long as necessary to fulfill the purposes outlined in
+                        Section 3 of this policy.
+                    </p>
+
+                    <!-- Styled Retention Lifecycle Flow -->
+                    <div class="retention-flow" aria-label="Data retention lifecycle summary">
+                        <div class="retention-row">
+                            <span class="ret-label">Active Account</span>
+                            <span class="ret-arrow" aria-hidden="true">&rarr;</span>
+                            <span class="ret-detail">Duration of Account Lifetime</span>
+                        </div>
+                        <div class="retention-row">
+                            <span class="ret-label">Order &amp; Complaint Records</span>
+                            <span class="ret-arrow" aria-hidden="true">&rarr;</span>
+                            <span class="ret-detail">24-Month Retention Period</span>
+                            <span class="ret-arrow" aria-hidden="true">&rarr;</span>
+                            <span class="ret-detail">Anonymization / Deletion</span>
+                        </div>
+                        <div class="retention-row">
+                            <span class="ret-label">Rejected Vendor Profiles</span>
+                            <span class="ret-arrow" aria-hidden="true">&rarr;</span>
+                            <span class="ret-detail">6-Month Retention Period</span>
+                            <span class="ret-arrow" aria-hidden="true">&rarr;</span>
+                            <span class="ret-detail">Secure Deletion</span>
+                        </div>
+                        <div class="retention-row">
+                            <span class="ret-label">Inactive Accounts (24m)</span>
+                            <span class="ret-arrow" aria-hidden="true">&rarr;</span>
+                            <span class="ret-detail">Email Warning</span>
+                            <span class="ret-arrow" aria-hidden="true">&rarr;</span>
+                            <span class="ret-detail">Account Purge</span>
+                        </div>
+                    </div>
+
+                    <ul class="policy-list">
+                        <li><strong>Active Accounts:</strong> User profile details are maintained as long as the account remains open and operational.</li>
+                        <li><strong>Transaction &amp; Dispute Records:</strong> Order details, service bookings, ratings, and complaint logs are kept for 24 months after completion to manage disputes and verify user feedback, after which they are deleted or anonymized.</li>
+                        <li><strong>Unapproved Vendor Applications:</strong> Applications that are declined during vendor onboarding are deleted within 6 months.</li>
+                        <li><strong>Inactive Accounts:</strong> Accounts with no activity for 24 consecutive months will be scheduled for deletion, following an advance email notice.</li>
+                    </ul>
+                </article>
+
+                <!-- Section 8 -->
+                <article id="section-8" class="policy">
+                    <h2 class="intro-heading">8. Your Rights Under the Mauritius Data Protection Act 2017</h2>
+                    <p class="policy-details">
+                        Under Part V of the DPA 2017, all users residing in Mauritius hold specific enforceable
+                        statutory rights regarding their personal data:
+                    </p>
+                    <ul class="policy-list">
+                        <li><strong>Right of Access (Section 37):</strong> You have the right to request a copy of the personal data held by us, along with details regarding its processing.</li>
+                        <li><strong>Right to Rectification (Section 39):</strong> You may correct inaccurate or incomplete personal details. Most profile information (such as cohort or room assignment) can also be updated directly in your profile settings.</li>
+                        <li><strong>Right to Erasure / Right to be Forgotten (Section 40):</strong> You may request the deletion of your account and related data, provided no overriding legal obligation or dispute requires its retention.</li>
+                        <li><strong>Right to Restrict Processing (Section 41):</strong> You have the right to limit how we process your data under specific statutory conditions.</li>
+                        <li><strong>Right to Object (Section 42):</strong> You may object at any time to the processing of your personal data for direct marketing purposes.</li>
+                        <li><strong>Right to Data Portability (Section 43):</strong> You may request a copy of your personal data in a structured, commonly used, and machine-readable format.</li>
+                        <li><strong>Right to Withdraw Consent:</strong> Where processing is based on consent, you may withdraw that consent at any time without affecting prior lawful processing.</li>
+                    </ul>
+
+                    <div class="regulator-box">
+                        <h3 class="sub-heading">Exercising Your Statutory Rights</h3>
+                        <p class="policy-details">
+                            To submit a data protection request, email our team at
+                            <a href="mailto:support@the-spotlight.net">support@the-spotlight.net</a>.
+                        </p>
+                        <p class="policy-details">
+                            We will verify your identity before processing the request. In compliance with the DPA 2017,
+                            all verified requests will be addressed free of charge within
+                            <strong>one (1) calendar month (30 days)</strong>.
+                        </p>
+                        <p class="policy-details regulator-address">
+                            Users also have the right to file a complaint directly with the regulator:<br>
+                            <strong>Data Protection Office of Mauritius</strong><br>
+                            5th Floor, Air Mauritius Building, President John Kennedy Street, Port Louis, Mauritius<br>
+                            Website: <a href="https://dpo.govmu.org" target="_blank" rel="noopener noreferrer">dpo.govmu.org</a>
+                        </p>
+                    </div>
+                </article>
+
+                <!-- Section 9 -->
+                <article id="section-9" class="policy">
+                    <h2 class="intro-heading">9. Cookies &amp; Session Management</h2>
+                    <p class="policy-details">
+                        The Spotlight uses basic, privacy-preserving session tools:
+                    </p>
+                    <ul class="policy-list">
+                        <li><strong>Essential Session Cookies:</strong> Cryptographically signed session tokens required to authenticate user sessions, keep you signed in, and process platform requests safely.</li>
+                        <li><strong>Security Cookies:</strong> Tokens designed to prevent Cross-Site Request Forgery (CSRF) attacks.</li>
+                        <li><strong>Analytics / Optimization:</strong> Any optional analytical tools used to improve user experience will operate only with clear user notification and opt-in consent.</li>
+                    </ul>
+                </article>
+
+                <!-- Section 10 -->
+                <article id="section-10" class="policy">
+                    <h2 class="intro-heading">10. Updates to This Policy &amp; Contact Details</h2>
+                    <p class="policy-details">
+                        As The Spotlight grows&mdash;including the upcoming rollout of Phase 2 for off-campus
+                        buyers&mdash;we may update this Privacy Policy to reflect changing operational, technical, or
+                        legal standards. Material modifications will be announced via platform banners and direct email
+                        notifications prior to taking effect.
+                    </p>
+                    <div class="controller-card">
+                        <p>
+                            For questions, privacy inquiries, or data rights requests, please contact our Data Controller
+                            representative:
+                        </p>
+                        <address>
+                            <strong>The Nova Group Ltd.</strong><br>
+                            Pamplemousses, Mauritius<br>
+                            Data Protection Contact: <a href="mailto:support@the-spotlight.net">support@the-spotlight.net</a>
+                        </address>
+                    </div>
+                </article>
+
             </div>
         </div>
-    </section>
-    <!--------------- privacy-section-end --------------->
-
-    
+    </div>
+</section>
 {% endblock %}
