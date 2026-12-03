@@ -19,6 +19,7 @@ urlpatterns = [
     path('report/<slug:slug>/<slug:store>', report, name='report'),
     path('privacy-policy/', privacy, name='privacy'),
     path('terms-of-service/', terms, name='terms'),
+    path('community-guidelines/', terms, name='community-guidelines'),
 
 
     # Catalog: Products, Services & Stores
