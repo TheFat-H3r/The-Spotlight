@@ -76,6 +76,26 @@
     border-radius: 50%;
 }
 
+.settings-mobile-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    color: var(--peach);
+    background: var(--dark-charcoal);
+    border: 1px solid #382E26;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.settings-mobile-menu-btn:hover,
+.settings-mobile-menu-btn:focus {
+    color: var(--primary-black);
+    background: var(--peach);
+    border-color: var(--peach);
+}
+
 /* =====================================================
    MAIN LAYOUT
 ===================================================== */
@@ -88,17 +108,20 @@
 }
 
 /* =====================================================
-   SETTINGS SIDEBAR (DARK BROWN)
+   SETTINGS SIDEBAR & BOOTSTRAP OFFCANVAS (DARK BROWN)
 ===================================================== */
 
-.settings-sidebar {
+.settings-sidebar-offcanvas {
     position: sticky;
-    top: 25px;
+    top: 90px;
+}
+
+.settings-sidebar {
     padding: 20px 15px;
     background: var(--dark-charcoal);
     border: 1px solid #382E26;
     border-radius: 14px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
 }
 
 .settings-user-card {
@@ -160,7 +183,7 @@
     white-space: nowrap;
 }
 
-/* Navigation */
+/* Navigation (Buttons styled cleanly as tab triggers) */
 
 .settings-navigation {
     display: flex;
@@ -181,13 +204,23 @@
     display: flex;
     align-items: center;
     gap: 11px;
+    width: 100%;
     padding: 12px 11px;
     color: #D6C7B8;
+    background: transparent;
+    border: 0;
     border-radius: 8px;
+    font: inherit;
     font-size: 12px;
     font-weight: 600;
+    text-align: left;
     text-decoration: none;
-    transition: 180ms ease;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition:
+        color 150ms ease,
+        background-color 150ms ease,
+        box-shadow 150ms ease;
 }
 
 .settings-nav-link:hover {
@@ -218,9 +251,14 @@
     color: #F28B82;
 }
 
-.settings-nav-link.danger-link:hover {
+.settings-nav-link.danger-link:hover,
+.settings-nav-link.danger-link.active {
     color: #FFB4AB;
     background: rgba(217, 71, 71, 0.18);
+}
+
+.settings-nav-link.danger-link.active {
+    box-shadow: inset 3px 0 0 #F28B82;
 }
 
 /* Sidebar support */
@@ -271,7 +309,7 @@
 }
 
 /* =====================================================
-   MAIN SETTINGS CONTENT
+   MAIN SETTINGS CONTENT (STEP PANELS)
 ===================================================== */
 
 .settings-content {
@@ -287,7 +325,6 @@
     border: 1px solid var(--border-color);
     border-radius: 14px;
     box-shadow: 0 3px 12px rgba(0, 0, 0, 0.02);
-    scroll-margin-top: 25px;
 }
 
 .settings-section-heading {
@@ -424,6 +461,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 6px;
     min-height: 40px;
     padding: 0 17px;
     border-radius: 7px;
@@ -431,7 +469,12 @@
     font-size: 11px;
     font-weight: 700;
     cursor: pointer;
-    transition: all 180ms ease;
+    touch-action: manipulation;
+    transition:
+        color 150ms ease,
+        background-color 150ms ease,
+        border-color 150ms ease,
+        transform 150ms ease;
 }
 
 .settings-primary-button {
@@ -680,21 +723,10 @@
 }
 
 /* =====================================================
-   RESPONSIVE DESIGN
+   RESPONSIVE DESIGN (MATCHING BOOTSTRAP LG BREAKPOINT 991.98px)
 ===================================================== */
 
-@media (max-width: 950px) {
-    .settings-layout {
-        grid-template-columns: 220px minmax(0, 1fr);
-        gap: 18px;
-    }
-
-    .settings-section {
-        padding: 23px 20px;
-    }
-}
-
-@media (max-width: 700px) {
+@media (max-width: 991.98px) {
     .settings-page {
         width: calc(100% - 30px);
         padding: 30px 0 55px;
@@ -709,22 +741,36 @@
         grid-template-columns: 1fr;
     }
 
-    .settings-sidebar {
-        position: static;
+    .settings-sidebar-offcanvas {
+        position: fixed;
+        top: 0;
+        width: 290px !important;
+        max-width: 85vw;
+        background: var(--dark-charcoal) !important;
+        border-right: 1px solid #382E26;
     }
 
-    .settings-navigation {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 5px;
+    .settings-offcanvas-header {
+        padding: 16px 18px;
+        border-bottom: 1px solid #382E26;
     }
 
-    .settings-nav-label {
-        grid-column: 1 / -1;
+    .settings-offcanvas-header .offcanvas-title {
+        color: var(--peach);
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
     }
 
-    .settings-help {
-        display: none;
+    .settings-sidebar-offcanvas .settings-sidebar {
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .settings-section {
+        padding: 23px 20px;
     }
 }
 
@@ -762,10 +808,6 @@
     .settings-toggle-item {
         gap: 12px;
     }
-
-    .settings-navigation {
-        grid-template-columns: 1fr;
-    }
 }
 
 /* =====================================================
@@ -778,59 +820,5 @@
     .settings-page *::after {
         scroll-behavior: auto !important;
         transition: none !important;
-    }
-}
-
-/* =====================================================
-   RESPONSIVE SMOOTH SCROLL & PERFORMANCE
-===================================================== */
-
-.settings-page {
-    scroll-behavior: smooth;
-    overscroll-behavior-y: contain;
-}
-
-.settings-section {
-    scroll-margin-top: 90px; /* Clears sticky site headers cleanly */
-    content-visibility: auto;
-    contain-intrinsic-size: auto 420px;
-}
-
-.settings-sidebar {
-    top: 90px;
-    will-change: transform;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
-}
-
-.settings-nav-link,
-.settings-primary-button,
-.settings-secondary-button,
-.settings-danger-button {
-    touch-action: manipulation;
-    transition:
-        color 150ms ease,
-        background-color 150ms ease,
-        border-color 150ms ease,
-        transform 150ms ease;
-}
-
-@media (max-width: 700px) {
-    .settings-sidebar {
-        position: static;
-        will-change: auto;
-    }
-
-    .settings-section {
-        scroll-margin-top: 24px;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .settings-page {
-        scroll-behavior: auto;
-    }
-
-    .settings-section {
-        content-visibility: visible;
     }
 }
