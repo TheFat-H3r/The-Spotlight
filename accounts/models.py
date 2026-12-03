@@ -248,6 +248,9 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     def clean(self):
         super().clean()
+        if self.auth_provider == self.AuthProvider.GOOGLE:
+            self.is_email_verified = True
+
         errors = {}
 
         # 1. Enforce Country <-> Category consistency
@@ -311,6 +314,15 @@ class User(AbstractBaseUser, PermissionsMixin):
 
         if errors:
             raise ValidationError(errors)
+
+    def save(self, *args, **kwargs):
+        if self.auth_provider == self.AuthProvider.GOOGLE:
+            self.is_email_verified = True
+            update_fields = kwargs.get("update_fields")
+            if update_fields is not None and "auth_provider" in update_fields:
+                kwargs["update_fields"] = set(update_fields) | {"is_email_verified"}
+
+        super().save(*args, **kwargs)
 
     def generate_email_verification_token(self) -> str:
         """Generates a cryptographically signed token containing user's PK."""
