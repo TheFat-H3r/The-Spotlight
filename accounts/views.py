@@ -440,8 +440,8 @@ class PasswordResetRequestView(View):
             return render(request, self.template_name, context)
 
         messages.success(request, "A password reset link has been sent to your email address.")
-            
-    
+        return redirect('accounts:login')
+
 class PasswordResetConfirmView(View):
     """Handles setting the new password when user clicks the reset link."""
     template_name = 'accounts/password_reset_confirm.html'
