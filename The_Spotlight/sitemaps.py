@@ -10,22 +10,22 @@ class StaticViewSitemap(Sitemap):
 
     def items(self):
         return [
-            "home",
-            "product_list",
-            "service_list",
-            "store_list",
-            "categories",
-            "flash_sale_list",
-            "advertisement-list",
-            "announcement-list",
-            "become_vendor",
-            "about",
-            "contact",
-            "support",
-            "faq",
-            "privacy",
-            "terms",
-            "guidelines",
+            "core:home",
+            "core:hproduct_list",
+            "core:service_list",
+            "core:store_list",
+            "core:categories",
+            "core:flash_sale_list",
+            "marketing:advertisement-list",
+            "marketing:announcement-list",
+            "accounts:become_vendor",
+            "core:about",
+            "core:contact",
+            "core:support",
+            "core:faq",
+            "core:privacy",
+            "core:terms",
+            "core:guidelines",
         ]
 
     def location(self, item):

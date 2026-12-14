@@ -1,6 +1,7 @@
 from django.urls import path
 from .views import advertisement_create, advertisement_delete, advertisement_detail, advertisement_list, advertisement_update, announcement_create, announcement_delete, announcement_detail, announcement_list, announcement_update 
 
+app_name = "marketing"
 urlpatterns = [
     # Advertisement URLs
     path('ads/', advertisement_list, name='advertisement-list'),
