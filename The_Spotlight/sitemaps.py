@@ -11,7 +11,7 @@ class StaticViewSitemap(Sitemap):
     def items(self):
         return [
             "core:home",
-            "core:hproduct_list",
+            "core:product_list",
             "core:service_list",
             "core:store_list",
             "core:categories",
