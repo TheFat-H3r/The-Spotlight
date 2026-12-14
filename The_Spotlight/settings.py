@@ -148,7 +148,7 @@ ACCOUNT_SIGNUP_FIELDS = [
     'password1*',
     'password2*',
 ]
-ACCOUNT_EMAIL_VERIFICATION = "none"  # Change to 'mandatory' in production if email confirmation is needed
+ACCOUNT_EMAIL_VERIFICATION = "mandatory"  # Change to 'mandatory' in production if email confirmation is needed
 SOCIALACCOUNT_LOGIN_ON_GET = True
 SOCIALACCOUNT_QUERY_EMAIL = True
 SOCIALACCOUNT_AUTO_SIGNUP = True
