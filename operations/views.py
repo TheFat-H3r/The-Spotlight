@@ -530,7 +530,7 @@ def store_form(request, pk=None):
         if pk
         else None
     )
-    owners = User.objects.filter(is_active=True).order_by("first_name", "email")
+    owners = User.objects.filter(is_active=True).order_by("full_name", "email")
     business_types = BusinessType.objects.all().order_by("name")
     categories = Category.objects.all().order_by("name")
 

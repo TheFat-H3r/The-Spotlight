@@ -1138,7 +1138,7 @@
                                                 {% else %}
                                                     <span class="rounded-circle bg-dark text-white d-inline-flex align-items-center justify-content-center flex-shrink-0 fw-bold"
                                                         style="width: 32px; height: 32px; font-size: 12px;">
-                                                        {{ review.author.first_name|default:review.author.email|slice:":1"|upper }}
+                                                        {{ review.author.full_name|default:review.author.email|slice:":1"|upper }}
                                                     </span>
                                                 {% endif %}
                                                 <span class="new-price small text-truncate">
