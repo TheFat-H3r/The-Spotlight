@@ -28,7 +28,7 @@ SECRET_KEY = 'django-insecure-+x^#4!(*^$j2gy*68+i*a=s)*h)xij2kwro8t-q+z$ryd^3muq
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ["aluspotlight.com", "www.aluspotlight.com", "84.12.113.238"]
+ALLOWED_HOSTS = ["aluspotlight.com", "www.aluspotlight.com", "84.12.113.238", "127.0.0.1"]
 
 CSRF_TRUSTED_ORIGINS = [
     'https://aluspotlight.com',
