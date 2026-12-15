@@ -79,7 +79,7 @@
                         </p>
 
                         <div class="d-grid mt-3">
-                            <a href="{% url 'core:service-detail' service.slug %}"
+                            <a href="{% url 'core:service-detail' service.store.slug service.slug %}"
                             class="btn btn-outline-spotlight btn-sm w-100 mt-2">
                                 View Service
                             </a>

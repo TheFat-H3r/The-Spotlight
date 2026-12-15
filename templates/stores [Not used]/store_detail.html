@@ -113,7 +113,7 @@
                             <p class="text-cyan fw-bold">
                                 MUR {{ service.starting_price }}
                             </p>
-                            <a href="{% url 'core:service-detail' service.slug %}"
+                            <a href="{% url 'core:service-detail' service.store.slug service.slug %}"
                                class="btn btn-outline-spotlight btn-sm">
                                 View Service
                             </a>
