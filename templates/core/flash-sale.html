@@ -103,11 +103,11 @@
                                             <div class="price d-flex flex-wrap align-items-baseline gap-2 mt-2">
                                                 {% if item.price_cut and item.price_cut > item.price %}
                                                     <span class="price-cut">
-                                                        {{ item.store.currency|default:item.currency|default:"MUR" }} {{ item.price_cut }}
+                                                        MUR {{ item.price_cut }}
                                                     </span>
                                                 {% endif %}
                                                 <span class="new-price">
-                                                    {{ item.store.currency|default:item.currency|default:"MUR" }} {{ item.price }}
+                                                    MUR {{ item.price }}
                                                 </span>
                                             </div>
                                         </div>

@@ -407,9 +407,9 @@
                                                 </a>
                                                 <div class="price d-flex flex-wrap align-items-baseline gap-2 mt-2">
                                                     {% if product.price_cut and product.price_cut > product.price %}
-                                                        <span class="price-cut">{{ product.store.currency|default:product.currency|default:"MUR" }} {{ product.price_cut }}</span>
+                                                        <span class="price-cut">MUR {{ product.price_cut }}</span>
                                                     {% endif %}
-                                                    <span class="new-price">{{ product.store.currency|default:product.currency|default:"MUR" }} {{ product.price }}</span>
+                                                    <span class="new-price">MUR {{ product.price }}</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -484,7 +484,7 @@
                                                 </a>
                                                 <div class="price d-flex flex-wrap align-items-baseline gap-2 mt-2">
                                                     {% if service.price_cut and service.price_cut > service.starting_price %}
-                                                        <span class="price-cut">{{ service.store.currency|default:service.currency|default:"MUR" }} {{ service.price_cut }}</span>
+                                                        <span class="price-cut">MUR {{ service.price_cut }}</span>
                                                     {% endif %}
                                                     <span class="new-price">MUR {{ service.starting_price }}</span>
                                                 </div>

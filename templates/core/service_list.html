@@ -124,9 +124,7 @@
 
                                             <div class="price d-flex flex-wrap align-items-baseline gap-2 mt-2">
                                                 {% if service.price_cut and service.price_cut > service.starting_price %}
-                                                <span class="price-cut">{{
-                                                    service.store.currency|default:service.currency|default:"MUR" }} {{
-                                                    service.price_cut }}</span>
+                                                <span class="price-cut">MUR {{ service.price_cut }}</span>
                                                 {% endif %}
                                                 <span class="new-price">MUR {{ service.starting_price }}</span>
                                             </div>
