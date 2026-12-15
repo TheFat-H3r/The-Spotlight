@@ -296,9 +296,9 @@
                                     </a>
                                     <div class="price d-flex flex-wrap align-items-baseline gap-2 mt-2">
                                         {% if product.price_cut %}
-                                            <span class="price-cut">{{ product.currency|default:"MUR" }} {{ product.price_cut }}</span>
+                                            <span class="price-cut">MUR {{ product.price_cut }}</span>
                                         {% endif %}
-                                        <span class="new-price">{{ product.currency|default:"MUR" }} {{ product.price }}</span>
+                                        <span class="new-price">MUR {{ product.price }}</span>
                                     </div>
                                 </div>
                             </div>
@@ -394,11 +394,11 @@
                                         <div class="price mt-2">
                                             {% if item.price_cut and item.price_cut > item.starting_price %}
                                                 <span class="price-cut">
-                                                    {{ item.store.currency|default:"MUR" }} {{ item.price_cut }}
+                                                    MUR {{ item.price_cut }}
                                                 </span>
                                             {% endif %}
                                             <span class="new-price">
-                                                {{ item.store.currency|default:"MUR" }} {{ item.starting_price }}
+                                                MUR {{ item.starting_price }}
                                             </span>
                                         </div>
                                     {% else %}
@@ -410,11 +410,11 @@
                                         <div class="price mt-2">
                                             {% if item.price_cut and item.price_cut > item.price %}
                                                 <span class="price-cut">
-                                                    {{ item.store.currency|default:item.currency|default:"MUR" }} {{ item.price_cut }}
+                                                    MUR {{ item.price_cut }}
                                                 </span>
                                             {% endif %}
                                             <span class="new-price">
-                                                {{ item.store.currency|default:item.currency|default:"MUR" }} {{ item.price }}
+                                                MUR {{ item.price }}
                                             </span>
                                         </div>
                                     {% endif %}
@@ -547,7 +547,7 @@
                                         {{ service.name|truncatechars:30 }}
                                     </a>
                                     <div class="price mt-2">
-                                        <span class="new-price">{{ service.currency|default:"MUR" }} {{ service.starting_price }}</span>
+                                        <span class="new-price">MUR {{ service.starting_price }}</span>
                                     </div>
                                 </div>
                             </div>
@@ -656,9 +656,9 @@
                                     </a>
                                     <div class="price d-flex flex-wrap align-items-baseline gap-2 mt-2">
                                         {% if product.price_cut %}
-                                            <span class="price-cut">{{ product.currency|default:'MUR' }} {{ product.price_cut }}</span>
+                                            <span class="price-cut">MUR {{ product.price_cut }}</span>
                                         {% endif %}
-                                        <span class="new-price">{{ product.currency|default:'MUR' }} {{ product.price }}</span>
+                                        <span class="new-price">MUR {{ product.price }}</span>
                                     </div>
                                 </div>
                             </div>
