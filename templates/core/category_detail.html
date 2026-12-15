@@ -196,7 +196,7 @@
                                                 <a href="{% url 'core:book_service' item.slug %}" class="product-btn flex-grow-1 text-center">Book Service</a>
                                                 <a href="{% url 'core:service_detail' item.store.slug item.slug %}" class="product-btn flex-grow-1 text-center">View Service</a>
                                             {% else %}
-                                                <a href="{% url 'core:add_to_cart' item.slug %}" class="product-btn flex-grow-1 text-center">Add to cart</a>
+                                                <a href="{% url 'transactions:add_to_cart' item.slug %}" class="product-btn flex-grow-1 text-center">Add to cart</a>
                                                 <a href="{% url 'core:product_detail' item.slug %}" class="product-btn flex-grow-1 text-center">View Product</a>
                                             {% endif %}
                                         </div>

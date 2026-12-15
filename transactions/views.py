@@ -398,8 +398,8 @@ def _send_order_notifications(customer, customer_name, created_orders, request=N
         msg.send(fail_silently=True)
 
 @login_required
-def add_to_cart(request, product_id):
-    product = get_object_or_404(Product, pk=product_id, is_available=True)
+def add_to_cart(request, slug):
+    product = get_object_or_404(Product, slug=slug, is_available=True)
 
     # 1. If a logged-out user clicked "Add to Cart" and just finished logging in,
     # Django redirects them here via GET (?next=...). Send them back to the product page.
