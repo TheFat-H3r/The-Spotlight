@@ -4,211 +4,513 @@
 {% block title %}{{ store.name }} | The Spotlight{% endblock %}
 
 {% block content %}
+<style>
+    /* =========================================
+       1. Store Header Banner
+       ========================================= */
+    .store-header-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        background: #ffffff;
+        border: 1px solid #e9ecef;
+        border-radius: 12px;
+        padding: 24px 30px;
+    }
 
-    <!--------------- seller-sidebar-section--------------->
-    <section class="product product-sidebar seller-sidebar footer-padding">
-        <div class="container">
-            <div class="row g-5">
-                <div class="col-lg-12">
-                    <div class="seller-wrapper" data-aos="fade-up">
-                        <div class="seller-address">
-                            <div class="address email">
-                                <span>
-                                    <i class="fa-solid fa-envelope fs-4"></i>
-                                </span>
-                                <span class="inner-text">
-                                    <a href="mailto:{{ store.contact_email }}" class="__cf_email__">{{ store.contact_email }}</a>
-                                </span>
-                            </div>
-                            <div class="address tel">
-                                <span>
-                                    <i class="fa-solid fa-phone fs-4"></i>
-                                </span>
-                                <span class="inner-text">
-                                    {{ store.contact_phone }}
-                                </span>
-                            </div>
-                            <div class="address location">
-                                <span>
-                                    <i class="fa-solid fa-location-dot fs-4"></i>
-                                </span>
-                                <span class="inner-text">
-                                    {{ store.pickup_location }}
-                                </span>
-                            </div>
-                        </div>
-                        <div class="seller-info">
-                            <h2>{{ store.name }}</h2>
-                            {% if store.rating_average %}
-                            <div class="ratings">
-                                    {% for i in "12345" %}
-                                                {% if forloop.counter <= store.rating_average %}
-                                                    <i class="fa-solid fa-star" style="color: #FFA800; font-size: 14px;"></i>
-                                                {% else %}
-                                                    <i class="fa-regular fa-star" style="color: #FFA800; font-size: 14px;"></i>
-                                                {% endif %}
-                                            {% endfor %}
-                                    <span>({{ store.rating_average|floatformat:"1" }})</span>
-                            </div>
+    .store-header-brand {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        flex: 1;
+        min-width: 0;
+    }
+
+    .store-header-logo {
+        width: 110px;
+        height: 110px;
+        border-radius: 12px;
+        border: 1px solid #f0f0f0;
+        background: #fafafa;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px;
+        flex-shrink: 0;
+        overflow: hidden;
+    }
+
+    .store-header-logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    .store-header-title-group {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .store-header-title {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: #1a1a1a;
+        margin: 0 0 8px 0;
+        line-height: 1.25;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .store-header-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .store-category-pill {
+        background-color: #f4f6f8;
+        color: #333;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 5px 12px;
+        border-radius: 6px;
+        max-width: 220px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .store-header-ratings {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 14px;
+    }
+
+    .store-header-ratings span {
+        margin-left: 4px;
+        font-weight: 600;
+        color: #555;
+    }
+
+    .store-header-contacts {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        max-width: 300px;
+        flex-shrink: 0;
+        border-left: 1px solid #f0f0f0;
+        padding-left: 24px;
+    }
+
+    .store-contact-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
+        color: #555;
+        min-width: 0;
+    }
+
+    .store-contact-row i {
+        width: 16px;
+        text-align: center;
+        color: #777;
+        flex-shrink: 0;
+    }
+
+    .store-contact-row span {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .store-contact-row a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .store-contact-row a:hover {
+        text-decoration: underline;
+    }
+
+    /* =========================================
+       2. Sidebar Categories
+       ========================================= */
+    .sidebar-category-link {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 10px;
+        border-radius: 6px;
+        color: #222;
+        text-decoration: none;
+        font-size: 15px;
+        transition: background-color 0.15s ease;
+    }
+
+    .sidebar-category-link:hover,
+    .sidebar-category-link.active {
+        background-color: #f4f6f8;
+        font-weight: 600;
+    }
+
+    .sidebar-category-name {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* =========================================
+       3. Product & Service Cards (Strict Grid)
+       ========================================= */
+    .item-card {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        background: #ffffff;
+        border: 1px solid #e9ecef;
+        border-radius: 12px;
+        overflow: hidden;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .item-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Fixed 1:1 Aspect Ratio Image Box */
+    .item-card-media {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        background-color: #fafafa;
+        border-bottom: 1px solid #f0f0f0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        overflow: hidden;
+    }
+
+    .item-card-media img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain; /* Keeps product proportions intact without cropping */
+        transition: transform 0.25s ease;
+    }
+
+    .item-card:hover .item-card-media img {
+        transform: scale(1.04);
+    }
+
+    .item-type-tag {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        background: rgba(255, 255, 255, 0.92);
+        border: 1px solid #e9ecef;
+        color: #444;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 3px 8px;
+        border-radius: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+    }
+
+    .item-card-body {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        padding: 18px;
+    }
+
+    /* Reserved 2-line height for Product/Service Name */
+    .item-card-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #1a1a1a;
+        text-decoration: none;
+        line-height: 1.35;
+        height: 2.7em; /* Reserves exact 2 lines so prices align across rows */
+        margin-bottom: 8px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .item-card-title:hover {
+        color: #0d6efd;
+    }
+
+    .item-card-price {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #1a1a1a;
+        margin-bottom: 16px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .item-card-footer {
+        margin-top: auto;
+    }
+
+    .item-card-footer .product-btn {
+        display: block;
+        width: 100%;
+        text-align: center;
+    }
+
+    /* =========================================
+       4. Responsive Breakpoints
+       ========================================= */
+    @media (max-width: 991.98px) {
+        .store-header-card {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .store-header-contacts {
+            width: 100%;
+            max-width: 100%;
+            border-left: none;
+            border-top: 1px solid #f0f0f0;
+            padding-left: 0;
+            padding-top: 16px;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .store-header-brand {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 14px;
+        }
+
+        .store-header-logo {
+            width: 84px;
+            height: 84px;
+        }
+
+        .store-header-title {
+            font-size: 1.4rem;
+        }
+    }
+</style>
+
+<!--------------- seller-sidebar-section --------------->
+<section class="product product-sidebar seller-sidebar footer-padding">
+    <div class="container">
+        <div class="row g-4">
+            
+            <!-- Store Header Banner -->
+            <div class="col-12">
+                <div class="store-header-card" data-aos="fade-up">
+                    <div class="store-header-brand">
+                        <div class="store-header-logo">
+                            {% if store.logo %}
+                                <img src="{{ store.logo.url }}" alt="{{ store.name }} logo">
+                            {% else %}
+                                <img src="{% static 'img/default-store.jpeg' %}" alt="Default store logo">
                             {% endif %}
                         </div>
-                        <div class="seller-details">
-                            <div class="seller-img">
-                                <img src="{{ store.logo.url }}" alt="img">
-                            </div>
-                            <div class="aurthor">
-                                <h5>{{ store.business_type }}</h5>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-3">
-                    <div class="sidebar" data-aos="fade-right">
-                        <div class="sidebar-section">
-                            <div class="sidebar-wrapper">
-                                {% if products %}
-                                    <h5 class="wrapper-heading">Product Categories</h5>
-                                {% elif services %}
-                                    <h5 class="wrapper-heading">Service Categories</h5>
-                                {% else %}
-                                    <h5 class="wrapper-heading">Categories</h5>
+                        <div class="store-header-title-group">
+                            <h1 class="store-header-title" title="{{ store.name }}">{{ store.name }}</h1>
+                            <div class="store-header-meta">
+                                <span class="store-category-pill" title="{{ store.business_type }}">
+                                    {{ store.business_type }}
+                                </span>
+                                {% if store.rating_average %}
+                                <div class="store-header-ratings">
+                                    {% for i in "12345" %}
+                                        {% if forloop.counter <= store.rating_average %}
+                                            <i class="fa-solid fa-star" style="color: #FFA800;"></i>
+                                        {% else %}
+                                            <i class="fa-regular fa-star" style="color: #FFA800;"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                    <span>({{ store.rating_average|floatformat:"1" }})</span>
+                                </div>
                                 {% endif %}
-                                <div class="sidebar-item">
-                                    <ul class="sidebar-list">
-                                        {% for category in categories %}
-                                        <li class="list-unstyled p-2 rounded hover-category">
-                                            <i class="fa-solid fa-circle fs-6 text-secondary"></i>
-                                            <a href="?category={{ category.category_id }}"
-                                                class="fs-4 text-dark text-decoration-none">
-                                                {{ category.name }}
-                                            </a>
-                                        </li>
-                                        {% empty %}
-                                            <li>No categories available.</li>
-                                        {% endfor %}
-                                        
-                                    </ul>
-                                </div>
                             </div>
-                            
                         </div>
-                        <div class="sidebar-shop-section">
-                            <span class="wrapper-subtitle">TRENDY</span>
-                            <h5 class="wrapper-heading">Best wireless Shoes</h5>
-                            <a href="product-sidebar.html" class="shop-btn deal-btn">Shop Now </a>
+                    </div>
+
+                    <div class="store-header-contacts">
+                        <div class="store-contact-row" title="{{ store.contact_email }}">
+                            <i class="fa-solid fa-envelope"></i>
+                            <span><a href="mailto:{{ store.contact_email }}">{{ store.contact_email }}</a></span>
+                        </div>
+                        <div class="store-contact-row" title="{{ store.contact_phone }}">
+                            <i class="fa-solid fa-phone"></i>
+                            <span>{{ store.contact_phone }}</span>
+                        </div>
+                        <div class="store-contact-row" title="{{ store.pickup_location }}">
+                            <i class="fa-solid fa-location-dot"></i>
+                            <span>{{ store.pickup_location }}</span>
                         </div>
                     </div>
                 </div>
-                <div class="col-lg-9">
-                    <div class="product-sidebar-section" data-aos="fade-up">
-                        <div class="row g-5">
-                            <div class="col-lg-12">
-                                <div class="product-sorting-section">
-                                    <div class="result">
-                                        <p>
-                                            Showing
-                                            <span>{{ total_items }} results</span>
-                                        </p>
-                                    </div>
+            </div>
+
+            <!-- Left Sidebar -->
+            <div class="col-lg-3">
+                <div class="sidebar" data-aos="fade-right">
+                    <div class="sidebar-section">
+                        <div class="sidebar-wrapper">
+                            {% if products %}
+                                <h5 class="wrapper-heading">Product Categories</h5>
+                            {% elif services %}
+                                <h5 class="wrapper-heading">Service Categories</h5>
+                            {% else %}
+                                <h5 class="wrapper-heading">Categories</h5>
+                            {% endif %}
+                            <div class="sidebar-item">
+                                <ul class="sidebar-list list-unstyled mb-0">
+                                    <li class="mb-1">
+                                        <a href="?" class="sidebar-category-link {% if not request.GET.category %}active{% endif %}">
+                                            <i class="fa-solid fa-border-all text-secondary" style="font-size: 12px;"></i>
+                                            <span class="sidebar-category-name">All Items</span>
+                                        </a>
+                                    </li>
+                                    {% for category in categories %}
+                                    <li class="mb-1">
+                                        <a href="?category={{ category.category_id }}"
+                                           class="sidebar-category-link {% if request.GET.category == category.category_id|stringformat:'s' %}active{% endif %}"
+                                           title="{{ category.name }}">
+                                            <i class="fa-solid fa-circle text-secondary" style="font-size: 8px;"></i>
+                                            <span class="sidebar-category-name">{{ category.name }}</span>
+                                        </a>
+                                    </li>
+                                    {% empty %}
+                                        <li class="text-muted small px-2">No categories available.</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sidebar-shop-section">
+                        <span class="wrapper-subtitle">TRENDY</span>
+                        <h5 class="wrapper-heading">Best wireless Shoes</h5>
+                        <a href="product-sidebar.html" class="shop-btn deal-btn">Shop Now</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Product / Service Grid -->
+            <div class="col-lg-9">
+                <div class="product-sidebar-section" data-aos="fade-up">
+                    <div class="row g-4 align-items-stretch">
+                        
+                        <div class="col-12">
+                            <div class="product-sorting-section">
+                                <div class="result">
+                                    <p class="mb-0">
+                                        Showing <span>{{ total_items }} results</span>
+                                    </p>
                                 </div>
                             </div>
-                            
-                            {% for product in products %}
-                                <div class="col-lg-4 col-sm-6">
-                                    <div class="product-wrapper" data-aos="fade-up">
+                        </div>
 
-                                        <div class="product-img">
-                                            {% if product.image %}
-                                                <img src="{{ product.image.url }}" alt="{{ product.name }}">
-                                            {% endif %}
+                        <!-- Products Loop -->
+                        {% for product in products %}
+                            <div class="col-lg-4 col-sm-6">
+                                <div class="item-card" data-aos="fade-up">
+                                    <div class="item-card-media">
+                                        <span class="item-type-tag">Product</span>
+                                        {% if product.image %}
+                                            <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+                                        {% else %}
+                                            <img src="{% static 'img/default-product.jpg' %}" alt="No image available">
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="item-card-body">
+                                        <a href="#" class="item-card-title" title="{{ product.name }}">
+                                            {{ product.name }}
+                                        </a>
+                                        <div class="item-card-price">
+                                            {{ product.price }}
                                         </div>
-
-                                        <div class="product-info">
-                                            <div class="product-description">
-                                                <a href="#" class="product-details">
-                                                    {{ product.name }}
-                                                </a>
-
-                                                <div class="price">
-                                                    <span class="new-price">
-                                                        {{ product.price }}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div class="product-cart-btn">
+                                        <div class="item-card-footer">
                                             <a href="#" class="product-btn">View Product</a>
                                         </div>
-
                                     </div>
                                 </div>
-                                {% if forloop.counter|divisibleby:6 and not forloop.last %}
-                                    <div class="col-lg-12">
-                                        <div class="product-deal-section" data-aos="fade-up">
-                                            <h5 class="wrapper-heading">Get the best deal for Headphones</h5>
-                                            <a href="product-sidebar.html" class="shop-btn">Shop Now</a>
-                                        </div>
-                                    </div>
-                                {% endif %}
-                            {% endfor %}
+                            </div>
 
-
-                            {% for service in services %}
-                                <div class="col-lg-4 col-sm-6">
-                                    <div class="product-wrapper" data-aos="fade-up">
-
-                                        <div class="product-img">
-                                            {% if service.image %}
-                                                <img src="{{ service.image.url }}" alt="{{ service.name }}">
-                                            {% endif %}
-                                        </div>
-
-                                        <div class="product-info">
-                                            <div class="product-description">
-                                                <a href="#" class="product-details">
-                                                    {{ service.name }}
-                                                </a>
-
-                                                <div class="price">
-                                                    <span class="new-price">
-                                                        MUR {{ service.starting_price }}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div class="product-cart-btn">
-                                            <a href="#" class="product-btn">View Service</a>
-                                        </div>
-
-                                    </div>
-                                </div>
-                                {% if forloop.counter|divisibleby:6 and not forloop.last %}
-                                <div class="col-lg-12">
+                            {% if forloop.counter|divisibleby:6 and not forloop.last %}
+                                <div class="col-12">
                                     <div class="product-deal-section" data-aos="fade-up">
                                         <h5 class="wrapper-heading">Get the best deal for Headphones</h5>
                                         <a href="product-sidebar.html" class="shop-btn">Shop Now</a>
                                     </div>
                                 </div>
-                                {% endif %}
-                            {% endfor %}
+                            {% endif %}
+                        {% endfor %}
 
+                        <!-- Services Loop -->
+                        {% for service in services %}
+                            <div class="col-lg-4 col-sm-6">
+                                <div class="item-card" data-aos="fade-up">
+                                    <div class="item-card-media">
+                                        <span class="item-type-tag">Service</span>
+                                        {% if service.image %}
+                                            <img src="{{ service.image.url }}" alt="{{ service.name }}" loading="lazy">
+                                        {% else %}
+                                            <img src="{% static 'img/default-service.png' %}" alt="No image available">
+                                        {% endif %}
+                                    </div>
 
-                            {% if not products and not services %}
-                                <div class="col-lg-12">
-                                    <p class="text-center">
-                                        No products or services available in this store yet.
-                                    </p>
+                                    <div class="item-card-body">
+                                        <a href="#" class="item-card-title" title="{{ service.name }}">
+                                            {{ service.name }}
+                                        </a>
+                                        <div class="item-card-price">
+                                            MUR {{ service.starting_price }}
+                                        </div>
+                                        <div class="item-card-footer">
+                                            <a href="#" class="product-btn">View Service</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {% if forloop.counter|divisibleby:6 and not forloop.last %}
+                                <div class="col-12">
+                                    <div class="product-deal-section" data-aos="fade-up">
+                                        <h5 class="wrapper-heading">Get the best deal for Headphones</h5>
+                                        <a href="product-sidebar.html" class="shop-btn">Shop Now</a>
+                                    </div>
                                 </div>
                             {% endif %}
-                            
-                        </div>
+                        {% endfor %}
+
+                        {% if not products and not services %}
+                            <div class="col-12">
+                                <p class="text-center text-muted py-5">
+                                    No products or services available in this store yet.
+                                </p>
+                            </div>
+                        {% endif %}
+
                     </div>
                 </div>
             </div>
-        </div>
-    </section>
-    <!--------------- seller-sidebar-end--------------->
 
+        </div>
+    </div>
+</section>
+<!--------------- seller-sidebar-end --------------->
 {% endblock %}
