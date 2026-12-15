@@ -26,16 +26,10 @@ load_dotenv(os.path.join(BASE_DIR, '.env'))
 SECRET_KEY = 'django-insecure-+x^#4!(*^$j2gy*68+i*a=s)*h)xij2kwro8t-q+z$ryd^3muq'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
-ALLOWED_HOSTS = ["aluspotlight.com", "www.aluspotlight.com", "84.12.113.238", "127.0.0.1"]
+ALLOWED_HOSTS = ["127.0.0.1", "https://the-spotlight.onrender.com", "the-spotlight.onrender.com", "localhost"]
 
-CSRF_TRUSTED_ORIGINS = [
-    'https://aluspotlight.com',
-    'https://www.aluspotlight.com',
-]
-
-SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 # Application definition
 
@@ -47,8 +41,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     "django.contrib.sites",  # Required by django-allauth
-    "django.contrib.sitemaps",
-
+    
     # Third-party apps
     "allauth",
     "allauth.account",
@@ -63,12 +56,16 @@ INSTALLED_APPS = [
     'marketing',
     'shopkeeper',
     'operations',
+
+    #For media storage
+    'cloudinary',
 ]
 
 AUTH_USER_MODEL = "accounts.User"
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -148,7 +145,7 @@ ACCOUNT_SIGNUP_FIELDS = [
     'password1*',
     'password2*',
 ]
-ACCOUNT_EMAIL_VERIFICATION = "mandatory"  # Change to 'mandatory' in production if email confirmation is needed
+ACCOUNT_EMAIL_VERIFICATION = "none"  # Change to 'mandatory' in production if email confirmation is needed
 SOCIALACCOUNT_LOGIN_ON_GET = True
 SOCIALACCOUNT_QUERY_EMAIL = True
 SOCIALACCOUNT_AUTO_SIGNUP = True
@@ -158,8 +155,8 @@ LOGIN_URL = '/login'
 LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = "/login/"
 
-# ACCOUNT_ADAPTER = "accounts.adapters.CustomAccountAdapter"
-# ACCOUNT_ADAPTER = "accounts.adapters.CustomAccountAdapter"
+ACCOUNT_ADAPTER = "accounts.adapters.CustomAccountAdapter"
+SOCIALACCOUNT_ADAPTER = "accounts.adapters.CustomSocialAccountAdapter"
 
 # Google OAuth Credentials (Obtain from Google Cloud Console)
 SOCIALACCOUNT_PROVIDERS = {
@@ -211,6 +208,8 @@ STATICFILES_DIRS = [
     BASE_DIR / 'static',
 ]
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
