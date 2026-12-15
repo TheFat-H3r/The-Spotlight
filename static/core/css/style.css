@@ -330,21 +330,27 @@ button {
 
 .price {
   display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 1rem;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.25rem;
 }
-.price .price-cut {
-  text-decoration: line-through;
-}
-.price .new-price {
-  color: #f7c18b;
-}
+
 .price span {
   font-size: 1.6rem;
   color: #797979;
   font-weight: 500;
+  line-height: 1.2;
+}
+
+.price .price-cut {
+  font-size: 1.3rem;
+  text-decoration: line-through;
+}
+
+.price .new-price {
+  color: #f7c18b;
+  font-weight: 600;
 }
 
 .product-btn {
