@@ -52,7 +52,7 @@ class ProductSitemap(Sitemap):
         return getattr(item, "updated_at", None)
 
     def location(self, item):
-        return reverse("core:product_detail", args=[item.store.slug, item.slug])
+        return reverse("core:product_detail", args=[item.slug])
 
 
 class CategorySitemap(Sitemap):
@@ -64,7 +64,7 @@ class CategorySitemap(Sitemap):
         return Category.objects.all()
 
     def location(self, item):
-        return reverse("category_detail", kwargs={"category_slug": item.slug})
+        return reverse("core:category_detail", kwargs={"category_slug": item.slug})
 
 
 class ServiceSitemap(Sitemap):
@@ -79,7 +79,7 @@ class ServiceSitemap(Sitemap):
         return getattr(item, "updated_at", None)
 
     def location(self, item):
-        return reverse("service_detail", args=[item.store.slug, item.slug])
+        return reverse("core:service_detail", args=[item.store.slug, item.slug])
 
 
 class StoreSitemap(Sitemap):
@@ -94,7 +94,7 @@ class StoreSitemap(Sitemap):
         return getattr(item, "updated_at", None)
 
     def location(self, item):
-        return reverse("store_detail", kwargs={"slug": item.slug})
+        return reverse("core:store_detail", kwargs={"slug": item.slug})
 
 
 class AdvertisementSitemap(Sitemap):
@@ -106,7 +106,7 @@ class AdvertisementSitemap(Sitemap):
         return Advertisement.objects.all()
 
     def location(self, item):
-        return reverse("advertisement-detail", kwargs={"slug": item.slug})
+        return reverse("marketing:advertisement-detail", kwargs={"slug": item.slug})
 
 
 class AnnouncementSitemap(Sitemap):
@@ -118,4 +118,4 @@ class AnnouncementSitemap(Sitemap):
         return Announcement.objects.all()
 
     def location(self, item):
-        return reverse("announcement-detail", kwargs={"slug": item.slug})
+        return reverse("marketing:announcement-detail", kwargs={"slug": item.slug})
