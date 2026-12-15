@@ -8,7 +8,7 @@
 
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <link rel="icon" href="{% static 'img/favicon.png' %}">
+    <link rel="icon" href="{% static 'img/favicon.png' %}" type="image/png" sizes="16x16">
     <title>{% block title %}The Spotlight - Anytime Anywhere{% endblock %}</title>
     <!--------------- swiper-css ---------------->
     <link rel="stylesheet" href="{% static 'core/css/swiper10-bundle.min.css' %}">
@@ -29,6 +29,20 @@
 
     {% block extra_css %}{% endblock %}
     <style>
+        .disabled {
+            pointer-events: none;
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .spotlight-auto-alert {
+            transition: opacity 0.45s ease, transform 0.45s ease;
+        }
+        .spotlight-auto-alert.is-fading-out {
+            opacity: 0 !important;
+            transform: translateY(-6px);
+        }
+
         .footer {
             background: url("{% static 'core/images/homepage-one/footer-bg.webp' %}");
         }
@@ -320,7 +334,7 @@
                                 <li><a href="{% url 'core:store_list' %}"><span class="list-text">Stores</span></a></li>
                                 <li><a href="{% url 'core:product_list' %}"><span class="list-text">Products</span></a></li>
                                 <li><a href="{% url 'core:service_list' %}"><span class="list-text">Services</span></a></li>
-                                <li><a href="{% url 'core:faq' %}"><span class="list-text">Support</span></a></li>
+                                <li><a href="{% url 'core:support' %}"><span class="list-text">Support</span></a></li>
                                 <li><a href="{% url 'core:contact' %}"><span class="list-text">Contact</span></a></li>
                                 <li><a href="{% url 'core:about' %}"><span class="list-text">About</span></a></li>
                                 {% if not request.user.is_authenticated %}
@@ -382,7 +396,7 @@
                                             <div class="wrapper-content">
                                                 <h5 class="wrapper-title">{{ item.product.name }}</h5>
                                                 <div class="price">
-                                                    <p class="new-price">MUR {{ item.product.price|floatformat:2 }} &times; {{ item.quantity }}</p>
+                                                    <p class="new-price">{{ item.product.currency|default:"MUR" }} {{ item.product.price|floatformat:2 }} &times; {{ item.quantity }}</p>
                                                 </div>
                                             </div>
                                         </div>
@@ -397,7 +411,7 @@
                                     <div class="wrapper-line"></div>
                                     <div class="wrapper-subtotal">
                                         <h5 class="wrapper-title">Subtotal</h5>
-                                        <h5 class="wrapper-title">MUR {{ navbar_cart_subtotal|floatformat:2 }}</h5>
+                                        <h5 class="wrapper-title">{{ item.product.currency|default:"MUR" }} {{ navbar_cart_subtotal|floatformat:2 }}</h5>
                                     </div>
                                     <div class="cart-btn">
                                         <a href="{% url 'transactions:cart_detail' %}" class="shop-btn view-btn">View Cart</a>
@@ -457,13 +471,6 @@
                                                 </a>
                                             </div>
                                             <div class="wrapper">
-                                                <a href="{% url 'accounts:user-settings' %}" class="wrapper-item text-decoration-none">
-                                                    <div class="wrapper-content">
-                                                        <h5 class="wrapper-title">Settings</h5>
-                                                    </div>
-                                                </a>
-                                            </div>
-                                            <div class="wrapper">
                                                 <a href="{% url 'core:support' %}" class="wrapper-item text-decoration-none">
                                                     <div class="wrapper-content">
                                                         <h5 class="wrapper-title">Support</h5>
@@ -507,7 +514,7 @@
                                             <!-- Admin Only Link -->
                                             {% if request.user.role == 'admin' %}
                                             <div class="wrapper">
-                                                <a href="{% url 'operations:admin-home' %}" class="wrapper-item text-decoration-none">
+                                                <a href="{% url 'operations:admin-settings' %}" class="wrapper-item text-decoration-none">
                                                     <div class="wrapper-content">
                                                         <h5 class="wrapper-title">My Profile</h5>
                                                     </div>
@@ -521,7 +528,7 @@
                                                 </a>
                                             </div>
                                             <div class="wrapper">
-                                                <a href="{% url 'operations:admin-home' %}" class="wrapper-item text-decoration-none">
+                                                <a href="{% url 'operations:notifications' %}" class="wrapper-item text-decoration-none">
                                                     <div class="wrapper-content">
                                                         <h5 class="wrapper-title">Notifications</h5>
                                                     </div>
@@ -578,7 +585,7 @@
                     <li><a href="{% url 'core:store_list' %}" class="fw-semibold text-decoration-none d-block py-1">Stores</a></li>
                     <li><a href="{% url 'core:product_list' %}" class="fw-semibold text-decoration-none d-block py-1">Products</a></li>
                     <li><a href="{% url 'core:service_list' %}" class="fw-semibold text-decoration-none d-block py-1">Services</a></li>
-                    <li><a href="{% url 'core:faq' %}" class="fw-semibold text-decoration-none d-block py-1">Support</a></li>
+                    <li><a href="{% url 'core:support' %}" class="fw-semibold text-decoration-none d-block py-1">Support</a></li>
                     <li><a href="{% url 'core:contact' %}" class="fw-semibold text-decoration-none d-block py-1">Contact</a></li>
                     <li><a href="{% url 'core:about' %}" class="fw-semibold text-decoration-none d-block py-1">About</a></li>
                     {% if not request.user.is_authenticated %}
@@ -652,9 +659,9 @@
 
                             <!-- Admin Only Links -->
                             {% if request.user.role == 'admin' %}
-                                <a href="{% url 'operations:admin-home' %}" class="shop-btn text-center">My Profile</a>
+                                <a href="{% url 'operations:admin-settings' %}" class="shop-btn text-center">My Profile</a>
                                 <a href="{% url 'operations:admin-home' %}" class="shop-btn text-center">Admin Portal</a>
-                                <a href="{% url 'operations:admin-home' %}" class="shop-btn text-center">Notifications</a>
+                                <a href="{% url 'operations:notifications' %}" class="shop-btn text-center">Notifications</a>
                                 <a href="{% url 'core:support' %}" class="shop-btn text-center">Support</a>
                             {% endif %}
 
@@ -679,6 +686,35 @@
         </div>
     </header>
     <!--------------- header-section-end --------------->
+
+    <!--------------- message-section --------------->
+    {% if messages %}
+        <div class="container mt-3" id="django-messages-container">
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'debug' %}secondary{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show d-flex align-items-center shadow-sm mb-2 spotlight-auto-alert"
+                    role="alert">
+                    {% if message.tags == 'success' %}
+                        <i class="bi bi-check-circle-fill me-2 flex-shrink-0"></i>
+                    {% elif message.tags == 'error' %}
+                        <i class="bi bi-exclamation-octagon-fill me-2 flex-shrink-0"></i>
+                    {% elif message.tags == 'warning' %}
+                        <i class="bi bi-exclamation-triangle-fill me-2 flex-shrink-0"></i>
+                    {% else %}
+                        <i class="bi bi-info-circle-fill me-2 flex-shrink-0"></i>
+                    {% endif %}
+
+                    <div class="flex-grow-1">
+                        {{ message }}
+                    </div>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"
+                            aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
 
     {% block content %}
 
@@ -774,7 +810,7 @@
                                     </div>
                                     <div class="details">
                                         <h4 class="footer-heading">Support Email:</h4>
-                                        <p><a href="mailto:support@the-spotlight.net">support@aluspotlight.com</a></p>
+                                        <p><a href="mailto:support@the-spotlight.net">support@the-spotlight.net</a></p>
                                     </div>
                                 </div>
                                 
@@ -791,6 +827,8 @@
         </div>
     </section>
     <!--------------- footer-section-end--------------->
+
+
 
 
 
@@ -820,7 +858,7 @@
                     speed: 650,
                     grabCursor: true,
                     autoplay: {
-                        delay: 5000,
+                        delay: 2500,
                         disableOnInteraction: false,
                         pauseOnMouseEnter: true,
                     },
@@ -850,6 +888,37 @@
                 const btn = container.querySelector('button');
                 if (btn) btn.setAttribute('aria-expanded', 'false');
             }
+        });
+        document.addEventListener("DOMContentLoaded", function () {
+            const alerts = document.querySelectorAll(".spotlight-auto-alert");
+
+            alerts.forEach(function (alertEl) {
+                let dismissTimer;
+
+                function startDismissTimer() {
+                    dismissTimer = setTimeout(function () {
+                        alertEl.classList.add("is-fading-out");
+                        setTimeout(function () {
+                            if (window.bootstrap && bootstrap.Alert) {
+                                bootstrap.Alert.getOrCreateInstance(alertEl).close();
+                            } else {
+                                alertEl.remove();
+                            }
+                        }, 450);
+                    }, 5000);
+                }
+
+                // Pause auto-fade while hovering so users can read longer messages
+                alertEl.addEventListener("mouseenter", function () {
+                    clearTimeout(dismissTimer);
+                });
+
+                alertEl.addEventListener("mouseleave", function () {
+                    startDismissTimer();
+                });
+
+                startDismissTimer();
+            });
         });
     </script>
 
