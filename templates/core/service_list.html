@@ -102,7 +102,7 @@
                                         </div>
 
                                         <div class="product-cart-btn">
-                                            <a href="{% url 'core:create-booking' service.slug service.store.slug %}" class="product-btn">Book Now</a>
+                                            <a href="{% url 'transactions:create-booking' service.slug service.store.slug %}" class="product-btn">Book Now</a>
                                             <a href="{% url 'core:service_detail' service.store.slug service.slug  %}" class="product-btn">More Details</a>
                                         </div>
 
