@@ -101,14 +101,25 @@
                                             {% endif %}
 
                                             <div class="price d-flex flex-wrap align-items-baseline gap-2 mt-2">
-                                                {% if item.price_cut and item.price_cut > item.price %}
-                                                    <span class="price-cut">
-                                                        MUR {{ item.price_cut }}
+                                                {% if item.listing_kind == 'service' %}
+                                                    {% if item.price_cut and item.price_cut > item.starting_price %}
+                                                        <span class="price-cut">
+                                                            MUR {{ item.price_cut }}
+                                                        </span>
+                                                    {% endif %}
+                                                    <span class="new-price">
+                                                        MUR {{ item.starting_price }}
+                                                    </span>
+                                                {% else %}
+                                                    {% if item.price_cut and item.price_cut > item.price %}
+                                                        <span class="price-cut">
+                                                            MUR {{ item.price_cut }}
+                                                        </span>
+                                                    {% endif %}
+                                                    <span class="new-price">
+                                                        MUR {{ item.price }}
                                                     </span>
                                                 {% endif %}
-                                                <span class="new-price">
-                                                    MUR {{ item.price }}
-                                                </span>
                                             </div>
                                         </div>
                                     </div>

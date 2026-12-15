@@ -202,7 +202,12 @@ class Service(models.Model):
         Store, on_delete=models.CASCADE, related_name="services"
     )
     name = models.CharField(max_length=255)
-    slug = models.SlugField(max_length=265, unique=True, blank=False, help_text="Auto-generated from the name if left blank.")
+    slug = models.SlugField(
+        max_length=265,
+        unique=True,
+        blank=True,
+        help_text="Auto-generated from the name if left blank.",
+    )
     description = models.TextField(blank=True, default="")
     category = models.ForeignKey(
         Category,
@@ -237,13 +242,49 @@ class Service(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    @property
+    def is_flash_sale_active(self) -> bool:
+        if not self.is_flash_sale or not self.is_available:
+            return False
+        if self.flash_sale_end and self.flash_sale_end <= timezone.now():
+            return False
+        return True
+
+    def clean(self):
+        super().clean()
+        if self.is_flash_sale:
+            if not self.flash_sale_end:
+                raise ValidationError(
+                    {"flash_sale_end": "Please set an end date and time for the flash sale."}
+                )
+            if self.flash_sale_end <= timezone.now():
+                raise ValidationError(
+                    {"flash_sale_end": "Flash sale end date must be in the future."}
+                )
+            if (
+                self.price_cut is not None
+                and self.price_cut > 0
+                and self.price_cut <= self.starting_price
+            ):
+                raise ValidationError(
+                    {
+                        "price_cut": "Original price (price_cut) must be greater than the starting price."
+                    }
+                )
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            base_slug = slugify(self.name) or "service"
+            slug = base_slug
+            counter = 1
+            while Service.objects.filter(slug=slug).exclude(pk=self.pk).exists():
+                slug = f"{base_slug}-{counter}"
+                counter += 1
+            self.slug = slug
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return f"{self.name} - {self.store.name}"
-
-
-from django.core.exceptions import ValidationError
-from django.db import models
-from django.utils import timezone
 
 
 class Product(models.Model):
@@ -326,6 +367,17 @@ class Product(models.Model):
                 raise ValidationError(
                     {"price_cut": "Original price (price_cut) must be greater than the sale price."}
                 )
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            base_slug = slugify(self.name) or "product"
+            slug = base_slug
+            counter = 1
+            while Product.objects.filter(slug=slug).exclude(pk=self.pk).exists():
+                slug = f"{base_slug}-{counter}"
+                counter += 1
+            self.slug = slug
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.name} ({self.store.name})"
