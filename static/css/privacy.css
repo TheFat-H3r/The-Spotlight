@@ -1,0 +1,348 @@
+/* ==========================================================================
+   The Spotlight — Privacy Policy Stylesheet
+   Aligns with existing theme variables while adding scannable legal layout,
+   sticky TOC, structured tables, and visual DPA 2017 diagrams.
+   ========================================================================== */
+
+:root {
+  --sp-primary: var(--primary-color, #111827);
+  --sp-accent: var(--accent-color, var(--secondary-color, #0f766e));
+  --sp-accent-soft: rgba(15, 118, 110, 0.08);
+  --sp-surface: var(--card-bg, #ffffff);
+  --sp-bg-subtle: var(--surface-alt, #f8fafc);
+  --sp-text: var(--text-color, #1e293b);
+  --sp-text-muted: var(--muted-color, #475569);
+  --sp-border: var(--border-color, #e2e8f0);
+  --sp-radius: 12px;
+}
+
+.spotlight-policy-hero {
+  padding: 2.5rem 0 1.75rem;
+  background: var(--sp-bg-subtle);
+  border-bottom: 1px solid var(--sp-border);
+}
+
+.policy-subtitle {
+  margin-top: 0.5rem;
+  max-width: 680px;
+  color: var(--sp-text-muted);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.spotlight-policy-section {
+  padding-top: 2.5rem;
+}
+
+.spotlight-policy-layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 2.25rem;
+  align-items: start;
+}
+
+/* Sticky Table of Contents */
+.policy-toc {
+  position: sticky;
+  top: 5.5rem;
+}
+
+.toc-card {
+  background: var(--sp-surface);
+  border: 1px solid var(--sp-border);
+  border-radius: var(--sp-radius);
+  padding: 1.25rem;
+}
+
+.toc-title {
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--sp-text-muted);
+  margin: 0 0 0.85rem;
+}
+
+.toc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-size: 0.9rem;
+}
+
+.toc-list a {
+  color: var(--sp-text);
+  text-decoration: none;
+  display: block;
+  padding: 0.25rem 0.4rem;
+  border-radius: 6px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.toc-list a:hover,
+.toc-list a:focus-visible {
+  background: var(--sp-accent-soft);
+  color: var(--sp-accent);
+}
+
+/* Main Policy Column */
+.spotlight-policy-content {
+  background: var(--sp-surface);
+  border: 1px solid var(--sp-border);
+  border-radius: var(--sp-radius);
+  padding: 2rem 2.25rem;
+}
+
+.policy-meta-banner {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  background: var(--sp-bg-subtle);
+  border: 1px solid var(--sp-border);
+  border-left: 4px solid var(--sp-accent);
+  border-radius: 10px;
+  padding: 1.1rem 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.meta-label {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--sp-text-muted);
+}
+
+.meta-value {
+  font-size: 0.95rem;
+  color: var(--sp-primary);
+}
+
+.policy {
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--sp-border);
+  scroll-margin-top: 5.5rem;
+}
+
+.policy:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.intro-heading {
+  font-size: 1.3rem;
+  color: var(--sp-primary);
+  margin: 0 0 0.65rem;
+}
+
+.sub-heading {
+  font-size: 1.05rem;
+  color: var(--sp-primary);
+  margin: 1.15rem 0 0.45rem;
+}
+
+.policy-details {
+  color: var(--sp-text);
+  line-height: 1.7;
+  margin: 0 0 0.85rem;
+}
+
+.legal-ref-badge {
+  display: inline-block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--sp-accent);
+  background: var(--sp-accent-soft);
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  margin-bottom: 0.85rem;
+}
+
+.policy-list,
+.policy-ordered-list {
+  margin: 0.4rem 0 1rem;
+  padding-left: 1.35rem;
+  color: var(--sp-text);
+  line-height: 1.65;
+}
+
+.policy-list li,
+.policy-ordered-list li {
+  margin-bottom: 0.45rem;
+}
+
+.policy-callout {
+  background: var(--sp-bg-subtle);
+  border-left: 3px solid var(--sp-accent);
+  padding: 0.85rem 1rem;
+  border-radius: 0 8px 8px 0;
+}
+
+/* Data Table */
+.policy-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 1.25rem;
+  border: 1px solid var(--sp-border);
+  border-radius: 10px;
+}
+
+.policy-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.policy-data-table th,
+.policy-data-table td {
+  padding: 0.8rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--sp-border);
+}
+
+.policy-data-table thead th {
+  background: var(--sp-bg-subtle);
+  color: var(--sp-primary);
+  font-weight: 700;
+}
+
+.policy-data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Lawful Bases Diagram */
+.lawful-bases-diagram {
+  margin: 1.35rem 0 1.5rem;
+  background: var(--sp-bg-subtle);
+  border: 1px solid var(--sp-border);
+  border-radius: 10px;
+  padding: 1.25rem;
+}
+
+.diagram-root {
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+  background: var(--sp-primary);
+  color: #ffffff;
+  padding: 0.65rem 1rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+}
+
+.diagram-branches {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.diagram-card {
+  background: var(--sp-surface);
+  border: 1px solid var(--sp-border);
+  border-radius: 8px;
+  padding: 0.9rem 1rem;
+}
+
+.diagram-card-header {
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--sp-accent);
+  border-bottom: 1px solid var(--sp-border);
+  padding-bottom: 0.45rem;
+  margin-bottom: 0.6rem;
+}
+
+.diagram-card ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.88rem;
+  color: var(--sp-text);
+}
+
+.diagram-card li {
+  padding: 0.2rem 0;
+}
+
+/* Retention Flow */
+.retention-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 1.15rem 0 1.35rem;
+}
+
+.retention-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  background: var(--sp-bg-subtle);
+  border: 1px solid var(--sp-border);
+  border-radius: 8px;
+  padding: 0.65rem 0.9rem;
+  font-size: 0.9rem;
+}
+
+.ret-label {
+  font-weight: 700;
+  color: var(--sp-primary);
+}
+
+.ret-arrow {
+  color: var(--sp-accent);
+  font-weight: 700;
+}
+
+.ret-detail {
+  color: var(--sp-text);
+}
+
+/* Regulator & Controller Cards */
+.regulator-box,
+.controller-card {
+  margin-top: 1.15rem;
+  background: var(--sp-bg-subtle);
+  border: 1px solid var(--sp-border);
+  border-radius: 10px;
+  padding: 1.15rem 1.35rem;
+}
+
+.controller-card address {
+  font-style: normal;
+  line-height: 1.65;
+  margin-top: 0.5rem;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 900px) {
+  .spotlight-policy-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .policy-toc {
+    position: static;
+  }
+
+  .diagram-branches {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .spotlight-policy-content {
+    padding: 1.35rem 1.1rem;
+  }
+
+  .intro-heading {
+    font-size: 1.15rem;
+  }
+}

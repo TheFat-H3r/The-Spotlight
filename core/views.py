@@ -5,7 +5,8 @@ from django.contrib import messages
 from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from core.forms import ComplaintForm
+from django.views import View
+from core.forms import ComplaintForm, ContactForm
 from marketing.models import Advertisement, Announcement, OneTimeOffer
 from operations.models import AdminNotification, Complaint
 from stores.models import BusinessType, Category, Product, Review, Service, Store
@@ -46,8 +47,62 @@ def home(request):
 def about(request):
     return render(request, 'core/about.html')
 
-def contact(request):
-    return render(request, 'core/contact.html')
+class ContactView(View):
+    template_name = "core/contact.html"
+
+    def _get_initial(self, request):
+        if request.user.is_authenticated:
+            return {
+                "name": request.user.get_full_name() or request.user.email,
+                "email": request.user.email,
+            }
+        return {}
+
+    def get(self, request):
+        form = ContactForm(initial=self._get_initial(request))
+        return render(request, self.template_name, {"form": form})
+
+    def post(self, request):
+        form = ContactForm(request.POST)
+        if form.is_valid():
+            name = form.cleaned_data["name"].strip()
+            email = form.cleaned_data["email"].strip()
+            subject = form.cleaned_data["subject"].strip()
+            body = form.cleaned_data["message"].strip()
+
+            account_tag = (
+                f"Authenticated User (ID: {request.user.pk})"
+                if request.user.is_authenticated
+                else "Guest Visitor"
+            )
+
+            AdminNotification.objects.create(
+                recipient=None,  # Shared operations-wide alert visible to all staff
+                category=AdminNotification.Category.SYSTEM,
+                level=AdminNotification.Level.INFO,
+                title=f"Contact Inquiry: {subject}"[:160],
+                message=(
+                    f"From: {name} <{email}>\n"
+                    f"Source: {account_tag}\n"
+                    f"Subject: {subject}\n\n"
+                    f"{body}"
+                ),
+                action_url=f"mailto:{email}?subject=Re: {subject}"[:255],
+            )
+
+            # Reset form after successful submission
+            fresh_form = ContactForm(initial=self._get_initial(request))
+            return render(
+                request,
+                self.template_name,
+                {
+                    "form": fresh_form,
+                    "submitted_success": True,
+                    "sender_email": email,
+                },
+            )
+
+        return render(request, self.template_name, {"form": form})
 
 def submit_complaint(request):
     # Optional pre-fill from query params (e.g., "Report Order" or "Report Store" button)

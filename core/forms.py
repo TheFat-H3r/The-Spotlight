@@ -103,3 +103,33 @@ class ComplaintForm(forms.ModelForm):
         if commit:
             complaint.save()
         return complaint
+
+
+class ContactForm(forms.Form):
+    name = forms.CharField(
+        max_length=120,
+        widget=forms.TextInput(attrs={
+            "class": "form-control",
+            "placeholder": "Your Full Name",
+        }),
+    )
+    email = forms.EmailField(
+        widget=forms.EmailField().widget.__class__(attrs={
+            "class": "form-control",
+            "placeholder": "you@example.com",
+        }),
+    )
+    subject = forms.CharField(
+        max_length=140,
+        widget=forms.TextInput(attrs={
+            "class": "form-control",
+            "placeholder": "How can we help?",
+        }),
+    )
+    message = forms.CharField(
+        widget=forms.Textarea(attrs={
+            "class": "form-control",
+            "placeholder": "Write your message...",
+            "rows": 4,
+        }),
+    )
