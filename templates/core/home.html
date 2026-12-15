@@ -268,7 +268,7 @@
                             
                             <div class="product-info">
                                 <span class="badge bg-dark text-white text-uppercase">
-                                    {{ product.store.get_country_display }}
+                                    {{ product.store.get_country_display|default 'Mauritius'|default 'Mauritius' }}
                                 </span>
                                 <div class="ratings">
                                     <div class="d-inline-flex align-items-center gap-0" style="width: 75px; height: 15px; color: #FFA800; font-size: 14px;">
@@ -344,7 +344,7 @@
                             </div>
                             <div class="product-info">
                                 <span class="badge bg-dark text-white text-uppercase">
-                                    {{ product.store.get_country_display }}
+                                    {{ product.store.get_country_display|default 'Mauritius' }}
                                 </span>
                                 <div class="ratings">
                                     <div class="d-inline-flex align-items-center gap-0" style="width: 75px; height: 15px; color: #FFA800; font-size: 14px;">
@@ -459,7 +459,7 @@
                             </div>
                             <div class="product-info">
                                 <span class="badge bg-dark text-white text-uppercase">
-                                    {{ service.store.get_country_display }}
+                                    {{ service.store.get_country_display|default 'Mauritius' }}
                                 </span>
                                 {% if not service.is_available or not service.store.is_accepting_orders %}
                                     <span class="badge bg-danger text-white">Not Available</span>
@@ -566,7 +566,7 @@
                             </div>
                             <div class="product-info">
                                 <span class="badge bg-dark text-white text-uppercase">
-                                    {{ product.store.get_country_display }}
+                                    {{ product.store.get_country_display|default 'Mauritius' }}
                                 </span>
                                 <div class="ratings">
                                     {% if product.rating %}
