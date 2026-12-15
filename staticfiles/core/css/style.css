@@ -4171,7 +4171,6 @@ table .ticket-row:hover {
     margin: 0;
   }
 }
-
 .faq .row > * {
   --bs-gutter-x: 3rem;
 }
@@ -4208,8 +4207,8 @@ table .ticket-row:hover {
   display: none;
 }
 .faq-accordion .faq-item .faq-button:not(.collapsed) {
-  background: #f7c18b;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.3764705882);
+  background: #6b441e;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
 }
 .faq-accordion .faq-item .faq-button:not(.collapsed) .plus {
   display: none;
@@ -4229,10 +4228,18 @@ table .ticket-row:hover {
   line-height: 2.2rem;
 }
 .faq-accordion .faq-item .accordion-collapse {
-  background-color: #f7c18b;
+  background-color: #6b441e;
 }
 .faq-accordion .faq-item .accordion-collapse .paragraph {
   color: #FFFFFF;
+}
+/* Ensure inline links inside the dimmed accordion stay bright and readable */
+.faq-accordion .faq-item .accordion-collapse a {
+  color: #f7c18b !important;
+  text-decoration: underline;
+}
+.faq-accordion .faq-item .accordion-collapse a:hover {
+  color: #FFFFFF !important;
 }
 
 .question-section {
