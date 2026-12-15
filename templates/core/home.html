@@ -582,7 +582,12 @@
                                     {% endif %}
                                 </div>
                                 <div class="product-description">
-                                    <a href="{% url 'core:product_detail' product.id %}" class="product-details">{{ product.name }}
+                                    <a href="{% url 'core:product_detail' product.id %}" 
+                                        class="product-details fs-4 text-break lh-sm"
+                                        style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;"
+                                        title="{{ product.name }}">
+                                            {{ product.name }}
+                                    </a>
                                     </a>
                                     <div class="price">
                                         <span class="price-cut">{{ product.currency|default:'MUR' }} {{ product.price_cut }}</span>
