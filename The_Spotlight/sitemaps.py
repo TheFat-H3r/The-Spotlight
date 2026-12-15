@@ -52,7 +52,7 @@ class ProductSitemap(Sitemap):
         return getattr(item, "updated_at", None)
 
     def location(self, item):
-        return reverse("product_detail", kwargs={"slug": item.slug})
+        return reverse("product_detail", kwargs={"slug": item.store.slug, "slug": item.slug})
 
 
 class CategorySitemap(Sitemap):
@@ -79,7 +79,7 @@ class ServiceSitemap(Sitemap):
         return getattr(item, "updated_at", None)
 
     def location(self, item):
-        return reverse("service_detail", kwargs={"slug": item.slug})
+        return reverse("service_detail", kwargs={"slug": item.store.slug, "slug": item.slug})
 
 
 class StoreSitemap(Sitemap):
