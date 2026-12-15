@@ -4,154 +4,191 @@
 {% block title %}Service Listing | The Spotlight{% endblock %}
 
 {% block content %}
-    <!--------------- services-sidebar-section--------------->
-    <section class="product product-sidebar footer-padding">
-        <div class="container">
-            <div class="row g-5">
-                <div class="col-lg-3">
-                    <div class="sidebar" data-aos="fade-right">
-                        <div class="sidebar-section">
-                            <div class="sidebar-wrapper">
-                                <h5 class="wrapper-heading">Service Categories</h5>
+<!--------------- services-sidebar-section--------------->
+<section class="product product-sidebar footer-padding">
+    <div class="container">
+        <div class="row g-5">
+            <div class="col-lg-3">
+                <div class="sidebar" data-aos="fade-right">
+                    <div class="sidebar-section">
+                        <div class="sidebar-wrapper">
+                            <h5 class="wrapper-heading">Service Categories</h5>
 
-                                <div class="sidebar-item">
-                                    <ul class="sidebar-list">
+                            <div class="sidebar-item">
+                                <ul class="sidebar-list">
 
-                                        {% for category in categories %}
-                                            <li class="list-unstyled p-2 rounded hover-category">
-                                                <i class="fa-solid fa-circle fs-6 text-secondary"></i>
-                                                <a href="?category={{ category.category_id }}"
-                                                class="fs-4 text-dark text-decoration-none">
-                                                    {{ category.category__name }}
-                                                </a>
-                                            </li>
-                                        {% empty %}
-                                            <li>No service categories available.</li>
-                                        {% endfor %}
+                                    {% for category in categories %}
+                                    <li class="list-unstyled p-2 rounded hover-category">
+                                        <i class="fa-solid fa-circle fs-6 text-secondary"></i>
+                                        <a href="?category={{ category.category_id }}"
+                                            class="fs-4 text-dark text-decoration-none">
+                                            {{ category.category__name }}
+                                        </a>
+                                    </li>
+                                    {% empty %}
+                                    <li>No service categories available.</li>
+                                    {% endfor %}
 
-                                    </ul>
-                                </div>
+                                </ul>
                             </div>
                         </div>
-                    </div>
-                </div>
-                <div class="col-lg-9">
-                    <div class="product-sidebar-section" data-aos="fade-up">
-                        
-                        <div class="row g-5">
-
-                            <div class="col-lg-12">
-                                <div class="product-sorting-section">
-                                    <div class="result">
-                                        <p>
-                                            Showing
-                                            <span>
-                                                {{ page_obj.start_index }}–{{ page_obj.end_index }}
-                                                of {{ total_services }} results
-                                            </span>
-                                        </p>
-                                    </div>
-
-                                    <div class="product-sorting">
-                                        <span class="product-sort">Page:</span>
-                                        <div class="product-list">
-                                            {% for page in page_obj.paginator.page_range %}
-                                                <a href="?page={{ page }}{% if selected_category %}&category={{ selected_category }}{% endif %}"
-                                                class="{% if page_obj.number == page %}active{% endif %}">
-                                                    {{ page }}
-                                                </a>
-                                            {% endfor %}
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Services -->
-                            {% for service in services %}
-
-                                <div class="col-lg-4 col-sm-6">
-                                    <div class="product-wrapper" data-aos="fade-up">
-
-                                        <div class="product-img">
-                                            {% if service.image %}
-                                                <img src="{{ service.image.url }}" alt="{{ service.name }}">
-                                            {% else %}
-                                                <img src="{% static 'core/images/homepage-one/product-img/product-img-1.webp' %}"
-                                                    alt="Service image">
-                                            {% endif %}
-                                        </div>
-
-                                        <div class="product-info">
-
-                                            <div class="ratings">
-                                                <!-- Dynamic service ratings, if available -->
-                                            </div>
-
-                                            <div class="product-description">
-                                                <a href="{% url 'core:service_detail' service.store.slug service.slug %}" class="product-details">
-                                                    {{ service.name }}
-                                                </a>
-
-                                                <div class="price">
-                                                    <span class="new-price">
-                                                        MUR {{ service.starting_price }}
-                                                    </span>
-                                                </div>
-                                            </div>
-
-                                        </div>
-
-                                        <div class="product-cart-btn">
-                                            <a href="{% url 'transactions:create-booking' service.slug service.store.slug %}" class="product-btn">Book Now</a>
-                                            <a href="{% url 'core:service_detail' service.store.slug service.slug  %}" class="product-btn">More Details</a>
-                                        </div>
-
-                                    </div>
-                                </div>
-
-                                <!-- Advertisement after every 6 services -->
-                                {% if forloop.counter|divisibleby:6 and not forloop.last %}
-                                    <div class="col-lg-12">
-                                        <div class="store-ad-space">
-                                            <span>Advertisement</span>
-                                            <p>Ad placement</p>
-                                        </div>
-                                    </div>
-                                {% endif %}
-
-                            {% empty %}
-                                <div class="col-lg-12">
-                                    <p>No services available.</p>
-                                </div>
-                            {% endfor %}
-
-                            <!-- Bottom pagination -->
-                            {% if page_obj.has_other_pages %}
-                                <div class="col-lg-12">
-                                    <div class="product-pagination">
-
-                                        {% if page_obj.has_previous %}
-                                            <a href="?page={{ page_obj.previous_page_number }}{% if selected_category %}&category={{ selected_category }}{% endif %}">
-                                                Previous
-                                            </a>
-                                        {% endif %}
-
-                                        {% if page_obj.has_next %}
-                                            <a href="?page={{ page_obj.next_page_number }}{% if selected_category %}&category={{ selected_category }}{% endif %}">
-                                                Next
-                                            </a>
-                                        {% endif %}
-
-                                    </div>
-                                </div>
-                            {% endif %}
-
-                        </div>
-
                     </div>
                 </div>
             </div>
+            <div class="col-lg-9">
+                <div class="product-sidebar-section" data-aos="fade-up">
+
+                    <div class="row g-5">
+
+                        <div class="col-lg-12">
+                            <div class="product-sorting-section">
+                                <div class="result">
+                                    <p>
+                                        Showing
+                                        <span>
+                                            {{ page_obj.start_index }}–{{ page_obj.end_index }}
+                                            of {{ total_services }} results
+                                        </span>
+                                    </p>
+                                </div>
+
+                                <div class="product-sorting">
+                                    <span class="product-sort">Page:</span>
+                                    <div class="product-list">
+                                        {% for page in page_obj.paginator.page_range %}
+                                        <a href="?page={{ page }}{% if selected_category %}&category={{ selected_category }}{% endif %}"
+                                            class="{% if page_obj.number == page %}active{% endif %}">
+                                            {{ page }}
+                                        </a>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Services -->
+                        {% for service in services %}
+
+                        <div class="col-lg-4 col-sm-6">
+                            <div class="product-wrapper spotlight-card h-100 d-flex flex-column justify-content-between"
+                                data-aos="fade-up">
+
+                                <div>
+                                    <!-- Full-bleed image wrapper with hover zoom -->
+                                    <div class="product-img spotlight-card__media overflow-hidden">
+                                        <a href="{% url 'core:service_detail' service.store.slug service.slug %}"
+                                            class="d-block w-100 h-100">
+                                            {% if service.image %}
+                                            <img src="{{ service.image.url }}" alt="{{ service.name }}"
+                                                class="spotlight-card__img w-100 h-100 object-fit-cover">
+                                            {% else %}
+                                            <img src="{% static 'core/images/homepage-one/product-img/product-img-1.webp' %}"
+                                                alt="{{ service.name }}"
+                                                class="spotlight-card__img w-100 h-100 object-fit-cover">
+                                            {% endif %}
+                                        </a>
+                                    </div>
+
+                                    <div class="product-info">
+                                        <div
+                                            class="product-meta d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                                            <span
+                                                class="badge bg-dark text-white text-uppercase text-truncate product-badge"
+                                                title="{{ service.store.get_country_display|default:'Mauritius' }}">
+                                                {{ service.store.get_country_display|default:"Mauritius" }}
+                                            </span>
+
+                                            <div class="ratings d-inline-flex align-items-center gap-1 flex-shrink-0">
+                                                {% if service.rating_average %}
+                                                {% with rounded_rating=service.rating_average|floatformat:0|add:0 %}
+                                                {% for i in "12345" %}
+                                                {% if forloop.counter <= rounded_rating %} <i class="fa-solid fa-star">
+                                                    </i>
+                                                    {% else %}
+                                                    <i class="fa-regular fa-star"></i>
+                                                    {% endif %}
+                                                    {% endfor %}
+                                                    {% endwith %}
+                                                    {% else %}
+                                                    <span class="text-muted"><i class="fa-regular fa-star"></i> 0</span>
+                                                    {% endif %}
+                                            </div>
+                                        </div>
+
+                                        <div class="product-description">
+                                            <a href="{% url 'core:service_detail' service.store.slug service.slug %}"
+                                                class="product-details spotlight-card__title fs-4 d-block text-break lh-sm"
+                                                title="{{ service.name }}">
+                                                {{ service.name|truncatechars:30 }}
+                                            </a>
+
+                                            <div class="price d-flex flex-wrap align-items-baseline gap-2 mt-2">
+                                                {% if service.price_cut and service.price_cut > service.starting_price %}
+                                                <span class="price-cut">{{
+                                                    service.store.currency|default:service.currency|default:"MUR" }} {{
+                                                    service.price_cut }}</span>
+                                                {% endif %}
+                                                <span class="new-price">MUR {{ service.starting_price }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="product-cart-btn mt-3">
+                                    <a href="{% url 'transactions:create-booking' service.store.slug service.slug %}"
+                                        class="product-btn w-100 text-center">
+                                        Book Service
+                                    </a>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <!-- Advertisement after every 6 services -->
+                        {% if forloop.counter|divisibleby:6 and not forloop.last %}
+                        <div class="col-lg-12">
+                            <div class="store-ad-space">
+                                <span>Advertisement</span>
+                                <p>Ad placement</p>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% empty %}
+                        <div class="col-lg-12">
+                            <p>No services available.</p>
+                        </div>
+                        {% endfor %}
+
+                        <!-- Bottom pagination -->
+                        {% if page_obj.has_other_pages %}
+                        <div class="col-lg-12">
+                            <div class="product-pagination">
+
+                                {% if page_obj.has_previous %}
+                                <a
+                                    href="?page={{ page_obj.previous_page_number }}{% if selected_category %}&category={{ selected_category }}{% endif %}">
+                                    Previous
+                                </a>
+                                {% endif %}
+
+                                {% if page_obj.has_next %}
+                                <a
+                                    href="?page={{ page_obj.next_page_number }}{% if selected_category %}&category={{ selected_category }}{% endif %}">
+                                    Next
+                                </a>
+                                {% endif %}
+
+                            </div>
+                        </div>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+            </div>
         </div>
-    </section>
-    <!--------------- products-sidebar-section-end--------------->
+    </div>
+</section>
+<!--------------- products-sidebar-section-end--------------->
 {% endblock %}
