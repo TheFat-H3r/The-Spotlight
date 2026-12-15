@@ -37,8 +37,6 @@ def robots_txt(request):
         "Disallow: /my-bookings/",
         "Disallow: /profile/",
         "Disallow: /user-settings/",
-        "Disallow: /login/",
-        "Disallow: /register/",
         "Disallow: /password-reset/",
         "Disallow: /verify/",
         "Disallow: /report/",
