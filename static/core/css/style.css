@@ -204,9 +204,8 @@ button {
 
 .product-wrapper {
   width: 100%;
-  min-height: 44.5rem;
-  height: auto;
-  padding: 0 0 4.5rem 0;
+  height: 44.5rem;
+  padding: 0 0 2rem 0;
   border-radius: 1.2rem;
   background-color: #FFFFFF;
   font-family: "Jost", sans-serif;
@@ -216,94 +215,73 @@ button {
   transition: all 0.2s;
   border: 1px solid #FFFFFF;
   overflow: hidden;
-  display: flex;
-  flex-direction: column;
 }
-
 .product-wrapper .product-img {
-  height: 28rem;
-  width: 100%;
+  height: 31.3rem;
   position: relative;
-  overflow: hidden;
-  flex-shrink: 0;
 }
-
 .product-wrapper .product-img img {
   height: 100%;
   width: 100%;
-  object-fit: cover;
-  object-position: center;
-  display: block;
+  object-fit: contain;
+}
+.product-wrapper .product-img .product-cart-items {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.4s;
 }
 
 .product-wrapper .product-info {
-  margin: 1.5rem 2rem 1rem;
-  flex: 1;
+  margin: 1.5rem 3rem 3rem;
 }
-
-.product-wrapper .product-meta {
-  width: 100%;
+.product-wrapper .product-info .ratings {
+  margin: 0.6rem 0;
 }
-
-.product-wrapper .product-badge {
-  font-size: 1.1rem;
-  padding: 0.45em 0.75em;
-  max-width: 13rem;
-  letter-spacing: 0.04em;
-}
-
-.product-wrapper .ratings {
-  margin: 0;
-  color: #FFA800;
-  font-size: 1.3rem;
-  line-height: 1;
-}
-
 .product-wrapper .product-details {
   font-family: "Jost", sans-serif;
-  white-space: normal;
-  word-break: break-word;
-  overflow-wrap: break-word;
-  max-width: 100%;
 }
-
+@media (max-width:767px) {
+  .product-wrapper .product-details {
+    font-size: 2.2rem;
+  }
+}
 .product-wrapper .product-cart-btn {
   position: absolute;
   bottom: 1rem;
   right: 0;
   transition: all 0.4s;
 }
-
 .product-wrapper:hover {
   border: 1px solid #f7c18b;
 }
-
-@media (max-width: 767px) {
+.product-wrapper:hover .product-cart-items {
+  bottom: 15%;
+  opacity: 1;
+  visibility: visible;
+}
+.product-wrapper:hover .product-cart-items .product-cart-btn {
+  border-bottom-right-radius: 1.2rem;
+}
+@media (max-width:767px) {
   .product-wrapper .product-img {
-    height: 26rem;
+    height: 30rem;
   }
   .product-wrapper .product-info {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    text-align: center;
-    gap: 0.4rem;
-    margin: 1.2rem 1.5rem 1rem;
-  }
-  .product-wrapper .product-meta {
-    justify-content: center !important;
-    gap: 0.8rem;
-  }
-  .product-wrapper .product-badge {
-    font-size: 1.2rem;
-    max-width: 16rem;
-  }
-  .product-wrapper .ratings {
-    font-size: 1.5rem;
-  }
-  .product-wrapper .product-details {
-    font-size: 2.2rem;
+    gap: 0px;
+    margin: 0rem;
   }
   .product-wrapper .price {
     display: flex;
@@ -312,6 +290,8 @@ button {
     justify-content: center;
     gap: 1rem;
   }
+}
+@media (max-width:767px) and (max-width:767px) {
   .product-wrapper .price span {
     font-size: 2rem;
   }
@@ -4191,7 +4171,6 @@ table .ticket-row:hover {
     margin: 0;
   }
 }
-
 .faq .row > * {
   --bs-gutter-x: 3rem;
 }
@@ -4228,8 +4207,8 @@ table .ticket-row:hover {
   display: none;
 }
 .faq-accordion .faq-item .faq-button:not(.collapsed) {
-  background: #f7c18b;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.3764705882);
+  background: #6b441e;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
 }
 .faq-accordion .faq-item .faq-button:not(.collapsed) .plus {
   display: none;
@@ -4249,10 +4228,18 @@ table .ticket-row:hover {
   line-height: 2.2rem;
 }
 .faq-accordion .faq-item .accordion-collapse {
-  background-color: #f7c18b;
+  background-color: #6b441e;
 }
 .faq-accordion .faq-item .accordion-collapse .paragraph {
   color: #FFFFFF;
+}
+/* Ensure inline links inside the dimmed accordion stay bright and readable */
+.faq-accordion .faq-item .accordion-collapse a {
+  color: #f7c18b !important;
+  text-decoration: underline;
+}
+.faq-accordion .faq-item .accordion-collapse a:hover {
+  color: #FFFFFF !important;
 }
 
 .question-section {
