@@ -26,9 +26,9 @@ load_dotenv(os.path.join(BASE_DIR, '.env'))
 SECRET_KEY = 'django-insecure-+x^#4!(*^$j2gy*68+i*a=s)*h)xij2kwro8t-q+z$ryd^3muq'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 
-ALLOWED_HOSTS = ["127.0.0.1", "https://the-spotlight.onrender.com", "the-spotlight.onrender.com", "localhost"]
+ALLOWED_HOSTS = ["aluspotlight.com", "www.aluspotlight.com"]
 
 
 # Application definition
