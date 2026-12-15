@@ -151,56 +151,52 @@
                             <!-- Item Cards: 1 col on xs, 2 cols on sm/md, 3 cols on xl -->
                             {% for item in items %}
                                 <div class="col-12 col-sm-6 col-xl-4">
-                                    <div class="product-wrapper h-100 d-flex flex-column justify-content-between" data-aos="fade-up">
+                                    <div class="product-wrapper" data-aos="fade-up">
+                                        <div class="product-img overflow-hidden">
+                                            <img src="{{ item.image.url }}"
+                                                alt="{{ item.name }}"
+                                                class="w-100 h-100 object-fit-cover">
+                                        </div>
 
-                                        <div>
-                                            <div class="product-img">
-                                                {% if item.image %}
-                                                    <img src="{{ item.image.url }}" alt="{{ item.name }}" class="img-fluid w-100">
-                                                {% else %}
-                                                    <img src="{% static 'core/images/homepage-one/product-img/product-img-1.webp' %}"
-                                                         alt="{{ item.name }}"
-                                                         class="img-fluid w-100">
-                                                {% endif %}
-                                            </div>
-
-                                            <div class="product-info">
-                                                <div class="ratings mb-1">
-                                                    <span class="badge bg-dark text-white text-uppercase">
-                                                        {{ item.listing_kind }}
-                                                    </span>
-                                                </div>
-
-                                                <div class="product-description">
-                                                    {% if item.listing_kind == 'service' %}
-                                                        <a href="{% url 'core:service_detail' item.store.slug item.slug %}" class="product-details">
-                                                            {{ item.name }}
-                                                        </a>
+                                        <div class="product-info">
+                                            <div class="product-meta d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                                                <span class="badge bg-dark text-white text-uppercase text-truncate product-badge"
+                                                    title="{{ item.store.get_country_display|default:'Mauritius' }}">
+                                                    {{ item.store.get_country_display|default:"Mauritius" }}
+                                                </span>
+                                                <div class="ratings d-inline-flex align-items-center gap-1 flex-shrink-0">
+                                                    {% if item.rating_average %}
+                                                        {% for i in "12345" %}
+                                                            {% if forloop.counter <= item.rating_average|floatformat:0 %}
+                                                                <i class="fa-solid fa-star"></i>
+                                                            {% else %}
+                                                                <i class="fa-regular fa-star"></i>
+                                                            {% endif %}
+                                                        {% endfor %}
                                                     {% else %}
-                                                        <a href="{% url 'core:product_detail' item.slug %}" class="product-details">
-                                                            {{ item.name }}
-                                                        </a>
+                                                        <span class="text-muted"><i class="fa-regular fa-star"></i> 0</span>
                                                     {% endif %}
+                                                </div>
+                                            </div>
 
-                                                    <div class="price">
-                                                        <span class="new-price">
-                                                            MUR {{ item.price }}
-                                                        </span>
-                                                    </div>
+                                            <div class="product-description">
+                                                <a href="{% url 'core:product_detail' item.slug %}"
+                                                class="product-details fs-4 d-block text-break lh-sm"
+                                                title="{{ item.name }}">
+                                                    {{ item.name|truncatechars:30 }}
+                                                </a>
+                                                <div class="price d-flex flex-wrap align-items-baseline gap-2 mt-2">
+                                                    {% if item.price_cut %}
+                                                        <span class="price-cut">{{ item.currency|default:"MUR" }} {{ item.price_cut }}</span>
+                                                    {% endif %}
+                                                    <span class="new-price">{{ item.currency|default:"MUR" }} {{ item.price }}</span>
                                                 </div>
                                             </div>
                                         </div>
 
-                                        <div class="product-cart-btn d-flex flex-wrap gap-2 mt-3">
-                                            {% if item.listing_kind == 'service' %}
-                                                <a href="{% url 'core:book_service' item.slug %}" class="product-btn flex-grow-1 text-center">Book Service</a>
-                                                <a href="{% url 'core:service_detail' item.store.slug item.slug %}" class="product-btn flex-grow-1 text-center">View Service</a>
-                                            {% else %}
-                                                <a href="{% url 'transactions:add_to_cart' item.slug %}" class="product-btn flex-grow-1 text-center">Add to cart</a>
-                                                <a href="{% url 'core:product_detail' item.slug %}" class="product-btn flex-grow-1 text-center">View Product</a>
-                                            {% endif %}
+                                        <div class="product-cart-btn">
+                                            <a href="{% url 'transactions:add_to_cart' item.id %}" class="product-btn">Add To Cart</a>
                                         </div>
-
                                     </div>
                                 </div>
 
