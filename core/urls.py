@@ -1,7 +1,7 @@
 from .views import (
     category_items_view, home, about, contact, faq, privacy, report, submit_complaint, terms,
     product_list, product_detail,
-    service_list, service_detail, store_list, store_detail, flash_sale
+    service_list, service_detail, store_list, store_detail, flash_sale,
 )
 
 from django.urls import path

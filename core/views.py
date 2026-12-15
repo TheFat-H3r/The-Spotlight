@@ -419,3 +419,5 @@ def store_detail(request, slug):
 def flash_sale(request):
     return render(request, 'core/flash-sale.html')
 
+
+
