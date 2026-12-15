@@ -338,9 +338,10 @@
                     {% for product in flash_sales %}
                     <div class="col-lg-3 col-md-6">
                         <div class="product-wrapper" data-aos="fade-right" data-aos-duration="100">
-                            <div class="product-img">
+                            <div class="product-img overflow-hidden">
                                 <img src="{{ product.image.url }}"
-                                    alt="product-img">
+                                    alt="{{ product.name }}"
+                                    class="w-100 h-100 object-fit-cover">
                             </div>
                             <div class="product-info">
                                 <span class="badge bg-dark text-white text-uppercase">
@@ -362,14 +363,12 @@
                                     </div>
                                 </div>
                                 <div class="product-description">
-                                    <a href="{% url 'core:product_detail' product.id %}" 
-                                        class="product-details fs-4 text-break lh-sm"
-                                        style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;"
-                                        title="{{ product.name }}">
-                                            {{ product.name }}
+                                    <a href="{% url 'core:product_detail' product.id %}"
+                                    class="product-details fs-4 d-block text-break lh-sm"
+                                    title="{{ product.name }}">
+                                        {{ product.name|truncatechars:30 }}
                                     </a>
-                                    </a>
-                                    <div class="price">
+                                    <div class="price mt-1">
                                         <span class="new-price">{{ product.currency|default:'MUR' }} {{ product.price }}</span>
                                     </div>
                                 </div>

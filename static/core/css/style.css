@@ -204,8 +204,9 @@ button {
 
 .product-wrapper {
   width: 100%;
-  height: 44.5rem;
-  padding: 0 0 2rem 0;
+  min-height: 44.5rem;
+  height: auto;
+  padding: 0 0 4.5rem 0;
   border-radius: 1.2rem;
   background-color: #FFFFFF;
   font-family: "Jost", sans-serif;
@@ -215,73 +216,69 @@ button {
   transition: all 0.2s;
   border: 1px solid #FFFFFF;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
+
 .product-wrapper .product-img {
-  height: 31.3rem;
+  height: 28rem;
+  width: 100%;
   position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
 }
+
 .product-wrapper .product-img img {
   height: 100%;
   width: 100%;
-  object-fit: contain;
-}
-.product-wrapper .product-img .product-cart-items {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  opacity: 0;
-  visibility: hidden;
-  transition: all 0.4s;
+  object-fit: cover;
+  object-position: center;
+  display: block;
 }
 
 .product-wrapper .product-info {
-  margin: 1.5rem 3rem 3rem;
+  margin: 1.5rem 2rem 1rem;
+  flex: 1;
 }
+
 .product-wrapper .product-info .ratings {
   margin: 0.6rem 0;
 }
+
 .product-wrapper .product-details {
   font-family: "Jost", sans-serif;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  max-width: 100%;
 }
-@media (max-width:767px) {
-  .product-wrapper .product-details {
-    font-size: 2.2rem;
-  }
-}
+
 .product-wrapper .product-cart-btn {
   position: absolute;
   bottom: 1rem;
   right: 0;
   transition: all 0.4s;
 }
+
 .product-wrapper:hover {
   border: 1px solid #f7c18b;
 }
-.product-wrapper:hover .product-cart-items {
-  bottom: 15%;
-  opacity: 1;
-  visibility: visible;
-}
-.product-wrapper:hover .product-cart-items .product-cart-btn {
-  border-bottom-right-radius: 1.2rem;
-}
-@media (max-width:767px) {
+
+@media (max-width: 767px) {
   .product-wrapper .product-img {
-    height: 30rem;
+    height: 28rem;
   }
   .product-wrapper .product-info {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0px;
-    margin: 0rem;
+    text-align: center;
+    gap: 0.2rem;
+    margin: 1.2rem 1.5rem 1rem;
+  }
+  .product-wrapper .product-details {
+    font-size: 2.2rem;
   }
   .product-wrapper .price {
     display: flex;
@@ -290,8 +287,6 @@ button {
     justify-content: center;
     gap: 1rem;
   }
-}
-@media (max-width:767px) and (max-width:767px) {
   .product-wrapper .price span {
     font-size: 2rem;
   }
