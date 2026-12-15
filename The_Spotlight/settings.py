@@ -59,6 +59,9 @@ INSTALLED_APPS = [
 
     #For media storage
     'cloudinary',
+
+    # sitemaps
+    "django.contrib.sitemaps",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
