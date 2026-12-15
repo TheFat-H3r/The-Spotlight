@@ -7,106 +7,105 @@
     .best-sellers-grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-        gap: 20px;
+        gap: 28px 22px;
+        justify-items: center;
     }
 
-    /* Uniform Best Seller Card */
-    .best-seller-card {
+    /* Outer Item Wrapper (Circle Card + External Text) */
+    .best-seller-item {
         display: flex;
         flex-direction: column;
         align-items: center;
-        justify-content: space-between;
-        height: 100%;
-        background: #ffffff;
-        border: 1px solid #e9ecef;
-        border-radius: 12px;
-        padding: 20px 16px;
-        text-align: center;
+        width: 100%;
+        max-width: 210px;
         text-decoration: none;
-        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        color: inherit;
     }
 
-    .best-seller-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.06);
-        border-color: #dee2e6;
-    }
-
-    /* Strict Logo Box */
-    .best-seller-logo {
-        width: 100px;
-        height: 100px;
-        border-radius: 12px;
-        border: 1px solid #f0f0f0;
-        background-color: #fafafa;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 10px;
-        margin-bottom: 14px;
-        flex-shrink: 0;
+    /* Big Circular Image Card */
+    .best-seller-card {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 1 / 1; /* Strict 1:1 circle */
+        border-radius: 50%;
+        padding: 0; /* Zero padding so image reaches every edge */
+        background-color: #f4f6f8;
+        border: 3px solid #ffffff;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
         overflow: hidden;
+        transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                    box-shadow 0.25s ease,
+                    border-color 0.25s ease;
     }
 
-    .best-seller-logo img {
+    /* Force Image to Fill & Zoom In */
+    .best-seller-card img {
         width: 100%;
         height: 100%;
-        object-fit: contain; /* Keeps any logo aspect ratio clean without distortion */
-        transition: transform 0.2s ease;
+        object-fit: cover; /* Forces image to fill the entire circle */
+        object-position: center;
+        transform: scale(1.12); /* Slight zoom-in to eliminate outer whitespace on logos */
+        transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .best-seller-card:hover .best-seller-logo img {
-        transform: scale(1.05);
+    /* Pop-Out Hover Effect */
+    .best-seller-item:hover .best-seller-card {
+        transform: translateY(-6px) scale(1.05);
+        box-shadow: 0 16px 32px rgba(0, 0, 0, 0.14);
+        border-color: #0d6efd;
     }
 
-    /* Fixed 2-line Title Container */
+    .best-seller-item:hover .best-seller-card img {
+        transform: scale(1.22);
+    }
+
+    /* External Store Name & Country (Outside the Circle) */
+    .best-seller-meta {
+        padding-top: 12px;
+        text-align: center;
+        width: 100%;
+    }
+
     .best-seller-name {
         font-size: 1rem;
         font-weight: 700;
         color: #1a1a1a;
         line-height: 1.3;
-        height: 2.6em; /* Reserves exact 2 lines so country badges align across rows */
-        margin-bottom: 10px;
-        width: 100%;
+        max-height: 2.6em; /* Caps at 2 lines cleanly */
         display: -webkit-box;
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
         overflow: hidden;
         text-overflow: ellipsis;
+        transition: color 0.2s ease;
     }
 
-    /* Country Badge Pill */
+    .best-seller-item:hover .best-seller-name {
+        color: #0d6efd;
+    }
+
     .best-seller-country {
-        display: inline-block;
-        max-width: 100%;
-        background-color: #f4f6f8;
-        color: #555;
-        font-size: 12px;
-        font-weight: 600;
-        padding: 4px 10px;
-        border-radius: 6px;
+        display: block;
+        font-size: 12.5px;
+        font-weight: 500;
+        color: #6c757d;
+        margin-top: 3px;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        margin-top: auto;
     }
 
     @media (max-width: 575.98px) {
         .best-sellers-grid {
             grid-template-columns: repeat(2, 1fr);
-            gap: 14px;
+            gap: 22px 16px;
         }
 
-        .best-seller-card {
-            padding: 16px 12px;
-        }
-
-        .best-seller-logo {
-            width: 80px;
-            height: 80px;
+        .best-seller-item {
+            max-width: 170px;
         }
     }
-    
+
     .reviews-carousel-track {
         gap: 1.5rem; /* 24px on mobile */
         transition: transform 0.45s cubic-bezier(0.25, 0.8, 0.25, 1);
@@ -517,10 +516,11 @@
                     <div class="best-sellers-grid">
                         {% for store in best_sellers %}
                             <a href="{% url 'core:store_detail' store.slug %}"
-                            class="best-seller-card"
+                            class="best-seller-item"
                             title="{{ store.name }}{% if store.country %} ({{ store.country }}){% endif %}">
                                 
-                                <div class="best-seller-logo">
+                                <!-- Big Circular Full-Bleed Image -->
+                                <div class="best-seller-card">
                                     {% if store.logo %}
                                         <img src="{{ store.logo.url }}" alt="{{ store.name }} logo" loading="lazy">
                                     {% else %}
@@ -528,15 +528,14 @@
                                     {% endif %}
                                 </div>
 
-                                <div class="best-seller-name">
-                                    {{ store.name }}
+                                <!-- Store Name & Country Outside -->
+                                <div class="best-seller-meta">
+                                    <div class="best-seller-name">{{ store.name }}</div>
+                                    {% if store.country %}
+                                        <span class="best-seller-country">{{ store.country }}</span>
+                                    {% endif %}
                                 </div>
 
-                                {% if store.country %}
-                                    <span class="best-seller-country">
-                                        {{ store.country }}
-                                    </span>
-                                {% endif %}
                             </a>
                         {% endfor %}
                     </div>
