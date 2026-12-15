@@ -289,8 +289,8 @@
                                     <a href="{% url 'core:product_detail' product.slug %}" class="product-details">{{ product.name }}
                                     </a>
                                     <div class="price">
-                                        {% if product.price_cut %}<span class="price-cut">{{ product.currency }} {{ product.price_cut }}</span>{% endif %}
-                                        <span class="new-price">{{ product.currency }} {{ product.price }}</span>
+                                        {% if product.price_cut %}<span class="price-cut">{{ product.currency|default: "MUR" }} {{ product.price_cut }}</span>{% endif %}
+                                        <span class="new-price">{{ product.currency|default: "MUR" }} {{ product.price }}</span>
                                     </div>
                                 </div>
                             </div>
@@ -485,7 +485,7 @@
                                     <a href="{% url 'core:service_detail' service.store.slug service.slug %}" class="product-details">{{ service.name }}
                                     </a>
                                     <div class="price">
-                                        <span class="new-price">{{ service.currency }} {{ service.starting_price }}</span>
+                                        <span class="new-price">{{ service.currency|default: "MUR" }} {{ service.starting_price }}</span>
                                     </div>
                                 </div>
                             </div>
