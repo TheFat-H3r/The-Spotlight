@@ -173,7 +173,7 @@
 
                                                 <div class="product-description">
                                                     {% if item.listing_kind == 'service' %}
-                                                        <a href="{% url 'core:service_detail' item.slug %}" class="product-details">
+                                                        <a href="{% url 'core:service_detail' item.store.slug item.slug %}" class="product-details">
                                                             {{ item.name }}
                                                         </a>
                                                     {% else %}
@@ -194,7 +194,7 @@
                                         <div class="product-cart-btn d-flex flex-wrap gap-2 mt-3">
                                             {% if item.listing_kind == 'service' %}
                                                 <a href="{% url 'core:book_service' item.slug %}" class="product-btn flex-grow-1 text-center">Book Service</a>
-                                                <a href="{% url 'core:service_detail' item.slug %}" class="product-btn flex-grow-1 text-center">View Service</a>
+                                                <a href="{% url 'core:service_detail' item.store.slug item.slug %}" class="product-btn flex-grow-1 text-center">View Service</a>
                                             {% else %}
                                                 <a href="{% url 'core:add_to_cart' item.slug %}" class="product-btn flex-grow-1 text-center">Add to cart</a>
                                                 <a href="{% url 'core:product_detail' item.slug %}" class="product-btn flex-grow-1 text-center">View Product</a>

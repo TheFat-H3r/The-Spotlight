@@ -77,7 +77,7 @@ class RegisterView(View):
         # Send Email Verification Link via Brevo API
         if user.auth_provider == User.AuthProvider.EMAIL:
             token = user.generate_email_verification_token()
-            verification_path = reverse('accounts:resend_verification', kwargs={'token': token})
+            verification_path = reverse('accounts:verify_email_confirm', kwargs={'token': token})
             verification_url = request.build_absolute_uri(verification_path)
 
             send_verification_email(

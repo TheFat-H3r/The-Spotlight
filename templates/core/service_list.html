@@ -88,7 +88,7 @@
                                             </div>
 
                                             <div class="product-description">
-                                                <a href="{% url 'core:service_detail' service.slug %}" class="product-details">
+                                                <a href="{% url 'core:service_detail' service.store.slug service.slug %}" class="product-details">
                                                     {{ service.name }}
                                                 </a>
 
@@ -103,7 +103,7 @@
 
                                         <div class="product-cart-btn">
                                             <a href="{% url 'core:create-booking' service.slug service.store.slug %}" class="product-btn">Book Now</a>
-                                            <a href="{% url 'core:service_detail' service.slug %}" class="product-btn">More Details</a>
+                                            <a href="{% url 'core:service_detail' service.store.slug service.slug  %}" class="product-btn">More Details</a>
                                         </div>
 
                                     </div>
