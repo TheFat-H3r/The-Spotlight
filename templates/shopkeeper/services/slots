@@ -172,7 +172,7 @@
             <div class="col-md-3 d-flex gap-2">
               <button type="submit" class="btn btn-sm btn-primary flex-grow-1">Apply</button>
               {% if filters.service or filters.timeframe != "upcoming" %}
-                <a href="{% url 'shopkeeper:service_slots' %}" class="btn btn-sm btn-outline-secondary">Reset</a>
+                <a href="{% url 'shopkeeper:manage_slots' %}" class="btn btn-sm btn-outline-secondary">Reset</a>
               {% endif %}
             </div>
           </form>
