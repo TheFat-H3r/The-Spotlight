@@ -214,6 +214,23 @@ class Service(models.Model):
     starting_price = models.DecimalField(
         max_digits=10, decimal_places=2, default=ZERO, blank=True
     )
+    price_cut = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=ZERO,
+        blank=True,
+        null=True,
+        help_text="Original higher price shown with strikethrough during discounts/flash sales.",
+    )
+    is_flash_sale = models.BooleanField(
+        default=False,
+        help_text="Enable to feature this service in the Flash Sale section.",
+    )
+    flash_sale_end = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text="Date and time when the flash sale expires.",
+    )
     image = models.ImageField(upload_to="services/images/", blank=True, null=True)
     is_available = models.BooleanField(default=True)
     is_featured = models.BooleanField(default=False)
@@ -222,6 +239,11 @@ class Service(models.Model):
 
     def __str__(self):
         return f"{self.name} - {self.store.name}"
+
+
+from django.core.exceptions import ValidationError
+from django.db import models
+from django.utils import timezone
 
 
 class Product(models.Model):
@@ -233,7 +255,12 @@ class Product(models.Model):
         Store, on_delete=models.CASCADE, related_name="products"
     )
     name = models.CharField(max_length=255)
-    slug = models.SlugField(max_length=255, unique=True, blank=False, help_text="Auto-generated from the name if left blank.")
+    slug = models.SlugField(
+        max_length=255,
+        unique=True,
+        blank=False,
+        help_text="Auto-generated from the name if left blank.",
+    )
     description = models.TextField(blank=True, default="")
     category = models.ForeignKey(
         Category,
@@ -245,11 +272,29 @@ class Product(models.Model):
     price = models.DecimalField(
         max_digits=10, decimal_places=2, default=ZERO, blank=True
     )
-    # price_cut = models.DecimalField(max_digits=10, decimal_places=2, default=ZERO, blank=True, null=True)
+    price_cut = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=ZERO,
+        blank=True,
+        null=True,
+        help_text="Original higher price shown with strikethrough during discounts/flash sales.",
+    )
     image = models.ImageField(upload_to="products/images/", blank=True, null=True)
     stock = models.PositiveIntegerField(default=0)
     is_available = models.BooleanField(default=True)
     is_featured = models.BooleanField(default=False)
+
+    # Flash Sale fields
+    is_flash_sale = models.BooleanField(
+        default=False,
+        help_text="Enable to feature this product in the Flash Sale section.",
+    )
+    flash_sale_end = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text="Date and time when the flash sale expires.",
+    )
 
     # Denormalised reputation (updated by Review.refresh_aggregates)
     rating_average = models.DecimalField(max_digits=3, decimal_places=2, default=ZERO)
@@ -257,6 +302,30 @@ class Product(models.Model):
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    @property
+    def is_flash_sale_active(self) -> bool:
+        if not self.is_flash_sale or not self.is_available:
+            return False
+        if self.flash_sale_end and self.flash_sale_end <= timezone.now():
+            return False
+        return True
+
+    def clean(self):
+        super().clean()
+        if self.is_flash_sale:
+            if not self.flash_sale_end:
+                raise ValidationError(
+                    {"flash_sale_end": "Please set an end date and time for the flash sale."}
+                )
+            if self.flash_sale_end <= timezone.now():
+                raise ValidationError(
+                    {"flash_sale_end": "Flash sale end date must be in the future."}
+                )
+            if self.price_cut is not None and self.price_cut > 0 and self.price_cut <= self.price:
+                raise ValidationError(
+                    {"price_cut": "Original price (price_cut) must be greater than the sale price."}
+                )
 
     def __str__(self):
         return f"{self.name} ({self.store.name})"

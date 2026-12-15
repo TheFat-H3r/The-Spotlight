@@ -22,7 +22,6 @@ urlpatterns = [
 
 
     # Catalog: Products, Services & Stores
-    path('flash-sales/', product_list, name='flash_sale_list'),
     path('products/', product_list, name='product_list'),
     path('products/<slug:slug>/', product_detail, name='product_detail'),
     path("categories/", category_items_view, name="categories"),

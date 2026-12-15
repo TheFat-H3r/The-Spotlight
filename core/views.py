@@ -1,10 +1,13 @@
+from datetime import timedelta
 from itertools import chain
 from operator import attrgetter
 
 from django.contrib import messages
 from django.core.paginator import Paginator
+from django.db.models import F, Q, CharField, Value
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.views import View
 from core.forms import ComplaintForm, ContactForm
 from marketing.models import Advertisement, Announcement, OneTimeOffer
@@ -472,4 +475,51 @@ def store_detail(request, slug):
     return render(request, "core/store_detail.html", context)
 
 def flash_sale(request):
-    return render(request, 'core/flash-sale.html')
+    now = timezone.now()
+
+    active_flash_filter = (
+        Q(is_available=True)
+        & Q(is_flash_sale=True)
+        & (Q(flash_sale_end__isnull=True) | Q(flash_sale_end__gt=now))
+    )
+
+    products = (
+        Product.objects.filter(active_flash_filter)
+        .select_related("store", "category")
+        .annotate(listing_kind=Value("product", output_field=CharField()))
+        .order_by("-created_at")
+    )
+
+    # Include services if Service also has is_flash_sale & flash_sale_end; otherwise use []
+    services = (
+        Service.objects.filter(active_flash_filter)
+        .select_related("store", "category")
+        .annotate(listing_kind=Value("service", output_field=CharField()))
+        .order_by("-created_at")
+    )
+
+    combined_items = sorted(
+        chain(products, services),
+        key=attrgetter("created_at"),
+        reverse=True,
+    )
+
+    # Use the nearest active flash_sale_end from the items for the countdown banner
+    end_dates = [
+        item.flash_sale_end
+        for item in combined_items
+        if getattr(item, "flash_sale_end", None)
+    ]
+    flash_sale_end = min(end_dates) if end_dates else None
+
+    paginator = Paginator(combined_items, 12)
+    page_number = request.GET.get("page")
+    page_obj = paginator.get_page(page_number)
+
+    context = {
+        "flash_items": page_obj,
+        "page_obj": page_obj,
+        "total_flash_items": paginator.count,
+        "flash_sale_end": flash_sale_end,
+    }
+    return render(request, "core/flash-sale.html", context)

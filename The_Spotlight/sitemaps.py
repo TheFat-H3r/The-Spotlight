@@ -15,7 +15,7 @@ class StaticViewSitemap(Sitemap):
             "core:service_list",
             "core:store_list",
             "core:categories",
-            "core:flash_sale_list",
+            "core:flash_sale",
             "marketing:advertisement-list",
             "marketing:announcement-list",
             "accounts:become_vendor",
@@ -35,7 +35,7 @@ class StaticViewSitemap(Sitemap):
     def priority(self, item):
         if item == "home":
             return 1.0
-        if item in ("product_list", "service_list", "store_list", "categories", "flash_sale_list"):
+        if item in ("product_list", "service_list", "store_list", "categories", "flash_sale"):
             return 0.9
         return 0.5
 
