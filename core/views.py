@@ -15,6 +15,46 @@ from operations.models import AdminNotification, Complaint
 from stores.models import BusinessType, Category, Product, Review, Service, Store
 from transactions.models import Booking, Order
 
+def get_active_flash_sales(limit: int | None = None):
+    now = timezone.now()
+
+    active_flash_filter = (
+        Q(is_available=True)
+        & Q(is_flash_sale=True)
+        & (Q(flash_sale_end__isnull=True) | Q(flash_sale_end__gt=now))
+    )
+
+    products = (
+        Product.objects.filter(active_flash_filter)
+        .select_related("store", "category")
+        .annotate(listing_kind=Value("product", output_field=CharField()))
+        .order_by("-created_at")
+    )
+
+    services = (
+        Service.objects.filter(active_flash_filter)
+        .select_related("store", "category")
+        .annotate(listing_kind=Value("service", output_field=CharField()))
+        .order_by("-created_at")
+    )
+
+    combined = sorted(
+        chain(products, services),
+        key=attrgetter("created_at"),
+        reverse=True,
+    )
+
+    end_dates = [
+        item.flash_sale_end
+        for item in combined
+        if item.flash_sale_end is not None
+    ]
+    flash_sale_end = min(end_dates) if end_dates else None
+
+    if limit is not None:
+        combined = combined[:limit]
+
+    return combined, flash_sale_end
 
 # --- Main & Static Pages ---
 def home(request):
@@ -26,7 +66,7 @@ def home(request):
     featured_reviews = (Review.objects.filter(status="published").select_related("author", "store").order_by("-overall_rating", "-created_at")[:6])
     active_ads = Advertisement.objects.filter(is_active=True, status="active").order_by("-created_at")
     categories = Category.objects.all()
-    flash_sales = Product.objects.filter(is_available=True, is_featured=True)[:4]
+    flash_sales, flash_sale_end = get_active_flash_sales(limit=4)
     best_sellers = Store.objects.filter(status="active", is_featured=True).select_related("business_type").order_by("-rating_average", "name")[:6]
     
     context = {
@@ -42,6 +82,7 @@ def home(request):
         "featured_reviews": featured_reviews,
         "categories": categories,
         "flash_sales": flash_sales,
+        "flash_sale_end": flash_sale_end,
         "best_sellers": best_sellers,
     }
     print(products)
