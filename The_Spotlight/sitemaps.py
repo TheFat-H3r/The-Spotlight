@@ -25,8 +25,8 @@ class StaticViewSitemap(Sitemap):
             "core:faq",
             "core:privacy",
             "core:terms",
-            "core:login",
-            "core:register",
+            "accounts:login",
+            "accounts:register",
         ]
 
     def location(self, item):
