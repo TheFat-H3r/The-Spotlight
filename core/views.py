@@ -1,10 +1,15 @@
 from itertools import chain
 from operator import attrgetter
 
+from django.contrib import messages
 from django.core.paginator import Paginator
-from django.shortcuts import get_object_or_404, render
-from marketing.models import Advertisement, Announcement
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from core.forms import ComplaintForm
+from marketing.models import Advertisement, Announcement, OneTimeOffer
+from operations.models import AdminNotification, Complaint
 from stores.models import BusinessType, Category, Product, Review, Service, Store
+from transactions.models import Booking, Order
 
 
 # --- Main & Static Pages ---
@@ -13,17 +18,18 @@ def home(request):
     services = Service.objects.filter(is_available=True).select_related("store", "store__business_type", "category").order_by("-is_featured", "-created_at")
     featured_ads = (Advertisement.objects.filter(is_active=True, status="active").select_related("store").order_by("-created_at")[:4])
     announcements = (Announcement.objects.filter(is_active=True).order_by("-created_at")[:4])
+    one_time_deals = (OneTimeOffer.objects.filter(is_available=True).order_by("-created_at")[:4])
     featured_reviews = (Review.objects.filter(status="published").select_related("author", "store").order_by("-overall_rating", "-created_at")[:6])
     active_ads = Advertisement.objects.filter(is_active=True, status="active").order_by("-created_at")
-    featured_stores = (Store.objects.filter(status="active", is_featured=True).select_related("business_type").order_by("-rating_average", "name"))
     categories = Category.objects.all()
     flash_sales = Product.objects.filter(is_available=True, is_featured=True)[:4]
+    best_sellers = Store.objects.filter(status="active", is_featured=True).select_related("business_type").order_by("-rating_average", "name")[:6]
     
     context = {
-        # "active_ads": active_ads, #Don't disclose by now
-        "featured_stores": featured_stores[:12],
+        "active_ads": active_ads,
         "featured_products": Product.objects.filter(is_available=True, is_featured=True),
         "all_products": products,
+        "one_time_deals": one_time_deals,
         "all_services": services,
         "featured_services": Service.objects.filter(is_available=True, is_featured=True)[:4],
         "featured_ads": featured_ads,
@@ -31,7 +37,8 @@ def home(request):
         "announcements": announcements,
         "featured_reviews": featured_reviews,
         "categories": categories,
-        "flash_sales": flash_sales
+        "flash_sales": flash_sales,
+        "best_sellers": best_sellers,
     }
     print(products)
     return render(request, 'core/home.html', context)
@@ -41,6 +48,89 @@ def about(request):
 
 def contact(request):
     return render(request, 'core/contact.html')
+
+def submit_complaint(request):
+    # Optional pre-fill from query params (e.g., "Report Order" or "Report Store" button)
+    initial = {}
+    linked_context = {}
+
+    store_id = request.GET.get("store")
+    order_id = request.GET.get("order")
+    booking_id = request.GET.get("booking")
+    review_id = request.GET.get("review")
+
+    if store_id and store_id.isdigit():
+        store = Store.objects.filter(pk=store_id).first()
+        if store:
+            initial["store"] = store
+            linked_context["store"] = store
+
+    if order_id and order_id.isdigit() and request.user.is_authenticated:
+        order = Order.objects.filter(pk=order_id, user=request.user).first()
+        if order:
+            initial["order"] = order
+            initial["category"] = Complaint.Category.ORDER_ISSUE
+            linked_context["order"] = order
+
+    if booking_id and booking_id.isdigit() and request.user.is_authenticated:
+        booking = Booking.objects.filter(pk=booking_id, user=request.user).first()
+        if booking:
+            initial["booking"] = booking
+            initial["category"] = Complaint.Category.BOOKING_ISSUE
+            linked_context["booking"] = booking
+
+    if review_id and review_id.isdigit():
+        review = Review.objects.filter(pk=review_id).first()
+        if review:
+            initial["review"] = review
+            initial["category"] = Complaint.Category.REVIEW_ABUSE
+            linked_context["review"] = review
+
+    if request.method == "POST":
+        form = ComplaintForm(request.POST, request.FILES, user=request.user)
+        if form.is_valid():
+            complaint = form.save()
+
+            # Trigger operations-wide AdminNotification
+            level = (
+                AdminNotification.Level.DANGER
+                if complaint.priority == Complaint.Priority.URGENT
+                else AdminNotification.Level.WARNING
+            )
+            reporter_label = (
+                request.user.get_full_name() or request.user.email
+                if request.user.is_authenticated
+                else "Guest User"
+            )
+            AdminNotification.objects.create(
+                category=AdminNotification.Category.COMPLAINT,
+                level=level,
+                title=f"New Complaint {complaint.reference}: {complaint.subject[:100]}",
+                message=f"Submitted by {reporter_label} ({complaint.get_category_display()}).",
+                action_url=f"/admin/operations/complaint/{complaint.pk}/change/",
+            )
+
+            # Store reference in session to show confirmation banner on redirect
+            request.session["last_complaint_ref"] = complaint.reference
+            messages.success(
+                request,
+                f"Your complaint has been logged under reference {complaint.reference}.",
+            )
+            return redirect(reverse("core:home"))
+    else:
+        form = ComplaintForm(initial=initial, user=request.user)
+
+    submitted_ref = request.session.pop("last_complaint_ref", None)
+
+    return render(
+        request,
+        "core/support.html",
+        {
+            "form": form,
+            "linked_context": linked_context,
+            "submitted_ref": submitted_ref,
+        },
+    )
 
 def faq(request):
     return render(request, 'core/faq.html')
@@ -155,10 +245,11 @@ def service_list(request):
 
     return render(request, "core/service_list.html", context)
 
-def service_detail(request, slug):
+def service_detail(request, store_slug, service_slug):
     service = get_object_or_404(
             Service.objects.select_related("category", "store"),
-            slug=slug,
+            slug=service_slug,
+            store__slug=store_slug,
             is_available=True,
         )
     
@@ -327,7 +418,3 @@ def store_detail(request, slug):
 
 def flash_sale(request):
     return render(request, 'core/flash-sale.html')
-
-def guidelines(request):
-    return render(request, 'core/community-guidelines.html')
-

@@ -1,0 +1,233 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Submit a Complaint | The Spotlight{% endblock %}
+
+{% block content %}
+
+    <!--------------- blog-tittle-section---------------->
+    <section class="blog about-blog">
+        <div class="container">
+            <div class="blog-bradcrum">
+                <span><a href="{% url 'core:home' %}">Home</a></span>
+                <span class="devider">/</span>
+                <span><a href="#">Submit a Complaint</a></span>
+            </div>
+            <div class="blog-heading about-heading">
+                <h1 class="heading">Submit a Complaint</h1>
+            </div>
+        </div>
+    </section>
+    <!--------------- blog-tittle-section-end---------------->
+
+    <!--------------- complaint-section---------------->
+    <section class="contact product footer-padding">
+        <div class="container">
+            <div class="contact-section">
+                <div class="row">
+                    <!-- Left Column: Resolution Process & Guidelines -->
+                    <div class="col-lg-6">
+                        <div class="contact-info-section">
+                            <div class="contact-information">
+                                <h5 class="wrapper-heading">Resolution Center</h5>
+                                <p class="paragraph">
+                                    Having an issue with an order, booking, vendor, or review? Submit a report below and our operations team will investigate promptly.
+                                </p>
+                                <div class="contact-wrapper">
+                                    <div class="row gy-5">
+                                        <div class="col-sm-6">
+                                            <div class="wrapper phone">
+                                                <div class="wrapper-img">
+                                                    <span>
+                                                        <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                            <circle cx="22" cy="22" r="21.5" stroke="#f7c18b"></circle>
+                                                            <path d="M22 12V22L28 25" stroke="#f7c18b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                                        </svg>
+                                                    </span>
+                                                </div>
+                                                <div class="wrapper-content">
+                                                    <h5 class="wrapper-heading">24h Review</h5>
+                                                    <p class="paragraph">Initial triage within 1 business day</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <div class="wrapper phone">
+                                                <div class="wrapper-img">
+                                                    <span>
+                                                        <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                            <circle cx="22" cy="22" r="21.5" stroke="#f7c18b"></circle>
+                                                            <path d="M16 22L20 26L28 18" stroke="#f7c18b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                                        </svg>
+                                                    </span>
+                                                </div>
+                                                <div class="wrapper-content">
+                                                    <h5 class="wrapper-heading">Fair Mediation</h5>
+                                                    <p class="paragraph">Verified order & vendor checks</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-12">
+                                            <div class="address">
+                                                <div class="contact-address">
+                                                    <div class="address-icon">
+                                                        <span>
+                                                            <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                                <circle cx="22" cy="22" r="21.5" stroke="#f7c18b"></circle>
+                                                                <path d="M15 16H29V28H15V16Z" stroke="#f7c18b" stroke-width="2"/>
+                                                                <path d="M19 20H25M19 24H23" stroke="#f7c18b" stroke-width="2" stroke-linecap="round"/>
+                                                            </svg>
+                                                        </span>
+                                                    </div>
+                                                    <div class="address-content">
+                                                        <h5 class="wrapper-heading">Helpful Tips for Faster Resolution</h5>
+                                                        <p class="paragraph">
+                                                            1. Include your order or booking details if applicable.<br>
+                                                            2. Attach screenshots, receipts, or photos as evidence.<br>
+                                                            3. Save your <strong>CMP-...</strong> reference number upon submission.
+                                                        </p>
+                                                    </div>
+                                                </div>
+
+                                                {% if user.is_authenticated %}
+                                                    <div class="mt-4 p-3 rounded" style="border: 1px solid #f7c18b; background: rgba(247, 193, 139, 0.08);">
+                                                        <p class="paragraph mb-0">
+                                                            <strong>Logged in as:</strong> {{ user.get_full_name|default:user.email }} ({{ user.email }})<br>
+                                                            <small>This complaint will be linked directly to your account.</small>
+                                                        </p>
+                                                    </div>
+                                                {% else %}
+                                                    <div class="mt-4 p-3 rounded" style="border: 1px solid #f7c18b; background: rgba(247, 193, 139, 0.08);">
+                                                        <p class="paragraph mb-0">
+                                                            <strong>Submitting as Guest:</strong> Have an account?
+                                                            <a href="{% url 'account_login' %}?next={{ request.get_full_path|urlencode }}" style="text-decoration: underline;">Sign in</a>
+                                                            to auto-link your orders and bookings.
+                                                        </p>
+                                                    </div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Complaint Form -->
+                    <div class="col-lg-6">
+                        <div class="question-section login-section">
+                            <form method="post" enctype="multipart/form-data" class="review-form" novalidate>
+                                {% csrf_token %}
+                                <h5 class="comment-title">Log a Complaint</h5>
+
+                                {% if submitted_ref %}
+                                    <div class="alert alert-success mb-4" role="alert">
+                                        <strong>Complaint Logged!</strong> Your tracking reference is
+                                        <span class="badge bg-dark">{{ submitted_ref }}</span>.
+                                        Please keep this code for your records.
+                                    </div>
+                                {% endif %}
+
+                                {% if form.non_field_errors %}
+                                    <div class="alert alert-danger mb-3">
+                                        {{ form.non_field_errors }}
+                                    </div>
+                                {% endif %}
+
+                                {% if linked_context %}
+                                    <div class="alert alert-info mb-3">
+                                        <strong>Linked Item:</strong>
+                                        {% if linked_context.order %}Order #{{ linked_context.order.id }}{% endif %}
+                                        {% if linked_context.booking %}Booking #{{ linked_context.booking.id }}{% endif %}
+                                        {% if linked_context.review %}Review #{{ linked_context.review.id }}{% endif %}
+                                        {% if linked_context.store and not linked_context.order and not linked_context.booking %}
+                                            Store: {{ linked_context.store.name }}
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+
+                                {# Hidden entity fields #}
+                                {{ form.order }}
+                                {{ form.booking }}
+                                {{ form.review }}
+
+                                <div class="account-inner-form">
+                                    {% if not user.is_authenticated %}
+                                        <div class="review-form-name">
+                                            <label for="{{ form.guest_name.id_for_label }}" class="form-label">Your Name*</label>
+                                            {{ form.guest_name }}
+                                            {% if form.guest_name.errors %}
+                                                <small class="text-danger">{{ form.guest_name.errors.0 }}</small>
+                                            {% endif %}
+                                        </div>
+                                        <div class="review-form-name">
+                                            <label for="{{ form.guest_email.id_for_label }}" class="form-label">Your Email*</label>
+                                            {{ form.guest_email }}
+                                            {% if form.guest_email.errors %}
+                                                <small class="text-danger">{{ form.guest_email.errors.0 }}</small>
+                                            {% endif %}
+                                        </div>
+                                    {% endif %}
+
+                                    <div class="review-form-name">
+                                        <label for="{{ form.category.id_for_label }}" class="form-label">Category*</label>
+                                        {{ form.category }}
+                                        {% if form.category.errors %}
+                                            <small class="text-danger">{{ form.category.errors.0 }}</small>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="review-form-name">
+                                        <label for="{{ form.priority.id_for_label }}" class="form-label">Urgency / Priority*</label>
+                                        {{ form.priority }}
+                                        {% if form.priority.errors %}
+                                            <small class="text-danger">{{ form.priority.errors.0 }}</small>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="review-form-name">
+                                        <label for="{{ form.store.id_for_label }}" class="form-label">Store / Vendor (Optional)</label>
+                                        {{ form.store }}
+                                        {% if form.store.errors %}
+                                            <small class="text-danger">{{ form.store.errors.0 }}</small>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="review-form-name">
+                                        <label for="{{ form.subject.id_for_label }}" class="form-label">Subject*</label>
+                                        {{ form.subject }}
+                                        {% if form.subject.errors %}
+                                            <small class="text-danger">{{ form.subject.errors.0 }}</small>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <div class="review-textarea">
+                                    <label for="{{ form.description.id_for_label }}">Description*</label>
+                                    {{ form.description }}
+                                    {% if form.description.errors %}
+                                        <small class="text-danger">{{ form.description.errors.0 }}</small>
+                                    {% endif %}
+                                </div>
+
+                                <div class="review-form-name mt-3">
+                                    <label for="{{ form.evidence.id_for_label }}" class="form-label">Supporting Evidence (Screenshot / Receipt)</label>
+                                    {{ form.evidence }}
+                                    {% if form.evidence.errors %}
+                                        <small class="text-danger">{{ form.evidence.errors.0 }}</small>
+                                    {% endif %}
+                                </div>
+
+                                <div class="login-btn mt-4">
+                                    <button type="submit" class="shop-btn border-0">Submit Complaint</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!--------------- complaint-section-end---------------->
+
+{% endblock %}

@@ -1,7 +1,11 @@
+from typing import TYPE_CHECKING
+
 from django.conf import settings
 from django.db import models
 from django.utils.text import slugify
-from stores.models import Store
+from stores.models import Category, Store
+from transactions.models import ZERO
+from cloudinary.models import CloudinaryField
 
 
 class Advertisement(models.Model):
@@ -31,7 +35,7 @@ class Advertisement(models.Model):
   slug = models.SlugField(max_length=220, unique=True, blank=True)
   # offer = models.CharField(max_length=200, blank=True)
   description = models.TextField(blank=True)
-  banner_image = models.ImageField(upload_to='ads/banners/', blank=True, null=True)
+  banner_image = CloudinaryField('image', folder='ads/banners', blank=True, null=True)
   target_url = models.URLField(
       blank=True, help_text='Custom landing page or store link for the ad click.'
   )
@@ -75,6 +79,40 @@ class Advertisement(models.Model):
       self.slug = slug
     super().save(*args, **kwargs)
 
+class OneTimeOffer(models.Model):
+    if TYPE_CHECKING:
+        category_id: int | None
+        store_id: int
+
+    store = models.ForeignKey(
+        Store, on_delete=models.CASCADE, related_name="one_time_offers", help_text="The store offering this one-time deal."
+    )
+    name = models.CharField(max_length=255)
+    slug = models.SlugField(max_length=255, unique=True, blank=False, help_text="Auto-generated from the name if left blank.")
+    description = models.TextField(blank=True, default="")
+    category = models.ForeignKey(
+        Category,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="one_time_offers",
+    )
+    price_cut = models.DecimalField(
+        max_digits=10, decimal_places=2, default=ZERO, blank=True, null=True, help_text="The discounted price for the one-time deal. Leave blank if not applicable."
+    )
+    price = models.DecimalField(
+        max_digits=10, decimal_places=2, default=ZERO, blank=True
+    )
+    # price_cut = models.DecimalField(max_digits=10, decimal_places=2, default=ZERO, blank=True, null=True)
+    image = CloudinaryField('image', folder='deals/images', blank=True, null=True)
+    stock = models.PositiveIntegerField(default=1)
+    is_available = models.BooleanField(default=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.name} ({self.store.name})"
 
 class Announcement(models.Model):
   # Foreign Keys linking user and store
@@ -97,7 +135,7 @@ class Announcement(models.Model):
   title = models.CharField(max_length=200)
   slug = models.SlugField(max_length=220, unique=True, blank=True)
   content = models.TextField()
-  banner_image = models.ImageField(upload_to='announcements/', blank=True, null=True)
+  banner_image = CloudinaryField('image', folder='announcements', blank=True, null=True)
 
   # Visibility & Scheduling
   is_active = models.BooleanField(default=True)
