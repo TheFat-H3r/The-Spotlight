@@ -506,6 +506,24 @@ def update_cart_item(request, item_id):
 
     return redirect("transactions:cart_detail")
 
+@login_required
+@require_POST
+def reduce_cart_item(request, item_id):
+    cart_item = get_object_or_404(CartItem, pk=item_id, cart__customer=request.user)
+    new_quantity = cart_item.quantity - 1
+
+    if new_quantity <= 0:
+        cart_item.delete()
+        messages.info(request, "Item removed from your cart.")
+    else:
+        if hasattr(cart_item.product, "stock") and cart_item.product.stock is not None:
+            new_quantity = min(new_quantity, cart_item.product.stock)
+        cart_item.quantity = new_quantity
+        cart_item.save(update_fields=["quantity"])
+        messages.success(request, "Cart updated.")
+
+    return redirect("transactions:cart_detail")
+
 
 @login_required
 @require_POST

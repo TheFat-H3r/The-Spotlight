@@ -114,7 +114,7 @@
                                     <div class="quantity-form">
                                         <div class="table-wrapper-center">
                                             <div class="input-group quantity-control">
-                                                <form method="POST" action="{% url 'transactions:remove_cart_item' item.pk %}" class="d-inline">
+                                                <form method="POST" action="{% url 'transactions:reduce_cart_item' item.pk %}" class="d-inline">
                                                     {% csrf_token %}
                                                     <button type="submit" class="btn btn-outline-secondary btn-plus">
                                                         <i class="fa-solid fa-minus"></i>
