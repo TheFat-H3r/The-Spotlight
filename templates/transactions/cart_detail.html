@@ -125,7 +125,7 @@
                                                     {{ item.quantity }}
                                                 </span>
 
-                                                <form method="POST" action="{% url 'transactions:add_to_cart' item.product.slug %}" class="d-inline">
+                                                <form method="POST" action="{% url 'transactions:add_to_cart' item.product.id %}" class="d-inline">
                                                     {% csrf_token %}
                                                     <button type="submit" class="btn btn-outline-secondary btn-plus">
                                                         <i class="fa-solid fa-plus"></i>
