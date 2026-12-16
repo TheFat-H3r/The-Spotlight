@@ -114,7 +114,7 @@
                                     <div class="quantity-form">
                                         <div class="table-wrapper-center">
                                             <div class="input-group quantity-control">
-                                                <form method="POST" action="{% url 'transactions:delete_cart_item' item.pk %}" class="d-inline">
+                                                <form method="POST" action="{% url 'transactions:remove_cart_item' item.pk %}" class="d-inline">
                                                     {% csrf_token %}
                                                     <button type="submit" class="btn btn-outline-secondary btn-plus">
                                                         <i class="fa-solid fa-minus"></i>
@@ -154,7 +154,7 @@
                             <td class="table-wrapper">
                                 <div class="table-wrapper-center">
 
-                                    <form method="POST"action="{% url 'transactions:delete_cart_item' item.id %}">
+                                    <form method="POST"action="{% url 'transactions:remove_cart_item' item.id %}">
                                         {% csrf_token %}
                                         <button type="submit" title="Remove item" style="border: none; background: transparent; cursor: pointer;">
                                             <i class="fa-solid fa-circle-xmark fs-3 text-danger"></i>
