@@ -374,7 +374,7 @@
                         </div>
 
                         <!-- Cart Dropdown -->
-                        <div class="header-cart user-dropdown-container position-relative">
+                        <div class="header-cart">
                             <a href="{% url 'transactions:cart_detail' %}" class="cart-item">
                                 <i class="fa-solid fa-cart-shopping list-text shop-text" style="color: #000;"></i>
                                 {% if navbar_cart_count > 0 %}
@@ -384,7 +384,7 @@
                                     </span>
                                 {% endif %}
                             </a>
-                            <div class="cart-submenu">
+                            <div class="cart-submenu"> 
                                 <div class="cart-wrapper-item">
                                     {% for item in navbar_cart_items %}
                                     <div class="wrapper">
