@@ -793,12 +793,14 @@ button {
 .header-center .header-cart-items .header-cart {
   position: relative;
 }
+
+/* Shared Cart & User Submenu Base */
 .header-center .header-cart-items .header-cart .cart-submenu {
   position: absolute;
   width: 30rem;
-  max-width: 90vw;
+  max-width: 92vw;
   background: #FFFFFF;
-  z-index: 2;
+  z-index: 999;
   left: 50%;
   transform: translateX(-50%);
   top: 5rem;
@@ -806,20 +808,22 @@ button {
   border-radius: 0.5rem;
   opacity: 0;
   visibility: hidden;
-  transition: all 0.5s ease-in-out;
+  transition: all 0.3s ease-in-out;
   box-shadow: rgba(0, 0, 0, 0.16) 0px 1px 4px;
 }
 
+/* Mobile & Tablet Viewport Centering */
 @media (max-width: 991px) {
   .header-center .header-cart-items .header-cart .cart-submenu {
     position: fixed;
     left: 50%;
     transform: translateX(-50%);
-    top: 7.5rem; /* Adjust slightly to sit right below your header bar */
+    top: 7.5rem;
     width: 92vw;
-    max-width: 40rem;
+    max-width: 36rem;
   }
 }
+
 .header-center .header-cart-items .header-cart .cart-submenu .wrapper-title {
   font-size: 2rem;
 }
@@ -908,10 +912,55 @@ button {
   background: #f7c18b;
   color: #FFFFFF;
 }
-.header-center .header-cart-items .header-cart:hover .cart-submenu {
+
+/* User Account Dropdown Specific Refinements */
+.header-center .header-cart-items .header-cart .user-click-submenu .cart-wrapper-item {
+  height: auto;
+  max-height: 50vh;
+  overflow-y: auto;
+  padding: 0 1.5rem;
+}
+.header-center .header-cart-items .header-cart .user-click-submenu .cart-wrapper-item .wrapper {
+  margin-top: 1.2rem;
+}
+.header-center .header-cart-items .header-cart .user-click-submenu .cart-wrapper-item .wrapper:first-child {
+  margin-top: 0.5rem;
+}
+.header-center .header-cart-items .header-cart .user-click-submenu .cart-wrapper-item .wrapper .wrapper-item {
+  width: 100%;
+  justify-content: flex-start;
+}
+.header-center .header-cart-items .header-cart .user-click-submenu .cart-wrapper-item .wrapper .wrapper-item .wrapper-title {
+  font-size: 1.4rem;
+  color: #232532;
+  margin: 0;
+}
+.header-center .header-cart-items .header-cart .user-click-submenu .cart-wrapper-section {
+  padding: 1.5rem;
+}
+.header-center .header-cart-items .header-cart .user-click-submenu .cart-wrapper-section .wrapper-line {
+  margin-top: 1rem;
+  margin-bottom: 0;
+}
+.header-center .header-cart-items .header-cart .user-click-submenu .cart-wrapper-section .cart-btn {
+  margin-top: 1.2rem;
+}
+
+/* Open States: Hover on Desktop (non-touch) + Click (.active / .show) on All Devices */
+@media (hover: hover) {
+  .header-center .header-cart-items .header-cart:hover .cart-submenu {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+.header-center .header-cart-items .header-cart.active .cart-submenu,
+.header-center .header-cart-items .header-cart .cart-submenu.active,
+.header-center .header-cart-items .header-cart .cart-submenu.show {
   opacity: 1;
   visibility: visible;
 }
+
+/* Search & User Icon Styles */
 .header-center .header-cart-items .header-search {
   display: flex;
   flex-direction: row;
@@ -972,7 +1021,6 @@ button {
   fill: currentColor;
   fill: #797979;
 }
-
 .mobile-menu {
   padding: 10px;
   background-color: rgba(174, 28, 154, 0.08);
