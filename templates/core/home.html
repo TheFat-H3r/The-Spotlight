@@ -304,7 +304,7 @@
                             </div>
 
                             <div class="product-cart-btn">
-                                <a href="{% url 'transactions:add_to_cart' product.slug %}" class="product-btn">Add To Cart</a>
+                                <a href="{% url 'transactions:add_to_cart' product.id %}" class="product-btn">Add To Cart</a>
                             </div>
                         </div>
                     </div>
@@ -425,7 +425,7 @@
                                 {% if item.listing_kind == 'service' %}
                                     <a href="{% url 'core:service_detail' item.id %}" class="product-btn">Book Now</a>
                                 {% else %}
-                                    <a href="{% url 'transactions:add_to_cart' item.slug %}" class="product-btn">Add To Cart</a>
+                                    <a href="{% url 'transactions:add_to_cart' item.id %}" class="product-btn">Add To Cart</a>
                                 {% endif %}
                             </div>
                         </div>
@@ -664,7 +664,7 @@
                             </div>
 
                             <div class="product-cart-btn">
-                                <a href="{% url 'transactions:add_to_cart' product.slug %}" class="product-btn">Add To Cart</a>
+                                <a href="{% url 'transactions:add_to_cart' product.id %}" class="product-btn">Add To Cart</a>
                             </div>
                         </div>
                     </div>

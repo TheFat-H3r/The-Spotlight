@@ -20,7 +20,7 @@ from django.db.models.deletion import ProtectedError
 from django.db.models import F
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_POST, require_http_methods
 from accounts.models import User
 from stores.models import Product, Service, Store
 from .models import AvailabilitySlot, Booking, Cart, CartItem, Order, OrderItem, OrderStatusHistory, VendorNotification
@@ -398,31 +398,39 @@ def _send_order_notifications(customer, customer_name, created_orders, request=N
         msg.send(fail_silently=True)
 
 @login_required
-def add_to_cart(request, slug):
-    product = get_object_or_404(Product, slug=slug, is_available=True)
+@require_http_methods(["GET", "POST"])
+def add_to_cart(request, product_id):
+    product = get_object_or_404(Product, pk=product_id, is_available=True)
 
-    # 1. If a logged-out user clicked "Add to Cart" and just finished logging in,
-    # Django redirects them here via GET (?next=...). Send them back to the product page.
-    if request.method != "POST":
-        return redirect(request.META.get("HTTP_REFERER"))
+    # Read from request.POST if POST, otherwise fall back to request.GET
+    data = request.POST if request.method == "POST" else request.GET
 
-    # 2. Prevent store owners from adding their own products
+    # 1. Prevent store owners from adding their own products
     if getattr(product.store, "owner_id", None) == request.user.id:
         msg = "You cannot add your own store's product to your cart."
         if request.headers.get("X-Requested-With") == "XMLHttpRequest":
             return JsonResponse({"status": "error", "message": msg}, status=400)
         messages.warning(request, msg)
-        return redirect(request.META.get("HTTP_REFERER", "marketplace:home"))
+        return redirect("transactions:cart_detail")
+
+    # 2. Check stock BEFORE creating Cart or CartItem
+    has_stock_tracking = hasattr(product, "stock") and product.stock is not None
+    if has_stock_tracking and product.stock <= 0: # type: ignore
+        msg = f"{product.name} is currently out of stock."
+        if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+            return JsonResponse({"status": "error", "message": msg}, status=400)
+        messages.error(request, msg)
+        return redirect("transactions:cart_detail")
 
     # 3. Parse quantity, variant_name, and optional JSON customizations
     try:
-        quantity = max(1, int(request.POST.get("quantity", 1)))
+        quantity = max(1, int(data.get("quantity", 1)))
     except (ValueError, TypeError):
         quantity = 1
 
-    variant_name = request.POST.get("variant_name", "").strip()
+    variant_name = data.get("variant_name", "").strip()
 
-    raw_options = request.POST.get("selected_options", "")
+    raw_options = data.get("selected_options", "")
     try:
         selected_options = json.loads(raw_options) if raw_options else {}
         if not isinstance(selected_options, dict):
@@ -430,7 +438,7 @@ def add_to_cart(request, slug):
     except json.JSONDecodeError:
         selected_options = {}
 
-    # 4. Add or increment inside an atomic transaction with stock checks
+    # 4. Add or increment inside an atomic transaction
     with transaction.atomic():
         cart, _ = Cart.objects.get_or_create(customer=request.user)
 
@@ -446,23 +454,12 @@ def add_to_cart(request, slug):
 
         new_quantity = quantity if created else cart_item.quantity + quantity
 
-        # Enforce stock limit (if Product has a stock field)
-        if hasattr(product, "stock") and product.stock is not None:
-            if product.stock <= 0:
-                if created:
-                    cart_item.delete()
-                msg = f"{product.name} is currently out of stock."
-                if request.headers.get("X-Requested-With") == "XMLHttpRequest":
-                    return JsonResponse({"status": "error", "message": msg}, status=400)
-                messages.error(request, msg)
-                return redirect(request.META.get("HTTP_REFERER", "marketplace:home"))
-
-            if new_quantity > product.stock:
-                new_quantity = product.stock
-                messages.warning(
-                    request,
-                    f"Only {product.stock} unit(s) of {product.name} available; cart updated to max stock.",
-                )
+        if has_stock_tracking and new_quantity > product.stock: # type: ignore
+            new_quantity = product.stock
+            messages.warning(
+                request,
+                f"Only {product.stock} unit(s) of {product.name} available; cart updated to max stock.",
+            )
 
         if not created:
             cart_item.quantity = new_quantity
@@ -473,9 +470,8 @@ def add_to_cart(request, slug):
             cart_item.quantity = new_quantity
             cart_item.save(update_fields=["quantity"])
 
-    success_msg = f"Added {quantity} × {product.name} to your cart."
+    success_msg = f"Added {new_quantity} × {product.name} to your cart."
 
-    # 5. Support both AJAX (fetch) and standard form POST
     if request.headers.get("X-Requested-With") == "XMLHttpRequest":
         return JsonResponse(
             {
@@ -487,7 +483,7 @@ def add_to_cart(request, slug):
         )
 
     messages.success(request, success_msg)
-    return redirect(request.META.get("HTTP_REFERER", "marketplace:home"))
+    return redirect("transactions:cart_detail")
 
 @login_required
 @require_POST
