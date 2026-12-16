@@ -4,9 +4,10 @@
 {% block title %}Terms and Conditions | The Spotlight{% endblock %}
 
 {% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{% static 'css/terms.css' %}">
+<link rel="stylesheet" href="{% static 'core/css/terms.css' %}">
 {% endblock %}
 
 {% block content %}
@@ -28,7 +29,7 @@
 
     <div class="legal-layout">
 
-        <!-- Dark-Brown Section Switcher Sidebar -->
+        <!-- Left Sidebar Navigation -->
         <aside class="legal-sidebar" aria-label="Terms sections">
             <details class="legal-mobile-nav" open>
                 <summary class="legal-sidebar__title">SECTIONS (11)</summary>
@@ -62,16 +63,16 @@
             </div>
 
             <div class="legal-sidebar__links">
-                <a href="{% url 'core:privacy' %}">Privacy Policy →</a>
+                <a href="{% url 'core:privacy-policy' %}">Privacy Policy →</a>
                 <a href="{% url 'core:community-guidelines' %}">Community Guidelines →</a>
-                <a href="{% url 'core:contact' %}">Contact Support →</a>
+                <a href="{% url 'core:contact_us' %}">Contact Support →</a>
             </div>
         </aside>
 
-        <!-- Single-View Agreement Content -->
+        <!-- Right Content Panel -->
         <article class="legal-card">
 
-            <!-- Document Metadata Grid -->
+            <!-- Compact Metadata Strip -->
             <div class="legal-metadata-grid">
                 <div class="legal-meta-item">
                     <span>Effective Date</span>
@@ -92,7 +93,7 @@
             </div>
 
             <div class="legal-callout">
-                <strong>Binding User Agreement:</strong> By creating an account, browsing storefronts, placing orders, or booking services on <strong>The Spotlight</strong>, you agree to be legally bound by these Terms and our <a href="{% url 'core:privacy' %}">Privacy Policy</a>.
+                <strong>Binding User Agreement:</strong> By creating an account, browsing storefronts, placing orders, or booking services on <strong>The Spotlight</strong>, you agree to be legally bound by these Terms and our <a href="{% url 'core:privacy-policy' %}">Privacy Policy</a>.
             </div>
 
             <div class="legal-sections-wrap" id="legalSectionsWrap">
@@ -106,7 +107,7 @@
 
                     <h3>1.1 Acceptance Procedure</h3>
                     <p>
-                        By initiating any interaction with the Platform—including but not limited to creating an account via email authentication or Google OAuth, browsing digital storefronts, placing product orders, scheduling service appointments, submitting vendor applications, or purchasing advertising placements—you explicitly acknowledge that you have read, understood, and agreed to be legally bound by these Terms and our incorporated <a href="{% url 'core:privacy' %}">Privacy Policy</a>. If you do not agree to these Terms in their entirety, you are expressly prohibited from accessing or using the Platform.
+                        By initiating any interaction with the Platform—including but not limited to creating an account via email authentication or Google OAuth, browsing digital storefronts, placing product orders, scheduling service appointments, submitting vendor applications, or purchasing advertising placements—you explicitly acknowledge that you have read, understood, and agreed to be legally bound by these Terms and our incorporated <a href="{% url 'core:privacy-policy' %}">Privacy Policy</a>. If you do not agree to these Terms in their entirety, you are expressly prohibited from accessing or using the Platform.
                     </p>
 
                     <h3>1.2 Scope of Operations</h3>
@@ -314,7 +315,7 @@
                     </div>
 
                     <ol>
-                        <li><strong>Submission:</strong> If an off-platform transaction fails (e.g., non-delivery of items, service non-performance, material misrepresentation, or non-payment), a User may file an official ticket via the Complaints module (or <a href="{% url 'core:contact' %}">Contact Support</a>) within <strong>seven (7) days</strong> of the incident.</li>
+                        <li><strong>Submission:</strong> If an off-platform transaction fails (e.g., non-delivery of items, service non-performance, material misrepresentation, or non-payment), a User may file an official ticket via the Complaints module (or <a href="{% url 'core:contact_us' %}">Contact Support</a>) within <strong>seven (7) days</strong> of the incident.</li>
                         <li><strong>Review Process:</strong> The Nova Group Ltd. operations team will audit platform activity logs, appointment schedules, order records, and user communication histories.</li>
                         <li><strong>Administrative Remedies:</strong> If a party is found to have acted in bad faith, misrepresented products, or refused to issue a reasonable refund, The Nova Group Ltd. may issue formal warnings, hide vendor listings, suspend storefronts, or enact permanent account bans.</li>
                     </ol>
@@ -438,7 +439,7 @@
                     <ul>
                         <li><strong>Platform Operator:</strong> The Nova Group Ltd.</li>
                         <li><strong>Campus Focus:</strong> African Leadership College of Higher Education (ALCHE), Pamplemousses, Mauritius</li>
-                        <li><strong>Official Support Email:</strong> <a href="mailto:support@the-spotlight.net">support@the-spotlight.net</a> (or via <a href="{% url 'core:contact' %}">Contact Support</a>)</li>
+                        <li><strong>Official Support Email:</strong> <a href="mailto:support@the-spotlight.net">support@the-spotlight.net</a> (or via <a href="{% url 'core:contact_us' %}">Contact Support</a>)</li>
                         <li><strong>Inquiries Handled:</strong> Technical Support, Vendor Verification, Dispute Escalations, Legal Notices</li>
                     </ul>
                 </section>
@@ -467,7 +468,7 @@
                                required>
                         <span>
                             I have read and agree to <strong>The Spotlight's</strong> Terms and Conditions and
-                            <a href="{% url 'core:privacy' %}">Privacy Policy</a>.
+                            <a href="{% url 'core:privacy-policy' %}">Privacy Policy</a>.
                         </span>
                     </label>
                 </div>
@@ -521,6 +522,10 @@ document.addEventListener("DOMContentLoaded", () => {
         indicator.textContent = `Section ${activeIndex + 1} of ${sections.length}`;
         prevBtn.disabled = activeIndex === 0;
         nextBtn.disabled = activeIndex === sections.length - 1;
+
+        if (sectionsWrap) {
+            sectionsWrap.scrollTop = 0;
+        }
 
         if (shouldScroll) {
             document.querySelector(".legal-card").scrollIntoView({ behavior: "smooth", block: "start" });
