@@ -86,7 +86,7 @@
 
                             {% if product.is_available and product.stock > 0 %}
                                 <form method="post"
-                                      action="{% url 'transactions:add_to_cart' product.id %}"
+                                      action="{% url 'transactions:add_to_cart' product.slug %}"
                                       class="flex-fill">
                                     {% csrf_token %}
                                     <input type="hidden" name="quantity" value="1">

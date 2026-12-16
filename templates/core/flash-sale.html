@@ -131,7 +131,7 @@
                                             Book Service
                                         </a>
                                     {% else %}
-                                        <a href="{% url 'transactions:add_to_cart' item.id %}" class="product-btn w-100 text-center">
+                                        <a href="{% url 'transactions:add_to_cart' item.slug %}" class="product-btn w-100 text-center">
                                             Add To Cart
                                         </a>
                                     {% endif %}
