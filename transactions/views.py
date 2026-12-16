@@ -21,6 +21,7 @@ from django.db.models import F
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST, require_http_methods
+from google.auth import default
 from accounts.models import User
 from stores.models import Product, Service, Store
 from .models import AvailabilitySlot, Booking, Cart, CartItem, Order, OrderItem, OrderStatusHistory, VendorNotification
@@ -37,6 +38,13 @@ def cart_detail(request):
     items = list(
         cart.items.select_related("product", "product__store").all() # type: ignore
     )
+
+    # check if any items on cart are from different country than the user, if so, show a warning message
+    user_country = request.user.country
+    for item in items:
+        if item.product.store.country != user_country:
+            messages.warning(request, f"Item '{item.product.name}' is from a different country than your profile. Please place a separate order for this item.")
+            break
 
     # Group items by store so the customer sees how their cart splits per vendor
     grouped_by_store = defaultdict(lambda: {"items": [], "subtotal": Decimal("0.00")})
@@ -185,7 +193,7 @@ def checkout(request):
                     items_lines = "\n".join(
                         f"- {i.quantity} × {i.product.name}"
                         f"{f' ({i.variant_name})' if i.variant_name else ''}"
-                        f" — MUR {i.line_total}"
+                        f" — {i.product.currency|default:'MUR'} {i.line_total}"
                         for i in store_items
                     )
                     location_info = (
@@ -201,14 +209,14 @@ def checkout(request):
                         f"Payment: {order.get_payment_method_display()}\n"
                         f"Customer Note: {customer_note or 'None'}\n\n"
                         f"Items:\n{items_lines}\n\n"
-                        f"Order Total: MUR {order.total}\n"
+                        f"Order Total: {order.get_currency_display()} {order.total}\n"
                         f"Please contact the customer to confirm and coordinate."
                     )
 
                     VendorNotification.objects.create(
                         store=store,
                         order=order,
-                        title=f"New Order {order.order_number} (MUR {order.total})",
+                        title=f"New Order {order.order_number} ({order.get_currency_display()} {order.total})",
                         message=portal_message,
                     )
 
@@ -319,7 +327,7 @@ def _send_order_notifications(customer, customer_name, created_orders, request=N
     sender = getattr(
         settings, "DEFAULT_FROM_EMAIL", "The Spotlight <e.mugisha7@gmail.com>"
     )
-    support_email = getattr(settings, "SUPPORT_EMAIL", "e.mugisha7@gmail.com")
+    support_email = getattr(settings, "SUPPORT_EMAIL", "support@the-spotlight.net")
     base_url = (
         request.build_absolute_uri("/").rstrip("/")
         if request is not None
@@ -485,6 +493,7 @@ def add_to_cart(request, product_id):
     messages.success(request, success_msg)
     return redirect("transactions:cart_detail")
 
+
 @login_required
 @require_POST
 def update_cart_item(request, item_id):
@@ -513,6 +522,14 @@ def remove_cart_item(request, item_id):
     cart_item = get_object_or_404(CartItem, pk=item_id, cart__customer=request.user)
     cart_item.delete()
     messages.info(request, "Item removed from your cart.")
+    return redirect("transactions:cart_detail")
+
+@login_required
+@require_POST
+def clear_cart(request):
+    cart = get_object_or_404(Cart, customer=request.user)
+    cart.items.all().delete()  # type: ignore
+    messages.info(request, "Your cart has been cleared.")
     return redirect("transactions:cart_detail")
 
 @login_required
@@ -677,8 +694,9 @@ def create_booking(request, store_slug, service_slug):
         slug=store_slug,
         status=Store.Status.ACTIVE,
     ).first()
-    if not store or not store.accepts_bookings:
-        return redirect("stores-home")
+    if not store or not store.accepts_bookings or not store.is_accepting_orders:
+        messages.error(request, "The requested store is not accepting bookings.")
+        return redirect("core:service_list")
 
     service = Service.objects.filter(
         slug=service_slug,
@@ -686,7 +704,8 @@ def create_booking(request, store_slug, service_slug):
         is_available=True,
     ).first()
     if not service:
-        return redirect("stores-home")
+        messages.error(request, "The requested service is not available.")
+        return redirect("core:store_detail", slug=store.slug)
 
     slots = AvailabilitySlot.objects.all().filter(
         service=service,
@@ -744,7 +763,7 @@ def create_booking(request, store_slug, service_slug):
                                 f"Phone/WhatsApp: {booking.customer_phone}\n"
                                 f"Customer email: {request.user.email}\n"
                                 f"Customer note: {booking.customer_note or 'None'}\n"
-                                f"Estimated total: MUR {booking.total_price}"
+                                f"Estimated total: {booking.service.currency} {booking.total_price}"
                             ),
                         )
                 except ValidationError as error:
@@ -788,7 +807,7 @@ def _send_booking_notifications(request, booking):
         "service_image_url": service_image_url,
         "store_url": _abs_url(
             base_url,
-            reverse("store:store-profile", kwargs={"slug": store.slug}),
+            reverse("core:store_details", kwargs={"slug": store.slug}),
         ),
         "global_track_url": _abs_url(
             base_url,

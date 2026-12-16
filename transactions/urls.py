@@ -5,6 +5,7 @@ from .views import (
     cancel_customer_order,
     cart_detail,
     checkout,
+    clear_cart,
     create_booking,
     customer_bookings_list,
     customer_orders_list,
@@ -33,6 +34,7 @@ urlpatterns = [
     path("cart/add/<int:product_id>/", add_to_cart, name="add_to_cart"),
     path("cart/item/<int:item_id>/update/", update_cart_item, name="update_cart_item"),
     path("cart/item/<int:item_id>/remove/", remove_cart_item, name="remove_cart_item"),
+    path("cart/clear/", clear_cart, name="clear_cart"),
     path("checkout/", checkout, name="checkout"),
 
     #Service Booking
