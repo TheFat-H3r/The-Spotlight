@@ -3,6 +3,7 @@ from typing import cast
 
 from allauth.account.adapter import DefaultAccountAdapter
 from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
+from django.contrib import messages
 from django.urls import reverse
 
 from accounts.models import User
@@ -23,7 +24,8 @@ class CustomAccountAdapter(DefaultAccountAdapter):
 
             # Send incomplete Google profiles to onboarding
             if not user.full_name or not user.phone:
-                return reverse("accounts:google_onboard")
+                messages.error(request, "Edit profile to start using the site.")
+                return reverse("accounts:user_profile")
 
         return redirect_by_role(user).url
 
