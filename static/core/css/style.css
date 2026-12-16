@@ -796,9 +796,11 @@ button {
 .header-center .header-cart-items .header-cart .cart-submenu {
   position: absolute;
   width: 30rem;
+  max-width: 90vw;
   background: #FFFFFF;
   z-index: 2;
-  left: -15rem;
+  left: 50%;
+  transform: translateX(-50%);
   top: 5rem;
   border-top: 3px solid #f7c18b;
   border-radius: 0.5rem;
