@@ -809,6 +809,17 @@ button {
   transition: all 0.5s ease-in-out;
   box-shadow: rgba(0, 0, 0, 0.16) 0px 1px 4px;
 }
+
+@media (max-width: 991px) {
+  .header-center .header-cart-items .header-cart .cart-submenu {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 7.5rem; /* Adjust slightly to sit right below your header bar */
+    width: 92vw;
+    max-width: 40rem;
+  }
+}
 .header-center .header-cart-items .header-cart .cart-submenu .wrapper-title {
   font-size: 2rem;
 }
