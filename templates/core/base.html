@@ -399,7 +399,7 @@
                                             <div class="wrapper-content">
                                                 <h5 class="wrapper-title">{{ item.product.name }}</h5>
                                                 <div class="price">
-                                                    <p class="new-price">{{ item.product.currency|default:"MUR" }} {{ item.product.price|floatformat:2 }} &times; {{ item.quantity }}</p>
+                                                    <p class="new-price">MUR {{ item.product.price|floatformat:2 }} &times; {{ item.quantity }}</p>
                                                 </div>
                                             </div>
                                         </div>
@@ -414,7 +414,7 @@
                                     <div class="wrapper-line"></div>
                                     <div class="wrapper-subtotal">
                                         <h5 class="wrapper-title">Subtotal</h5>
-                                        <h5 class="wrapper-title">{{ item.product.currency|default:"MUR" }} {{ navbar_cart_subtotal|floatformat:2 }}</h5>
+                                        <h5 class="wrapper-title">MUR {{ navbar_cart_subtotal|floatformat:2 }}</h5>
                                     </div>
                                     <div class="cart-btn">
                                         <a href="{% url 'transactions:cart_detail' %}" class="shop-btn view-btn">View Cart</a>
@@ -596,83 +596,11 @@
                     {% endif %}
                 </ul>
 
-                <!-- Mobile All Categories -->
-                <h6 class="text-uppercase small fw-bold mb-2" style="color: #000;">All Categories</h6>
-                <div class="category-dropdown mb-4">
-                    <ul class="category-list">
-                        {% for category in all_categories %}
-                        <li class="category-list-item">
-                            <a href="{% url 'core:category_detail' category.slug %}">
-                                <div class="dropdown-item d-flex justify-content-between align-items-center">
-                                    <div class="dropdown-list-item d-flex">
-                                        {% if category.image %}
-                                        <span class="dropdown-img">
-                                            <img src="{{ category.image.url }}" alt="{{ category.name }}">
-                                        </span>
-                                        {% endif %}
-                                        <span class="dropdown-text">{{ category.name }}</span>
-                                    </div>
-                                    <div class="drop-down-list-icon">
-                                        <span><i class="fa-solid fa-chevron-right"></i></span>
-                                    </div>
-                                </div>
-                            </a>
-                        </li>
-                        {% empty %}
-                        <li class="category-list-item">
-                            <div class="dropdown-item">
-                                <span class="dropdown-text text-muted">No categories available</span>
-                            </div>
-                        </li>
-                        {% endfor %}
-                    </ul>
-                </div>
-
                 <!-- Mobile Account / Vendor Footer Actions -->
                 {% if request.user.is_authenticated %}
                     <div class="border-top pt-3 mt-2">
-                        <!-- Global Signed-in Header: User Email -->
-                        <div class="d-flex align-items-center gap-2 mb-3 px-1">
-                            <i class="fa-solid fa-user fs-5" style="color: #000;"></i>
-                            <div class="overflow-hidden">
-                                <small class="text-muted d-block lh-1">Signed in as</small>
-                                <strong class="text-truncate d-block small" style="color: #000;">{{ request.user.email }}</strong>
-                            </div>
-                        </div>
-
                         <!-- Role-Based Links -->
                         <div class="d-flex flex-column gap-2">
-                            <!-- Customer Only Links -->
-                            {% if request.user.role == 'customer' %}
-                                <a href="{% url 'accounts:user_profile' %}" class="shop-btn text-center">My Profile</a>
-                                <a href="{% url 'transactions:customer-orders' %}" class="shop-btn text-center">My Orders</a>
-                                <a href="{% url 'transactions:customer-bookings' %}" class="shop-btn text-center">My Bookings</a>
-                                <a href="{% url 'accounts:become_vendor' %}" class="shop-btn text-center">Become a Vendor</a>
-                                <a href="{% url 'accounts:user_profile' %}" class="shop-btn text-center">Settings</a>
-                                <a href="{% url 'core:support' %}" class="shop-btn text-center">Support</a>
-                            {% endif %}
-
-                            <!-- Vendor Only Links -->
-                            {% if request.user.role == 'vendor' %}
-                                <a href="{% url 'shopkeeper:home' %}" class="shop-btn text-center">My Profile</a>
-                                <a href="{% url 'shopkeeper:home' %}" class="shop-btn text-center">Manage Store</a>
-                                <a href="{% url 'shopkeeper:home' %}" class="shop-btn text-center">Notifications</a>
-                                <a href="{% url 'core:support' %}" class="shop-btn text-center">Support</a>
-                            {% endif %}
-
-                            <!-- Admin Only Links -->
-                            {% if request.user.role == 'admin' %}
-                                <a href="{% url 'operations:admin-settings' %}" class="shop-btn text-center">My Profile</a>
-                                <a href="{% url 'operations:admin-home' %}" class="shop-btn text-center">Admin Portal</a>
-                                <a href="{% url 'operations:notifications' %}" class="shop-btn text-center">Notifications</a>
-                                <a href="{% url 'core:support' %}" class="shop-btn text-center">Support</a>
-                            {% endif %}
-
-                            <!-- Cart Link -->
-                            <a href="{% url 'transactions:cart_detail' %}" class="shop-btn text-center">
-                                Cart {% if navbar_cart_count %}({{ navbar_cart_count }}){% endif %}
-                            </a>
-
                             <!-- Global Signed-in Footer: Logout -->
                             <form action="{% url 'accounts:logout' %}" method="post" class="m-0 mt-1">
                                 {% csrf_token %}
