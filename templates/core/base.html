@@ -32,6 +32,43 @@
 
     {% block extra_css %}{% endblock %}
     <style>
+        /* 1. Offset body so content doesn't hide behind the fixed header */
+        body {
+            padding-top: 76px; /* Adjust to match your exact desktop header height */
+        }
+
+        /* 2. Ensure header stays above page content, below Bootstrap offcanvas/modals */
+        #header.fixed-top {
+            z-index: 1030;
+            width: 100%;
+            left: 0;
+            right: 0;
+            top: 0;
+        }
+
+        /* 3. Keep logo responsive without stretching the navbar height */
+        .logo img {
+            max-height: 44px;
+            width: auto;
+            object-fit: contain;
+        }
+
+        /* 4. Tablet & Mobile adjustments */
+        @media (max-width: 991.98px) {
+            body {
+                padding-top: 64px; /* Slightly shorter header on mobile */
+            }
+
+            .logo img {
+                max-height: 36px;
+            }
+
+            /* Ensure cart & user submenus don't overflow right edge on small screens */
+            .cart-submenu,
+            #userAccountSubmenu {
+                max-width: 92vw;
+            }
+        }
         .disabled {
             pointer-events: none;
             opacity: 0.5;
@@ -262,44 +299,6 @@
         font-size: 13px !important;
         height: auto !important;
         line-height: 1.3 !important;
-    }
-
-    /* 1. Offset body so content doesn't hide behind the fixed header */
-    body {
-        padding-top: 76px; /* Adjust to match your exact desktop header height */
-    }
-
-    /* 2. Ensure header stays above page content, below Bootstrap offcanvas/modals */
-    #header.fixed-top {
-        z-index: 1030;
-        width: 100%;
-        left: 0;
-        right: 0;
-        top: 0;
-    }
-
-    /* 3. Keep logo responsive without stretching the navbar height */
-    .logo img {
-        max-height: 44px;
-        width: auto;
-        object-fit: contain;
-    }
-
-    /* 4. Tablet & Mobile adjustments */
-    @media (max-width: 991.98px) {
-        body {
-            padding-top: 64px; /* Slightly shorter header on mobile */
-        }
-
-        .logo img {
-            max-height: 36px;
-        }
-
-        /* Ensure cart & user submenus don't overflow right edge on small screens */
-        .cart-submenu,
-        #userAccountSubmenu {
-            max-width: 92vw;
-        }
     }
 
     </style>
