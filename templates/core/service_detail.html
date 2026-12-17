@@ -52,7 +52,7 @@
 
                                 {% if not service.image and not service.image2 and not service.image3 %}
                                     <div class="swiper-slide slider-top-img">
-                                        <img src="{% static 'core/images/homepage-one/product-img/product-img-14.webp' %}"
+                                        <img src="{% static 'img/default-service.png' %}"
                                              alt="Product image unavailable">
                                     </div>
                                 {% endif %}
@@ -313,7 +313,7 @@
                                     <img src="{{ service.image.url }}"
                                          alt="{{ service.name }}">
                                 {% else %}
-                                    <img src="{% static 'core/images/homepage-one/product-img/product-img-5.webp' %}"
+                                    <img src="{% static 'img/default-service.png' %}"
                                          alt="{{ service.name }}">
                                 {% endif %}
 

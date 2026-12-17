@@ -182,6 +182,18 @@
                                 </a>
                             </li>
                             {% for category in categories %}
+                            <li class="category-list-item">
+                                        <a href="/categories/food-and-beverages/">
+                                            <div class="dropdown-item">
+                                                <div class="dropdown-list-item">
+                                                    <span class="dropdown-text">Food and Beverages</span>
+                                                </div>
+                                                <div class="drop-down-list-icon">
+                                                    <span><i class="fa-solid fa-chevron-right"></i></span>
+                                                </div>
+                                            </div>
+                                        </a>
+                                    </li>
                             <li>
                                 <a href="?category={{ category.business_type_id }}{% if search_query %}&q={{ search_query }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}"
                                     class="d-flex align-items-center gap-2 p-2 text-decoration-none text-dark gm-filter-pill {% if selected_category == category.business_type_id|stringformat:'s' %}active{% endif %}">
@@ -257,7 +269,7 @@
                                                 {% elif store.banner %}
                                                 <img src="{{ store.banner.url }}" alt="{{ store.name }}" loading="lazy">
                                                 {% else %}
-                                                <img src="{% static 'core/images/homepage-one/product-img/product-img-1.webp' %}" alt="{{ store.name }}" loading="lazy">
+                                                <img src="{% static 'img/default-store.jpeg' %}" alt="{{ store.name }}" loading="lazy">
                                                 {% endif %}
                                             </a>
                                             <span class="gm-card-badge text-truncate" style="max-width: 75%;">
