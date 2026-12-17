@@ -448,14 +448,58 @@ def category_items_view(request, category_slug=None):
     return render(request, "core/category_detail.html", context)
 
 def store_list(request):
-    stores = Store.objects.filter(status="active")
-    
-    context = {
-        "stores": stores,
-    }
-    
-    return render(request, 'core/store_list.html', context)
+    stores = Store.objects.filter(status="active").select_related("business_type")
 
+    # 1. Search Query
+    search_query = request.GET.get("q", "").strip()
+    if search_query:
+        stores = stores.filter(
+            Q(name__icontains=search_query)
+            | Q(description__icontains=search_query)
+        )
+
+    # 2. Category (business_type) Filter
+    selected_category = request.GET.get("category", "").strip()
+    if selected_category:
+        stores = stores.filter(business_type_id=selected_category)
+
+    # 3. Sort Options
+    sort_by = request.GET.get("sort", "newest").strip()
+    if sort_by == "name_asc":
+        stores = stores.order_by("name")
+    elif sort_by == "name_desc":
+        stores = stores.order_by("-name")
+    elif sort_by == "rating":
+        stores = stores.order_by("-rating_average", "-created_at")
+    else:  # default: newest
+        sort_by = "newest"
+        stores = stores.order_by("-created_at")
+
+    # 4. Categories (business_types) for Sidebar
+    categories = (
+        Store.objects.filter(status="active", business_type__isnull=False)
+        .values("business_type_id", "business_type__name")
+        .distinct()
+        .order_by("business_type__name")
+    )
+
+    total_stores = stores.count()
+
+    # 5. Pagination (9 stores per page fits a 3-column grid evenly)
+    paginator = Paginator(stores, 9)
+    page_number = request.GET.get("page")
+    page_obj = paginator.get_page(page_number)
+
+    context = {
+        "stores": page_obj,
+        "page_obj": page_obj,
+        "categories": categories,
+        "total_stores": total_stores,
+        "selected_category": selected_category,
+        "search_query": search_query,
+        "sort_by": sort_by,
+    }
+    return render(request, "core/store_list.html", context)
 
 def store_detail(request, slug):
     store = get_object_or_404(
