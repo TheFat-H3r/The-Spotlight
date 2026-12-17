@@ -264,6 +264,44 @@
         line-height: 1.3 !important;
     }
 
+    /* 1. Offset body so content doesn't hide behind the fixed header */
+    body {
+        padding-top: 76px; /* Adjust to match your exact desktop header height */
+    }
+
+    /* 2. Ensure header stays above page content, below Bootstrap offcanvas/modals */
+    #header.fixed-top {
+        z-index: 1030;
+        width: 100%;
+        left: 0;
+        right: 0;
+        top: 0;
+    }
+
+    /* 3. Keep logo responsive without stretching the navbar height */
+    .logo img {
+        max-height: 44px;
+        width: auto;
+        object-fit: contain;
+    }
+
+    /* 4. Tablet & Mobile adjustments */
+    @media (max-width: 991.98px) {
+        body {
+            padding-top: 64px; /* Slightly shorter header on mobile */
+        }
+
+        .logo img {
+            max-height: 36px;
+        }
+
+        /* Ensure cart & user submenus don't overflow right edge on small screens */
+        .cart-submenu,
+        #userAccountSubmenu {
+            max-width: 92vw;
+        }
+    }
+
     </style>
 
 
@@ -272,7 +310,7 @@
 <body >
 
     <!--------------- header-section --------------->
-    <header id="header" class="header sticky-top bg-white">
+    <header id="header" class="header fixed-top bg-white shadow-sm">
         <div class="header-center-section">
             <div class="container">
                 <div class="header-center d-flex align-items-center justify-content-between gap-2 py-2">
@@ -565,57 +603,55 @@
                 </div>
             </div>
         </div>
-
-        <!-- Responsive Mobile Offcanvas Drawer -->
-        <div class="offcanvas offcanvas-start d-lg-none" data-bs-scroll="true" tabindex="-1" id="offcanvasMobileNav">
-            <div class="offcanvas-body">
-                <div class="header-top d-flex justify-content-between align-items-center mb-3">
-                    <a href="{% url 'core:home' %}" class="mobile-header-logo">
-                        <img src="{% static 'img/Logo-white-small.png' %}" alt="logo" style="max-height: 36px;">
-                    </a>
-                    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-                </div>
-
-                <!-- Mobile Search Trigger -->
-                <div class="header-input mb-3" onclick="modalAction('.search')" data-bs-dismiss="offcanvas" style="cursor: pointer;">
-                    <input type="text" placeholder="Search..." readonly style="color: #000; cursor: pointer;">
-                    <span><i class="fa-solid fa-magnifying-glass" style="color: #000;"></i></span>
-                </div>
-
-                <!-- Mobile Global Navigation Links -->
-                <ul class="list-unstyled d-flex flex-column gap-2 mb-4">
-                    <li><a href="{% url 'core:home' %}" class="fw-semibold text-decoration-none d-block py-1">Home</a></li>
-                    <li><a href="{% url 'core:store_list' %}" class="fw-semibold text-decoration-none d-block py-1">Stores</a></li>
-                    <li><a href="{% url 'core:product_list' %}" class="fw-semibold text-decoration-none d-block py-1">Products</a></li>
-                    <li><a href="{% url 'core:service_list' %}" class="fw-semibold text-decoration-none d-block py-1">Services</a></li>
-                    <li><a href="{% url 'core:support' %}" class="fw-semibold text-decoration-none d-block py-1">Support</a></li>
-                    <li><a href="{% url 'core:contact' %}" class="fw-semibold text-decoration-none d-block py-1">Contact</a></li>
-                    <li><a href="{% url 'core:about' %}" class="fw-semibold text-decoration-none d-block py-1">About</a></li>
-                    {% if not request.user.is_authenticated %}
-                    <li><a href="{% url 'accounts:login' %}" class="fw-semibold text-decoration-none d-block py-1">Login</a></li>
-                    {% endif %}
-                </ul>
-
-                <!-- Mobile Account / Vendor Footer Actions -->
-                {% if request.user.is_authenticated %}
-                    <div class="border-top pt-3 mt-2">
-                        <!-- Role-Based Links -->
-                        <div class="d-flex flex-column gap-2">
-                            <!-- Global Signed-in Footer: Logout -->
-                            <form action="{% url 'accounts:logout' %}" method="post" class="m-0 mt-1">
-                                {% csrf_token %}
-                                <button type="submit" class="shop-btn checkout-btn text-center w-100 border-0">Log Out</button>
-                            </form>
-                        </div>
-                    </div>
-                {% else %}
-                    <a href="{% url 'accounts:become_vendor' %}" class="shop-btn text-center">
-                        <span class="list-text shop-text">Become a Vendor</span>
-                    </a>
-                {% endif %}
-            </div>
-        </div>
     </header>
+
+    <!-- MOVED OUTSIDE <header> so stacking context & backdrop work properly -->
+    <div class="offcanvas offcanvas-start d-lg-none" data-bs-scroll="true" tabindex="-1" id="offcanvasMobileNav">
+        <div class="offcanvas-body">
+            <div class="header-top d-flex justify-content-between align-items-center mb-3">
+                <a href="{% url 'core:home' %}" class="mobile-header-logo">
+                    <img src="{% static 'img/Logo-white-small.png' %}" alt="logo" style="max-height: 36px;">
+                </a>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            </div>
+
+            <!-- Mobile Search Trigger -->
+            <div class="header-input mb-3" onclick="modalAction('.search')" data-bs-dismiss="offcanvas" style="cursor: pointer;">
+                <input type="text" placeholder="Search..." readonly style="color: #000; cursor: pointer;">
+                <span><i class="fa-solid fa-magnifying-glass" style="color: #000;"></i></span>
+            </div>
+
+            <!-- Mobile Global Navigation Links -->
+            <ul class="list-unstyled d-flex flex-column gap-2 mb-4">
+                <li><a href="{% url 'core:home' %}" class="fw-semibold text-decoration-none d-block py-1">Home</a></li>
+                <li><a href="{% url 'core:store_list' %}" class="fw-semibold text-decoration-none d-block py-1">Stores</a></li>
+                <li><a href="{% url 'core:product_list' %}" class="fw-semibold text-decoration-none d-block py-1">Products</a></li>
+                <li><a href="{% url 'core:service_list' %}" class="fw-semibold text-decoration-none d-block py-1">Services</a></li>
+                <li><a href="{% url 'core:support' %}" class="fw-semibold text-decoration-none d-block py-1">Support</a></li>
+                <li><a href="{% url 'core:contact' %}" class="fw-semibold text-decoration-none d-block py-1">Contact</a></li>
+                <li><a href="{% url 'core:about' %}" class="fw-semibold text-decoration-none d-block py-1">About</a></li>
+                {% if not request.user.is_authenticated %}
+                <li><a href="{% url 'accounts:login' %}" class="fw-semibold text-decoration-none d-block py-1">Login</a></li>
+                {% endif %}
+            </ul>
+
+            <!-- Mobile Account / Vendor Footer Actions -->
+            {% if request.user.is_authenticated %}
+                <div class="border-top pt-3 mt-2">
+                    <div class="d-flex flex-column gap-2">
+                        <form action="{% url 'accounts:logout' %}" method="post" class="m-0 mt-1">
+                            {% csrf_token %}
+                            <button type="submit" class="shop-btn checkout-btn text-center w-100 border-0">Log Out</button>
+                        </form>
+                    </div>
+                </div>
+            {% else %}
+                <a href="{% url 'accounts:become_vendor' %}" class="shop-btn text-center">
+                    <span class="list-text shop-text">Become a Vendor</span>
+                </a>
+            {% endif %}
+        </div>
+    </div>
     <!--------------- header-section-end --------------->
 
     <!--------------- message-section --------------->
