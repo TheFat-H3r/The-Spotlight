@@ -4,189 +4,392 @@
 {% block title %}Service Listing | The Spotlight{% endblock %}
 
 {% block content %}
-<!--------------- services-sidebar-section--------------->
-<section class="product product-sidebar footer-padding">
+<style>
+    /* Fix sticky being blocked by ancestor overflow: hidden in base template */
+    html,
+    body,
+    .product-sidebar,
+    .product-sidebar .container,
+    .product-sidebar .row {
+        overflow-x: clip !important;
+        overflow-y: visible !important;
+    }
+
+    /* =========================================
+1. Sidebar Categories
+       ========================================= */
+    .sidebar-category-link {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 10px;
+        border-radius: 6px;
+        color: #222;
+        text-decoration: none;
+        font-size: 15px;
+        transition: background-color 0.15s ease;
+    }
+
+    .sidebar-category-link:hover,
+    .sidebar-category-link.active {
+        background-color: #f4f6f8;
+        font-weight: 600;
+    }
+
+    .sidebar-category-name {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* =========================================
+2. Unified Spotlight Service Cards
+       ========================================= */
+    .spotlight-card .spotlight-card__media {
+        position: relative;
+        width: 100%;
+        height: 24rem;
+        padding: 0 !important;
+        overflow: hidden;
+        border-radius: 0.8rem;
+    }
+
+    .spotlight-card .spotlight-card__img {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: cover !important;
+        object-position: center;
+        display: block;
+        transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .spotlight-card:hover .spotlight-card__img {
+        transform: scale(1.07);
+    }
+
+    .spotlight-card .spotlight-card__title {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* =========================================
+3. Sticky Sidebar & Search/Sort Toolbar
+       ========================================= */
+    .sticky-sidebar-inner {
+        position: -webkit-sticky;
+        position: sticky;
+        top: 90px;
+        max-height: calc(100vh - 110px);
+        overflow-y: auto;
+        z-index: 1010;
+    }
+
+    .sticky-toolbar {
+        position: -webkit-sticky;
+        position: sticky;
+        top: 90px;
+        z-index: 1020;
+        background: #ffffff;
+    }
+
+    #serviceResultsContainer {
+        transition: opacity 0.2s ease;
+    }
+
+    /* =========================================
+4. Responsive Breakpoints
+       ========================================= */
+    @media (max-width: 991.98px) {
+        .sticky-toolbar {
+            top: 68px;
+        }
+    }
+</style>
+
+<!--------------- services-sidebar-section --------------->
+<section class="product product-sidebar seller-sidebar footer-padding">
     <div class="container">
-        <div class="row g-5">
-            <div class="col-lg-3">
-                <div class="sidebar" data-aos="fade-right">
+        <div class="row g-4 align-items-stretch">
+
+            <!-- Left Sidebar: Categories (Hidden on mobile, sticky on desktop) -->
+            <div class="col-lg-3 d-none d-lg-block">
+                <div class="sidebar sticky-sidebar-inner" data-aos="fade-right">
                     <div class="sidebar-section">
                         <div class="sidebar-wrapper">
                             <h5 class="wrapper-heading">Service Categories</h5>
-
                             <div class="sidebar-item">
-                                <ul class="sidebar-list">
-
-                                    {% for category in categories %}
-                                    <li class="list-unstyled p-2 rounded hover-category">
-                                        <i class="fa-solid fa-circle fs-6 text-secondary"></i>
-                                        <a href="?category={{ category.category_id }}"
-                                            class="fs-4 text-dark text-decoration-none">
-                                            {{ category.category__name }}
+                                <ul class="sidebar-list list-unstyled mb-0">
+                                    <li class="mb-1">
+                                        <a href="?{% if search_query %}q={{ search_query }}&{% endif %}{% if sort_by %}sort={{ sort_by }}{% endif %}"
+                                           class="sidebar-category-link {% if not selected_category %}active{% endif %}">
+                                            <i class="fa-solid fa-border-all text-secondary" style="font-size: 12px;"></i>
+                                            <span class="sidebar-category-name">All Services</span>
                                         </a>
                                     </li>
+                                    {% for category in categories %}
+                                        <li class="mb-1">
+                                            <a href="?category={{ category.category_id }}{% if search_query %}&q={{ search_query }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}"
+                                               class="sidebar-category-link {% if selected_category == category.category_id|stringformat:'s' %}active{% endif %}"
+                                               title="{{ category.category__name }}">
+                                                <i class="fa-solid fa-circle text-secondary" style="font-size: 8px;"></i>
+                                                <span class="sidebar-category-name">{{ category.category__name }}</span>
+                                            </a>
+                                        </li>
                                     {% empty %}
-                                    <li>No service categories available.</li>
+                                        <li class="text-muted small px-2">No service categories available.</li>
                                     {% endfor %}
-
                                 </ul>
                             </div>
                         </div>
                     </div>
+
+                    <div class="sidebar-shop-section">
+                        <span class="wrapper-subtitle">THE SPOTLIGHT</span>
+                        <h5 class="wrapper-heading">Campus Trends</h5>
+                        <a href="{% url 'core:flash_sale' %}" class="shop-btn deal-btn">Browse All</a>
+                    </div>
                 </div>
             </div>
-            <div class="col-lg-9">
+
+            <!-- Right Service Grid -->
+            <div class="col-12 col-lg-9">
                 <div class="product-sidebar-section" data-aos="fade-up">
 
-                    <div class="row g-5">
+                    <!-- Sticky Search / Sort Bar (sticky inside this section on mobile & desktop) -->
+                    <div class="sticky-toolbar product-sorting-section mb-4">
+                        <form id="serviceFilterForm" method="get" action="" class="row g-2 align-items-center w-100 m-0">
+                            {% if selected_category %}
+                                <input type="hidden" name="category" value="{{ selected_category }}">
+                            {% endif %}
 
-                        <div class="col-lg-12">
-                            <div class="product-sorting-section">
+                            <div class="col-12 col-md-6">
+                                <div class="input-group">
+                                    <input type="text" name="q" value="{{ search_query }}"
+                                           class="form-control"
+                                           placeholder="Search services..."
+                                           autocomplete="off">
+                                    <button class="btn btn-outline-secondary" type="submit" aria-label="Search">
+                                        <i class="fa-solid fa-magnifying-glass"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="col-7 col-md-4">
+                                <select name="sort" class="form-select">
+                                    <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Sort: Newest</option>
+                                    <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Sort: Price (Low–High)</option>
+                                    <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Sort: Price (High–Low)</option>
+                                    <option value="name_asc" {% if sort_by == 'name_asc' %}selected{% endif %}>Sort: Name (A–Z)</option>
+                                </select>
+                            </div>
+
+                            <div class="col-5 col-md-2 text-end">
                                 <div class="result">
-                                    <p>
-                                        Showing
-                                        <span>
-                                            {{ page_obj.start_index }}–{{ page_obj.end_index }}
-                                            of {{ total_services }} results
-                                        </span>
+                                    <p class="mb-0" id="serviceCount">
+                                        <span>{{ total_services }}</span> results
                                     </p>
                                 </div>
-
-                                <div class="product-sorting">
-                                    <span class="product-sort">Page:</span>
-                                    <div class="product-list">
-                                        {% for page in page_obj.paginator.page_range %}
-                                        <a href="?page={{ page }}{% if selected_category %}&category={{ selected_category }}{% endif %}"
-                                            class="{% if page_obj.number == page %}active{% endif %}">
-                                            {{ page }}
-                                        </a>
-                                        {% endfor %}
-                                    </div>
-                                </div>
                             </div>
-                        </div>
+                        </form>
+                    </div>
 
-                        <!-- Services -->
-                        {% for service in services %}
+                    <!-- Dynamic Results Container (swapped via jQuery AJAX) -->
+                    <div id="serviceResultsContainer">
+                        <div class="row g-4 align-items-stretch">
 
-                        <div class="col-lg-4 col-sm-6">
-                            <div class="product-wrapper spotlight-card h-100 d-flex flex-column justify-content-between"
-                                data-aos="fade-up">
+                            <!-- Services Loop -->
+                            {% for service in services %}
+                                <div class="col-lg-4 col-sm-6">
+                                    <div class="product-wrapper spotlight-card h-100 d-flex flex-column justify-content-between" data-aos="fade-up">
 
-                                <div>
-                                    <!-- Full-bleed image wrapper with hover zoom -->
-                                    <div class="product-img spotlight-card__media overflow-hidden">
-                                        <a href="{% url 'core:service_detail' service.store.slug service.slug %}"
-                                            class="d-block w-100 h-100">
-                                            {% if service.image %}
-                                            <img src="{{ service.image.url }}" alt="{{ service.name }}"
-                                                class="spotlight-card__img w-100 h-100 object-fit-cover">
-                                            {% else %}
-                                            <img src="{% static 'img/default-service.png' %}"
-                                                alt="{{ service.name }}"
-                                                class="spotlight-card__img w-100 h-100 object-fit-cover">
-                                            {% endif %}
-                                        </a>
-                                    </div>
-
-                                    <div class="product-info">
-                                        <div
-                                            class="product-meta d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-                                            <span
-                                                class="badge bg-dark text-white text-uppercase text-truncate product-badge"
-                                                title="{{ service.store.get_country_display|default:'Mauritius' }}">
-                                                {{ service.store.get_country_display|default:"Mauritius" }}
-                                            </span>
-
-                                            <div class="ratings d-inline-flex align-items-center gap-1 flex-shrink-0">
-                                                {% if service.rating_average %}
-                                                {% with rounded_rating=service.rating_average|floatformat:0|add:0 %}
-                                                {% for i in "12345" %}
-                                                {% if forloop.counter <= rounded_rating %} <i class="fa-solid fa-star">
-                                                    </i>
+                                        <div>
+                                            <div class="product-img spotlight-card__media overflow-hidden">
+                                                <a href="{% url 'core:service_detail' service.store.slug service.slug %}" class="d-block w-100 h-100">
+                                                    {% if service.image %}
+                                                        <img src="{{ service.image.url }}"
+                                                             alt="{{ service.name }}"
+                                                             class="spotlight-card__img w-100 h-100 object-fit-cover"
+                                                             loading="lazy">
                                                     {% else %}
-                                                    <i class="fa-regular fa-star"></i>
+                                                        <img src="{% static 'img/default-service.png' %}"
+                                                             alt="{{ service.name }}"
+                                                             class="spotlight-card__img w-100 h-100 object-fit-cover"
+                                                             loading="lazy">
                                                     {% endif %}
-                                                    {% endfor %}
-                                                    {% endwith %}
-                                                    {% else %}
-                                                    <span class="text-muted"><i class="fa-regular fa-star"></i> 0</span>
-                                                    {% endif %}
+                                                </a>
+                                            </div>
+
+                                            <div class="product-info">
+                                                <div class="product-meta d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                                                    <span class="badge bg-dark text-white text-uppercase text-truncate product-badge"
+                                                          title="{{ service.store.get_country_display|default:'Mauritius' }}">
+                                                        {{ service.store.get_country_display|default:"Mauritius" }}
+                                                    </span>
+
+                                                    <div class="ratings d-inline-flex align-items-center gap-1 flex-shrink-0">
+                                                        {% if service.rating_average %}
+                                                            {% with rounded_rating=service.rating_average|floatformat:0|add:0 %}
+                                                                {% for i in "12345" %}
+                                                                    {% if forloop.counter <= rounded_rating %}
+                                                                        <i class="fa-solid fa-star"></i>
+                                                                    {% else %}
+                                                                        <i class="fa-regular fa-star"></i>
+                                                                    {% endif %}
+                                                                {% endfor %}
+                                                            {% endwith %}
+                                                        {% else %}
+                                                            <span class="text-muted"><i class="fa-regular fa-star"></i> 0</span>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+
+                                                <div class="product-description">
+                                                    <a href="{% url 'core:service_detail' service.store.slug service.slug %}"
+                                                       class="product-details spotlight-card__title fs-4 d-block text-break lh-sm"
+                                                       title="{{ service.name }}">
+                                                        {{ service.name|truncatechars:30 }}
+                                                    </a>
+
+                                                    <div class="price d-flex flex-wrap align-items-baseline gap-2 mt-2">
+                                                        {% if service.price_cut and service.price_cut > service.starting_price %}
+                                                            <span class="price-cut">MUR {{ service.price_cut }}</span>
+                                                        {% endif %}
+                                                        <span class="new-price">MUR {{ service.starting_price }}</span>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
 
-                                        <div class="product-description">
-                                            <a href="{% url 'core:service_detail' service.store.slug service.slug %}"
-                                                class="product-details spotlight-card__title fs-4 d-block text-break lh-sm"
-                                                title="{{ service.name }}">
-                                                {{ service.name|truncatechars:30 }}
+                                        <div class="product-cart-btn mt-3">
+                                            <a href="{% url 'transactions:create-booking' service.store.slug service.slug %}"
+                                               class="product-btn w-100 text-center">
+                                                Book Service
                                             </a>
-
-                                            <div class="price d-flex flex-wrap align-items-baseline gap-2 mt-2">
-                                                {% if service.price_cut and service.price_cut > service.starting_price %}
-                                                <span class="price-cut">MUR {{ service.price_cut }}</span>
-                                                {% endif %}
-                                                <span class="new-price">MUR {{ service.starting_price }}</span>
-                                            </div>
                                         </div>
+
                                     </div>
                                 </div>
 
-                                <div class="product-cart-btn mt-3">
-                                    <a href="{% url 'transactions:create-booking' service.store.slug service.slug %}"
-                                        class="product-btn w-100 text-center">
-                                        Book Service
-                                    </a>
+                                <!-- Advertisement after every 6 services -->
+                                {% if forloop.counter|divisibleby:6 and not forloop.last %}
+                                    <div class="col-12">
+                                        <div class="store-ad-space">
+                                            <span>Advertisement</span>
+                                            <p>Ad placement</p>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            {% empty %}
+                                <div class="col-12">
+                                    <p class="text-center text-muted py-5">
+                                        No services available at the moment.
+                                    </p>
                                 </div>
+                            {% endfor %}
 
-                            </div>
+                            <!-- Bottom Pagination -->
+                            {% if page_obj.has_other_pages %}
+                                <div class="col-12">
+                                    <div class="product-pagination">
+                                        {% if page_obj.has_previous %}
+                                            <a href="?page={{ page_obj.previous_page_number }}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}">
+                                                Previous
+                                            </a>
+                                        {% endif %}
+
+                                        {% for page in page_obj.paginator.page_range %}
+                                            <a href="?page={{ page }}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}"
+                                               class="{% if page_obj.number == page %}active{% endif %}">
+                                                {{ page }}
+                                            </a>
+                                        {% endfor %}
+
+                                        {% if page_obj.has_next %}
+                                            <a href="?page={{ page_obj.next_page_number }}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}">
+                                                Next
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% endif %}
+
                         </div>
-
-                        <!-- Advertisement after every 6 services -->
-                        {% if forloop.counter|divisibleby:6 and not forloop.last %}
-                        <div class="col-lg-12">
-                            <div class="store-ad-space">
-                                <span>Advertisement</span>
-                                <p>Ad placement</p>
-                            </div>
-                        </div>
-                        {% endif %}
-
-                        {% empty %}
-                        <div class="col-lg-12">
-                            <p>No services available.</p>
-                        </div>
-                        {% endfor %}
-
-                        <!-- Bottom pagination -->
-                        {% if page_obj.has_other_pages %}
-                        <div class="col-lg-12">
-                            <div class="product-pagination">
-
-                                {% if page_obj.has_previous %}
-                                <a
-                                    href="?page={{ page_obj.previous_page_number }}{% if selected_category %}&category={{ selected_category }}{% endif %}">
-                                    Previous
-                                </a>
-                                {% endif %}
-
-                                {% if page_obj.has_next %}
-                                <a
-                                    href="?page={{ page_obj.next_page_number }}{% if selected_category %}&category={{ selected_category }}{% endif %}">
-                                    Next
-                                </a>
-                                {% endif %}
-
-                            </div>
-                        </div>
-                        {% endif %}
-
                     </div>
 
                 </div>
             </div>
+
         </div>
     </div>
 </section>
-<!--------------- products-sidebar-section-end--------------->
+<!--------------- services-sidebar-section-end --------------->
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function () {
+    let debounceTimer;
+    const $form = $('#serviceFilterForm');
+    const $searchInput = $form.find('input[name="q"]');
+    const $sortSelect = $form.find('select[name="sort"]');
+    const $resultsContainer = $('#serviceResultsContainer');
+    const $serviceCount = $('#serviceCount');
+
+    function fetchServices(url) {
+        $resultsContainer.css('opacity', '0.5');
+
+        $.ajax({
+            url: url,
+            type: 'GET',
+            success: function (response) {
+                const $html = $('<div>').append($.parseHTML(response));
+                const newResults = $html.find('#serviceResultsContainer').html();
+                const newCount = $html.find('#serviceCount').html();
+
+                $resultsContainer.html(newResults).css('opacity', '1');
+                $serviceCount.html(newCount);
+
+                window.history.replaceState({}, '', url);
+            },
+            error: function () {
+                $resultsContainer.css('opacity', '1');
+            }
+        });
+    }
+
+    // Real-time search on type (300ms debounce)
+    $searchInput.on('input', function () {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(function () {
+            const url = window.location.pathname + '?' + $form.serialize();
+            fetchServices(url);
+        }, 300);
+    });
+
+    // Sort dropdown via AJAX
+    $sortSelect.on('change', function () {
+        const url = window.location.pathname + '?' + $form.serialize();
+        fetchServices(url);
+    });
+
+    // Prevent full page reload on Enter / Search button
+    $form.on('submit', function (e) {
+        e.preventDefault();
+        clearTimeout(debounceTimer);
+        const url = window.location.pathname + '?' + $form.serialize();
+        fetchServices(url);
+    });
+
+    // AJAX Pagination
+    $resultsContainer.on('click', '.product-pagination a', function (e) {
+        e.preventDefault();
+        const url = $(this).attr('href');
+        fetchServices(url);
+        $('html, body').animate({ scrollTop: $form.offset().top - 100 }, 200);
+    });
+});
+</script>
 {% endblock %}

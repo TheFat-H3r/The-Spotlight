@@ -5,237 +5,170 @@
 
 {% block content %}
 <style>
-    /* Google / Material 3 Inspired Store Cards */
-    .gm-card {
-        background: #ffffff;
-        border: 1px solid #dadce0;
-        border-radius: 16px;
+    /* Fix sticky being blocked by ancestor overflow: hidden in base template */
+    html,
+    body,
+    .product-sidebar,
+    .product-sidebar .container,
+    .product-sidebar .row {
+        overflow-x: clip !important;
+        overflow-y: visible !important;
+    }
+
+    /* Sidebar Categories (matching reference template) */
+    .sidebar-category-link {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 10px;
+        border-radius: 6px;
+        color: #222;
+        text-decoration: none;
+        font-size: 15px;
+        transition: background-color 0.15s ease;
+    }
+
+    .sidebar-category-link:hover,
+    .sidebar-category-link.active {
+        background-color: #f4f6f8;
+        font-weight: 600;
+    }
+
+    .sidebar-category-name {
+        white-space: nowrap;
         overflow: hidden;
-        transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+        text-overflow: ellipsis;
     }
-    .gm-card:hover {
-        box-shadow: 0 4px 16px rgba(60, 64, 67, 0.14);
-        border-color: #c6c9cc;
-        transform: translateY(-2px);
-    }
-    .gm-card-media {
+
+    /* Unified Spotlight Store Cards (matching reference template) */
+    .spotlight-card .spotlight-card__media {
         position: relative;
         width: 100%;
-        aspect-ratio: 16 / 10;
-        background-color: #f1f3f4;
+        height: 24rem;
+        padding: 0 !important;
         overflow: hidden;
+        border-radius: 0.8rem;
     }
-    .gm-card-media img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        transition: transform 0.3s ease;
+
+    .spotlight-card .spotlight-card__img {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: cover !important;
+        object-position: center;
+        display: block;
+        transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .gm-card:hover .gm-card-media img {
-        transform: scale(1.04);
+
+    .spotlight-card:hover .spotlight-card__img {
+        transform: scale(1.07);
     }
-    .gm-card-badge {
-        position: absolute;
-        top: 12px;
-        left: 12px;
-        background: rgba(255, 255, 255, 0.94);
-        color: #202124;
-        font-size: 0.72rem;
-        font-weight: 600;
-        padding: 4px 10px;
-        border-radius: 999px;
-        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
-    }
-    .gm-card-title {
-        color: #202124;
-        font-weight: 600;
-        font-size: 1.05rem;
-        line-height: 1.35;
-        text-decoration: none;
-    }
-    .gm-card-title:hover {
-        color: #c08d5a;
-    }
-    .gm-card-desc {
-        color: #5f6368;
-        font-size: 0.875rem;
-        line-height: 1.45;
+
+    .spotlight-card .spotlight-card__title {
         display: -webkit-box;
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
         overflow: hidden;
-    }
-    .gm-btn {
-        border-radius: 999px;
-        font-weight: 500;
-        font-size: 0.875rem;
-        padding: 0.5rem 1rem;
-        background-color: #f7c18b;
-        color: #ffffff;
-        border: none;
-        transition: background-color 0.2s ease;
-    }
-    .gm-btn:hover {
-        background-color: #c5986a;
-        color: #ffffff;
-    }
-    .gm-filter-pill {
-        border-radius: 12px;
-        transition: background-color 0.15s ease;
-    }
-    .gm-filter-pill:hover,
-    .gm-filter-pill.active {
-        background-color: #e8f0fe;
-        color: #d0a477 !important;
-        font-weight: 600;
-    }
-    .gm-search-input {
-        border-radius: 999px 0 0 999px;
-        border-color: #dadce0;
-        padding-left: 1.1rem;
-    }
-    .gm-search-btn {
-        border-radius: 0 999px 999px 0;
-        border-color: #dadce0;
-    }
-    .gm-sort-select {
-        border-radius: 999px;
-        border-color: #dadce0;
-        padding-left: 1rem;
-        padding-right: 2rem;
-    }
-    .gm-pagination .page-link {
-        border-radius: 999px;
-        margin: 0 3px;
-        border: 1px solid #dadce0;
-        color: #3c4043;
-        padding: 0.45rem 0.9rem;
-    }
-    .gm-pagination .page-item.active .page-link {
-        background-color: #f7c18b;
-        border-color: #f7c18b;
-        color: #fff;
-    }
-    #storeResultsContainer {
-        transition: opacity 0.2s ease;
+        text-overflow: ellipsis;
     }
 
-    /* Fixed positioning below core/base.html fixed-top navbar */
-    @media (min-width: 992px) {
-        .gm-fixed-sidebar {
-            position: fixed;
-            top: 90px; /* Below desktop fixed header */
-            max-height: calc(100vh - 110px);
-            overflow-y: auto;
-            z-index: 1010;
-        }
-        .gm-fixed-toolbar {
-            position: fixed;
-            top: 90px; /* Aligned with sidebar below fixed header */
-            z-index: 1020; /* Below header (1030), above cards */
-        }
-        #storeResultsContainer {
-            padding-top: 84px; /* Prevents cards from sliding under fixed toolbar */
-        }
+    /* Sticky inside this section only (scrolls away when footer enters) */
+    .sticky-sidebar-inner {
+        position: -webkit-sticky;
+        position: sticky;
+        top: 90px;
+        max-height: calc(100vh - 110px);
+        overflow-y: auto;
+        z-index: 1010;
+    }
+
+    .sticky-toolbar {
+        position: -webkit-sticky;
+        position: sticky;
+        top: 90px;
+        z-index: 1020;
     }
 
     @media (max-width: 991.98px) {
-        .gm-fixed-toolbar {
-            position: fixed;
-            top: 64px; /* Below shorter mobile fixed header */
-            left: 0;
-            right: 0;
-            width: 100%;
-            border-radius: 0 !important;
-            border-left: 0 !important;
-            border-right: 0 !important;
-            z-index: 1020;
+        .sticky-toolbar {
+            top: 68px;
         }
-        #storeResultsContainer {
-            padding-top: 118px; /* Offset for stacked mobile search + sort bar */
-        }
+    }
+
+    #storeResultsContainer {
+        transition: opacity 0.2s ease;
     }
 </style>
 
 <!--------------- stores-sidebar-section --------------->
-<section class="product product-sidebar footer-padding py-4 py-lg-5">
+<section class="product product-sidebar seller-sidebar footer-padding">
     <div class="container">
-        <div class="row g-4">
+        <div class="row g-4 align-items-stretch">
 
-            <!-- Left Sidebar: Categories (Hidden on mobile, fixed on desktop) -->
+            <!-- Left Sidebar: Categories (hidden on mobile, sticky on desktop) -->
             <div class="col-lg-3 d-none d-lg-block">
-                <div class="sidebar gm-fixed-sidebar" data-aos="fade-right">
-                    <div class="bg-white border rounded-4 p-3 p-lg-4 shadow-sm" style="border-color: #dadce0 !important;">
-                        <div class="d-flex align-items-center justify-content-between mb-3">
-                            <h5 class="mb-0 fw-semibold fs-5">Store Categories</h5>
-                            {% if selected_category or search_query %}
-                            <a href="{% url 'core:store_list' %}" class="small text-decoration-none text-danger">Clear</a>
-                            {% endif %}
-                        </div>
-
-                        <ul class="list-unstyled mb-0 d-flex flex-column gap-1">
-                            <li>
-                                <a href="?{% if search_query %}q={{ search_query }}&{% endif %}{% if sort_by %}sort={{ sort_by }}{% endif %}"
-                                    class="d-flex align-items-center gap-2 p-2 text-decoration-none text-dark gm-filter-pill {% if not selected_category %}active{% endif %}">
-                                    <i class="fa-solid fa-store small"></i>
-                                    <span>All Stores</span>
-                                </a>
-                            </li>
-                            {% for category in categories %}
-                            <li class="category-list-item">
-                                        <a href="/categories/food-and-beverages/">
-                                            <div class="dropdown-item">
-                                                <div class="dropdown-list-item">
-                                                    <span class="dropdown-text">Food and Beverages</span>
-                                                </div>
-                                                <div class="drop-down-list-icon">
-                                                    <span><i class="fa-solid fa-chevron-right"></i></span>
-                                                </div>
-                                            </div>
+                <div class="sidebar sticky-sidebar-inner" data-aos="fade-right">
+                    <div class="sidebar-section">
+                        <div class="sidebar-wrapper">
+                            <h5 class="wrapper-heading">Store Categories</h5>
+                            <div class="sidebar-item">
+                                <ul class="sidebar-list list-unstyled mb-0">
+                                    <li class="mb-1">
+                                        <a href="?{% if search_query %}q={{ search_query }}&{% endif %}{% if sort_by %}sort={{ sort_by }}{% endif %}"
+                                           class="sidebar-category-link {% if not selected_category %}active{% endif %}">
+                                            <i class="fa-solid fa-border-all text-secondary" style="font-size: 12px;"></i>
+                                            <span class="sidebar-category-name">All Stores</span>
                                         </a>
                                     </li>
-                            <li>
-                                <a href="?category={{ category.business_type_id }}{% if search_query %}&q={{ search_query }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}"
-                                    class="d-flex align-items-center gap-2 p-2 text-decoration-none text-dark gm-filter-pill {% if selected_category == category.business_type_id|stringformat:'s' %}active{% endif %}">
-                                    <i class="fa-solid fa-circle" style="font-size: 0.45rem;"></i>
-                                    <span class="text-truncate">{{ category.business_type__name }}</span>
-                                </a>
-                            </li>
-                            {% empty %}
-                            <li class="text-muted small p-2">No store categories available.</li>
-                            {% endfor %}
-                        </ul>
+                                    {% for category in categories %}
+                                        <li class="mb-1">
+                                            <a href="?category={{ category.business_type_id }}{% if search_query %}&q={{ search_query }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}"
+                                               class="sidebar-category-link {% if selected_category == category.business_type_id|stringformat:'s' %}active{% endif %}"
+                                               title="{{ category.business_type__name }}">
+                                                <i class="fa-solid fa-circle text-secondary" style="font-size: 8px;"></i>
+                                                <span class="sidebar-category-name">{{ category.business_type__name }}</span>
+                                            </a>
+                                        </li>
+                                    {% empty %}
+                                        <li class="text-muted small px-2">No categories available.</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sidebar-shop-section">
+                        <span class="wrapper-subtitle">THE SPOTLIGHT</span>
+                        <h5 class="wrapper-heading">Campus Trends</h5>
+                        <a href="{% url 'core:flash_sale' %}" class="shop-btn deal-btn">Browse All</a>
                     </div>
                 </div>
             </div>
 
-            <!-- Right Main Area: Search, Sort, Grid, Pagination -->
+            <!-- Right Store Grid -->
             <div class="col-12 col-lg-9">
                 <div class="product-sidebar-section" data-aos="fade-up">
 
-                    <!-- Toolbar: Search + Sort + Result Count (Fixed on mobile & desktop) -->
-                    <div class="gm-fixed-toolbar bg-white border rounded-4 p-3 mb-4 shadow-sm" style="border-color: #dadce0 !important;">
-                        <form id="storeFilterForm" method="get" action="{% url 'core:store_list' %}" class="row g-2 align-items-center">
+                    <!-- Sticky Search / Sort Bar (sticky inside this section on mobile & desktop) -->
+                    <div class="sticky-toolbar product-sorting-section mb-4" style="background: #dfe1e3;">
+                        <form id="storeFilterForm" method="get" action="{% url 'core:store_list' %}" class="row g-2 align-items-center w-100 m-0">
                             {% if selected_category %}
-                            <input type="hidden" name="category" value="{{ selected_category }}">
+                                <input type="hidden" name="category" value="{{ selected_category }}">
                             {% endif %}
 
-                            <!-- Real-Time Search Input -->
                             <div class="col-12 col-md-6">
                                 <div class="input-group">
                                     <input type="text" name="q" value="{{ search_query }}"
-                                        class="form-control gm-search-input"
-                                        placeholder="Search stores by name or description..."
-                                        autocomplete="off">
-                                    <button class="btn btn-outline-secondary gm-search-btn" type="submit" aria-label="Search">
+                                           class="form-control"
+                                           placeholder="Search stores..."
+                                           autocomplete="off">
+                                    <button class="btn btn-outline-secondary" type="submit" aria-label="Search">
                                         <i class="fa-solid fa-magnifying-glass"></i>
                                     </button>
                                 </div>
                             </div>
 
-                            <!-- Sort Dropdown -->
                             <div class="col-7 col-md-4">
-                                <select name="sort" class="form-select gm-sort-select">
+                                <select name="sort" class="form-select">
                                     <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Sort: Newest</option>
                                     <option value="name_asc" {% if sort_by == 'name_asc' %}selected{% endif %}>Sort: Name (A–Z)</option>
                                     <option value="name_desc" {% if sort_by == 'name_desc' %}selected{% endif %}>Sort: Name (Z–A)</option>
@@ -243,151 +176,145 @@
                                 </select>
                             </div>
 
-                            <!-- Result Count -->
                             <div class="col-5 col-md-2 text-end">
-                                <span id="storeCount" class="text-muted small fw-medium">
-                                    {{ total_stores }} store{{ total_stores|pluralize }}
-                                </span>
+                                <div class="result">
+                                    <p class="mb-0" id="storeCount">
+                                        <span>{{ total_stores }}</span> results
+                                    </p>
+                                </div>
                             </div>
                         </form>
                     </div>
 
                     <!-- Dynamic Results Container (swapped via jQuery AJAX) -->
                     <div id="storeResultsContainer">
-                        <!-- Stores Grid -->
-                        <div class="row g-3 g-md-4">
+                        <div class="row g-4 align-items-stretch">
+
+                            <!-- Stores Loop -->
                             {% for store in stores %}
-                            <div class="col-12 col-sm-6 col-xl-4">
-                                <div class="gm-card h-100 d-flex flex-column justify-content-between" data-aos="fade-up">
+                                <div class="col-lg-4 col-sm-6">
+                                    <div class="product-wrapper spotlight-card h-100 d-flex flex-column justify-content-between" data-aos="fade-up">
 
-                                    <div>
-                                        <!-- Responsive 16:10 Image Container -->
-                                        <div class="gm-card-media">
-                                            <a href="{% url 'core:store_detail' store.slug %}" class="d-block w-100 h-100">
-                                                {% if store.logo %}
-                                                <img src="{{ store.logo.url }}" alt="{{ store.name }}" loading="lazy">
-                                                {% elif store.banner %}
-                                                <img src="{{ store.banner.url }}" alt="{{ store.name }}" loading="lazy">
-                                                {% else %}
-                                                <img src="{% static 'img/default-store.jpeg' %}" alt="{{ store.name }}" loading="lazy">
-                                                {% endif %}
-                                            </a>
-                                            <span class="gm-card-badge text-truncate" style="max-width: 75%;">
-                                                {{ store.get_country_display|default:"Mauritius" }}
-                                            </span>
-                                        </div>
-
-                                        <!-- Card Body -->
-                                        <div class="p-3">
-                                            <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
-                                                {% if store.business_type %}
-                                                <span class="small fw-medium text-truncate" style="color: #f7c18b">
-                                                    {{ store.business_type.name }}
-                                                </span>
-                                                {% else %}
-                                                <span class="small text-muted">Store</span>
-                                                {% endif %}
-
-                                                <!-- Rating -->
-                                                <div class="d-inline-flex align-items-center gap-1 flex-shrink-0 small">
-                                                    {% if store.rating_average %}
-                                                    <i class="fa-solid fa-star text-warning"></i>
-                                                    <span class="fw-semibold text-dark">{{ store.rating_average|floatformat:1 }}</span>
+                                        <div>
+                                            <div class="product-img spotlight-card__media overflow-hidden">
+                                                <a href="{% url 'core:store_detail' store.slug %}" class="d-block w-100 h-100">
+                                                    {% if store.logo %}
+                                                        <img src="{{ store.logo.url }}"
+                                                             alt="{{ store.name }}"
+                                                             class="spotlight-card__img w-100 h-100 object-fit-cover"
+                                                             loading="lazy">
+                                                    {% elif store.banner %}
+                                                        <img src="{{ store.banner.url }}"
+                                                             alt="{{ store.name }}"
+                                                             class="spotlight-card__img w-100 h-100 object-fit-cover"
+                                                             loading="lazy">
                                                     {% else %}
-                                                    <i class="fa-regular fa-star text-muted"></i>
-                                                    <span class="text-muted badge rounded-pill text-bg-warning">New</span>
+                                                        <img src="{% static 'img/default-store.jpeg' %}"
+                                                             alt="{{ store.name }}"
+                                                             class="spotlight-card__img w-100 h-100 object-fit-cover"
+                                                             loading="lazy">
+                                                    {% endif %}
+                                                </a>
+                                            </div>
+
+                                            <div class="product-info">
+                                                <div class="product-meta d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                                                    <span class="badge bg-dark text-white text-uppercase text-truncate product-badge"
+                                                          title="{{ store.get_country_display|default:'Mauritius' }}">
+                                                        {{ store.get_country_display|default:"Mauritius" }}
+                                                    </span>
+
+                                                    <div class="ratings d-inline-flex align-items-center gap-1 flex-shrink-0">
+                                                        {% if store.rating_average %}
+                                                            {% with rounded_rating=store.rating_average|floatformat:0|add:0 %}
+                                                                {% for i in "12345" %}
+                                                                    {% if forloop.counter <= rounded_rating %}
+                                                                        <i class="fa-solid fa-star"></i>
+                                                                    {% else %}
+                                                                        <i class="fa-regular fa-star"></i>
+                                                                    {% endif %}
+                                                                {% endfor %}
+                                                            {% endwith %}
+                                                        {% else %}
+                                                            <span class="text-muted"><i class="fa-regular fa-star"></i> 0</span>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+
+                                                <div class="product-description">
+                                                    <a href="{% url 'core:store_detail' store.slug %}"
+                                                       class="product-details spotlight-card__title fs-4 d-block text-break lh-sm"
+                                                       title="{{ store.name }}">
+                                                        {{ store.name|truncatechars:30 }}
+                                                    </a>
+                                                    {% if store.business_type %}
+                                                        <div class="mt-2">
+                                                            <span class="text-muted small">{{ store.business_type.name }}</span>
+                                                        </div>
                                                     {% endif %}
                                                 </div>
                                             </div>
+                                        </div>
 
-                                            <a href="{% url 'core:store_detail' store.slug %}"
-                                                class="gm-card-title d-block text-truncate mb-1"
-                                                title="{{ store.name }}">
-                                                {{ store.name }}
-                                            </a>
+                                        <div class="product-cart-btn mt-3">
+                                            <a href="{% url 'core:store_detail' store.slug %}" class="product-btn w-100 text-center">Visit Store</a>
+                                        </div>
 
-                                            {% if store.description %}
-                                            <p class="gm-card-desc mb-0">
-                                                {{ store.description }}
-                                            </p>
-                                            {% endif %}
+                                    </div>
+                                </div>
+
+                                {% if forloop.counter|divisibleby:6 and not forloop.last %}
+                                    <div class="col-12">
+                                        <div class="store-ad-space">
+                                            <span>Advertisement</span>
+                                            <p>Ad placement</p>
                                         </div>
                                     </div>
+                                {% endif %}
+                            {% empty %}
+                                <div class="col-12">
+                                    <p class="text-center text-muted py-5">
+                                        No stores available at the moment.
+                                    </p>
+                                </div>
+                            {% endfor %}
 
-                                    <!-- Card Footer -->
-                                    <div class="px-3 pb-3 pt-1">
-                                        <a href="{% url 'core:store_detail' store.slug %}"
-                                            class="btn gm-btn w-100 text-center text-decoration-none">
-                                            Visit Store
-                                        </a>
+                            <!-- Bottom Pagination -->
+                            {% if page_obj.has_other_pages %}
+                                <div class="col-12">
+                                    <div class="product-pagination">
+                                        {% if page_obj.has_previous %}
+                                            <a href="?page={{ page_obj.previous_page_number }}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}">
+                                                Previous
+                                            </a>
+                                        {% endif %}
+
+                                        {% for page in page_obj.paginator.page_range %}
+                                            <a href="?page={{ page }}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}"
+                                               class="{% if page_obj.number == page %}active{% endif %}">
+                                                {{ page }}
+                                            </a>
+                                        {% endfor %}
+
+                                        {% if page_obj.has_next %}
+                                            <a href="?page={{ page_obj.next_page_number }}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}">
+                                                Next
+                                            </a>
+                                        {% endif %}
                                     </div>
-
                                 </div>
-                            </div>
-
-                            <!-- Advertisement after every 6 stores -->
-                            {% if forloop.counter|divisibleby:6 and not forloop.last %}
-                            <div class="col-12">
-                                <div class="store-ad-space border rounded-4 p-3 text-center bg-light">
-                                    <span class="small text-muted text-uppercase fw-semibold">Advertisement</span>
-                                    <p class="mb-0 text-muted small">Ad placement</p>
-                                </div>
-                            </div>
                             {% endif %}
 
-                            {% empty %}
-                            <div class="col-12">
-                                <div class="bg-white border rounded-4 p-5 text-center" style="border-color: #dadce0 !important;">
-                                    <i class="fa-solid fa-store-slash fa-2x text-muted mb-3"></i>
-                                    <h5 class="fw-semibold mb-1">No stores found</h5>
-                                    <p class="text-muted small mb-3">Try adjusting your search or clearing your filters.</p>
-                                    <a href="{% url 'core:store_list' %}" class="btn gm-btn">View All Stores</a>
-                                </div>
-                            </div>
-                            {% endfor %}
                         </div>
-
-                        <!-- Bottom Pagination -->
-                        {% if page_obj.has_other_pages %}
-                        <nav aria-label="Store pagination" class="mt-4">
-                            <ul class="pagination justify-content-center gm-pagination mb-0">
-                                {% if page_obj.has_previous %}
-                                <li class="page-item">
-                                    <a class="page-link"
-                                        href="?page={{ page_obj.previous_page_number }}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}">
-                                        Previous
-                                    </a>
-                                </li>
-                                {% endif %}
-
-                                {% for page in page_obj.paginator.page_range %}
-                                <li class="page-item {% if page_obj.number == page %}active{% endif %}">
-                                    <a class="page-link"
-                                        href="?page={{ page }}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}">
-                                        {{ page }}
-                                    </a>
-                                </li>
-                                {% endfor %}
-
-                                {% if page_obj.has_next %}
-                                <li class="page-item">
-                                    <a class="page-link"
-                                        href="?page={{ page_obj.next_page_number }}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}">
-                                        Next
-                                    </a>
-                                </li>
-                                {% endif %}
-                            </ul>
-                        </nav>
-                        {% endif %}
                     </div>
 
                 </div>
             </div>
+
         </div>
     </div>
 </section>
-<!--------------- stores-sidebar-section-end --------------->
+<!--------------- stores-sidebar-end --------------->
 {% endblock %}
 
 {% block extra_js %}
@@ -399,21 +326,6 @@ $(document).ready(function () {
     const $sortSelect = $form.find('select[name="sort"]');
     const $resultsContainer = $('#storeResultsContainer');
     const $storeCount = $('#storeCount');
-
-    // Sync fixed sidebar & toolbar widths to their exact Bootstrap column widths
-    function syncFixedWidths() {
-        if (window.innerWidth >= 992) {
-            const $sidebarCol = $('.gm-fixed-sidebar').parent();
-            const $mainCol = $('#storeResultsContainer').closest('.col-lg-9');
-            $('.gm-fixed-sidebar').css('width', $sidebarCol.width() + 'px');
-            $('.gm-fixed-toolbar').css('width', $mainCol.width() + 'px');
-        } else {
-            $('.gm-fixed-toolbar').css('width', '100%');
-        }
-    }
-
-    syncFixedWidths();
-    $(window).on('resize', syncFixedWidths);
 
     function fetchStores(url) {
         $resultsContainer.css('opacity', '0.5');
@@ -429,7 +341,6 @@ $(document).ready(function () {
                 $resultsContainer.html(newResults).css('opacity', '1');
                 $storeCount.html(newCount);
 
-                // Keep browser URL in sync for refresh/back navigation
                 window.history.replaceState({}, '', url);
             },
             error: function () {
@@ -447,13 +358,13 @@ $(document).ready(function () {
         }, 300);
     });
 
-    // Sort dropdown via AJAX without full page reload
+    // Sort dropdown via AJAX
     $sortSelect.on('change', function () {
         const url = $form.attr('action') + '?' + $form.serialize();
         fetchStores(url);
     });
 
-    // Prevent full page reload on Enter / search button click
+    // Prevent full page reload on Enter / Search button
     $form.on('submit', function (e) {
         e.preventDefault();
         clearTimeout(debounceTimer);
@@ -461,12 +372,12 @@ $(document).ready(function () {
         fetchStores(url);
     });
 
-    // Pagination links via AJAX
-    $resultsContainer.on('click', '.gm-pagination .page-link', function (e) {
+    // AJAX Pagination
+    $resultsContainer.on('click', '.product-pagination a', function (e) {
         e.preventDefault();
         const url = $(this).attr('href');
         fetchStores(url);
-        $('html, body').animate({ scrollTop: 0 }, 200);
+        $('html, body').animate({ scrollTop: $form.offset().top - 100 }, 200);
     });
 });
 </script>
