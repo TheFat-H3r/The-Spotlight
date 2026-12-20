@@ -149,7 +149,7 @@
                 <div class="product-sidebar-section" data-aos="fade-up">
 
                     <!-- Sticky Search / Sort Bar (sticky inside this section on mobile & desktop) -->
-                    <div class="sticky-toolbar product-sorting-section mb-4" style="background: #dfe1e3;">
+                    <div class="sticky-toolbar product-sorting-section mb-4">
                         <form id="storeFilterForm" method="get" action="{% url 'core:store_list' %}" class="row g-2 align-items-center w-100 m-0">
                             {% if selected_category %}
                                 <input type="hidden" name="category" value="{{ selected_category }}">
