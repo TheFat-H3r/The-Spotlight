@@ -364,21 +364,23 @@
                                                     </div>
 
                                                     <div class="ad-card-footer position-relative mt-3">
-                                                        <a
-                                                        href="{{ ad.target_url|default:'#' }}"
-                                                        class="shop-btn"
-                                                        {% if ad.target_url %}target="_blank" rel="noopener noreferrer"{% endif %}
-                                                        >
-                                                        Shop Now
-                                                        <span>
-                                                            <svg width="25" height="12" viewBox="0 0 25 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                            <path
-                                                                d="M23.9184 5.44799L19.5004 1.08699C19.0024 0.594988 18.1504 0.943988 18.1504 1.63899V4.99999H1.15039C0.597391 4.99999 0.150391 5.44799 0.150391 5.99999C0.150391 6.55199 0.597391 6.99999 1.15039 6.99999H18.1504V10.361C18.1504 11.056 19.0024 11.405 19.5004 10.913L23.9184 6.55199C24.2274 6.24699 24.2274 5.75299 23.9184 5.44799Z"
-                                                                fill="#F8FAFC"
-                                                            />
-                                                            </svg>
-                                                        </span>
-                                                        </a>
+                                                        <a href="{{ ad.target_url|default:'#' }}" class="shop-btn" {% if ad.target_url %}target="_blank" rel="noopener noreferrer"{% endif %}>
+                                                            {% if ad.ad_type == 'service' %}
+                                                                Book Now
+                                                            {% elif ad.ad_type == 'offer' %}
+                                                                Claim Offer
+                                                            {% else %}
+                                                                Shop Now
+                                                            {% endif %}
+                                                            <span>
+                                                                <svg width="25" height="12" viewBox="0 0 25 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                                <path
+                                                                    d="M23.9184 5.44799L19.5004 1.08699C19.0024 0.594988 18.1504 0.943988 18.1504 1.63899V4.99999H1.15039C0.597391 4.99999 0.150391 5.44799 0.150391 5.99999C0.150391 6.55199 0.597391 6.99999 1.15039 6.99999H18.1504V10.361C18.1504 11.056 19.0024 11.405 19.5004 10.913L23.9184 6.55199C24.2274 6.24699 24.2274 5.75299 23.9184 5.44799Z"
+                                                                    fill="#F8FAFC"
+                                                                />
+                                                                </svg>
+                                                            </span>
+                                                            </a>
                                                     </div>
                                                     </div>
                                                 </div>
