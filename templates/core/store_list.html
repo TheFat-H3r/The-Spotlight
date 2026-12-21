@@ -336,8 +336,11 @@
                                 </div>
 
                                 <!-- Advertisement after every 6 stores -->
+                                 <h1>Advertisement after every 6 stores</h1>
                                 {% if forloop.counter|divisibleby:6 and not forloop.last %}
+                                <h1>forloop.counter|divisibleby:6 and not forloop.last</h1>
                                     {% if random_offers_ads %}
+                                    <h1>random_offers_ads</h1>
                                     <div class="col-12 discount-section-two section-content my-4">
                                         <div class="row g-4">
                                             {% for placement in random_offers_ads|slice:":2" %}
