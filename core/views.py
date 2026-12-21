@@ -392,7 +392,7 @@ def service_list(request):
         .distinct()
     )
     
-    random_services_ads = base_live.filter(
+    random_services_ads = (
         AdPlacement.objects.select_related('advertisement', 'advertisement__store')
             .filter(
                 zone=AdPlacement.Zone.RANDOM_POOL,
