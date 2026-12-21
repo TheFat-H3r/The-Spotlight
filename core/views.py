@@ -520,11 +520,15 @@ def category_items_view(request, category_slug=None):
 def store_list(request):
     stores = Store.objects.filter(status="active").select_related("business_type")
     
-    random_offers_ads = base_live.filter(
-        ad_type=Advertisement.AdType.OFFER,
-        placements__zone=AdPlacement.Zone.RANDOM_POOL,
-        placements__is_active=True,
-    ).order_by('?')[:2]
+    random_offers_ads = (
+        AdPlacement.objects.select_related('advertisement', 'advertisement__store')
+            .filter(
+                zone=AdPlacement.Zone.SPECIAL_1,
+                is_active=True,
+                advertisement__in=Advertisement.objects.live(), # type: ignore
+            )
+            .order_by('-priority', '-id')[:2]
+        )
 
     # 1. Search Query
     search_query = request.GET.get("q", "").strip()
