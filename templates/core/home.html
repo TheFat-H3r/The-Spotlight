@@ -199,7 +199,7 @@
             <div id="spotlightAdsSwiper" class="swiper spotlight-ads-swiper">
                 <div class="swiper-wrapper spotlight-ads-track">
 
-                    {% for ad in active_ads %}
+                    {% for ad in slider_ads %}
                     <div class="swiper-slide spotlight-ads-slide">
                         <div class="spotlight-ads-banner">
 
@@ -444,7 +444,7 @@
         <div class="container">
             <div class="style-section">
                 <div class="row gy-4 gx-5 gy-lg-0">
-                    {% for ad in featured_ads|slice:2 %}
+                    {% for ad in special_1_ads %}
                     <div class="col-lg-6">
                         <div class="ad-card-wrapper" data-aos="fade-right">
                             <!-- Strict Image Container -->
@@ -676,7 +676,7 @@
 
             <div class="style-section">
                 <div class="row gy-4 gx-5 gy-lg-0">
-                    {% for ad in featured_ads|slice:"-2:" %}
+                    {% for ad in special_2_ads %}
                     <div class="col-lg-6">
                         <div class="ad-card-wrapper" data-aos="fade-right">
                             <!-- Strict Image Container -->

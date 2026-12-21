@@ -2,10 +2,21 @@ from typing import TYPE_CHECKING
 
 from django.conf import settings
 from django.db import models
+from django.utils import timezone
 from django.utils.text import slugify
-from stores.models import Category, Store
-from transactions.models import ZERO
+from stores.models import Store
 from cloudinary.models import CloudinaryField
+
+
+class AdvertisementQuerySet(models.QuerySet):
+  def live(self):
+    now = timezone.now()
+    return self.filter(
+        is_active=True,
+        status=Advertisement.Status.ACTIVE,
+        start_date__lte=now,
+        end_date__gte=now,
+    )
 
 
 class Advertisement(models.Model):
@@ -16,37 +27,44 @@ class Advertisement(models.Model):
     EXPIRED = 'expired', 'Expired'
     REJECTED = 'rejected', 'Rejected'
 
-  # Foreign Keys requested
+  class AdType(models.TextChoices):
+    PRODUCT = 'product', 'Product'
+    SERVICE = 'service', 'Service'
+    OFFER = 'offer', 'Offer'
+
   user = models.ForeignKey(
       settings.AUTH_USER_MODEL,
       on_delete=models.CASCADE,
       related_name='advertisements',
-      help_text='The user account managing or creating the ad.',
   )
   store = models.ForeignKey(
       Store,
       on_delete=models.CASCADE,
       related_name='advertisements',
-      help_text='The store being promoted by this advertisement.',
+  )
+
+  # Categorization (needed for your specific random-ad spaces)
+  ad_type = models.CharField(
+      max_length=20,
+      choices=AdType.choices,
+      default=AdType.PRODUCT,
+      db_index=True,
   )
 
   # Ad Content Details
   title = models.CharField(max_length=200)
   slug = models.SlugField(max_length=220, unique=True, blank=True)
-  # offer = models.CharField(max_length=200, blank=True)
   description = models.TextField(blank=True)
   banner_image = CloudinaryField('image', folder='ads/banners', blank=True, null=True)
-  target_url = models.URLField(
-      blank=True, help_text='Custom landing page or store link for the ad click.'
-  )
-  is_active = models.BooleanField(default=True, help_text='Whether the ad is currently active and visible.')
+  target_url = models.URLField(blank=True)
+  is_active = models.BooleanField(default=True)
 
   # Scheduling & Budget
   start_date = models.DateTimeField()
   end_date = models.DateTimeField()
   budget = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)
 
-  # Status & Tracking Metrics
+  # Status & Metrics
   status = models.CharField(
       max_length=20,
       choices=Status.choices,
@@ -59,17 +77,19 @@ class Advertisement(models.Model):
   created_at = models.DateTimeField(auto_now_add=True)
   updated_at = models.DateTimeField(auto_now=True)
 
+  objects = AdvertisementQuerySet.as_manager()
+
   class Meta:
     ordering = ['-created_at']
     indexes = [
-        models.Index(fields=['status', 'start_date', 'end_date']),
+        models.Index(fields=['status', 'is_active', 'start_date', 'end_date']),
+        models.Index(fields=['ad_type', 'status', 'is_active']),
     ]
 
   def __str__(self):
-    return f'{self.title} - {self.store.name} ({self.status})'
+    return f'{self.title} - {self.store.name} ({self.get_ad_type_display()})' # type: ignore
 
   def save(self, *args, **kwargs):
-    # Auto-generate a unique slug from the title if not provided
     if not self.slug:
       base = slugify(self.title)[:200] or 'advertisement'
       slug, n = base, 2
@@ -79,40 +99,43 @@ class Advertisement(models.Model):
       self.slug = slug
     super().save(*args, **kwargs)
 
-class OneTimeOffer(models.Model):
-    if TYPE_CHECKING:
-        category_id: int | None
-        store_id: int
 
-    store = models.ForeignKey(
-        Store, on_delete=models.CASCADE, related_name="one_time_offers", help_text="The store offering this one-time deal."
-    )
-    name = models.CharField(max_length=255)
-    slug = models.SlugField(max_length=255, unique=True, blank=False, help_text="Auto-generated from the name if left blank.")
-    description = models.TextField(blank=True, default="")
-    category = models.ForeignKey(
-        Category,
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        related_name="one_time_offers",
-    )
-    price_cut = models.DecimalField(
-        max_digits=10, decimal_places=2, default=ZERO, blank=True, null=True, help_text="The discounted price for the one-time deal. Leave blank if not applicable."
-    )
-    price = models.DecimalField(
-        max_digits=10, decimal_places=2, default=ZERO, blank=True
-    )
-    # price_cut = models.DecimalField(max_digits=10, decimal_places=2, default=ZERO, blank=True, null=True)
-    image = CloudinaryField('image', folder='deals/images', blank=True, null=True)
-    stock = models.PositiveIntegerField(default=1)
-    is_available = models.BooleanField(default=True)
+class AdPlacement(models.Model):
+  class Zone(models.TextChoices):
+    SLIDER = 'slider', 'Main Slider (All Ads)'
+    SPECIAL_1 = 'special_1', 'Special Space 1 (2 Ads)'
+    SPECIAL_2 = 'special_2', 'Special Space 2 (2 Ads)'
+    RANDOM_POOL = 'random_pool', 'Random Space (By Type: Product/Service/Offer)'
+    TRENDY = 'trendy', 'Trendy Space (1 Ad)'
 
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+  advertisement = models.ForeignKey(
+      Advertisement,
+      on_delete=models.CASCADE,
+      related_name='placements',
+  )
+  zone = models.CharField(max_length=20, choices=Zone.choices, db_index=True)
+  priority = models.PositiveSmallIntegerField(
+      default=0,
+      help_text='Higher number appears first (useful for Special/Trendy).',
+  )
+  # Optional: allow per-slot image dimensions if your slider & special boxes differ
+  custom_image = CloudinaryField('image', folder='ads/placements', blank=True, null=True)
+  is_active = models.BooleanField(default=True)
 
-    def __str__(self):
-        return f"{self.name} ({self.store.name})"
+  class Meta:
+    constraints = [
+        models.UniqueConstraint(
+            fields=['advertisement', 'zone'],
+            name='unique_ad_per_zone',
+        )
+    ]
+    ordering = ['-priority', '-id']
+    indexes = [
+        models.Index(fields=['zone', 'is_active', '-priority']),
+    ]
+
+  def __str__(self):
+    return f'{self.advertisement.title} -> {self.get_zone_display()}' # type: ignore
 
 class Announcement(models.Model):
   # Foreign Keys linking user and store

@@ -10,10 +10,12 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views import View
 from core.forms import ComplaintForm, ContactForm
-from marketing.models import Advertisement, Announcement, OneTimeOffer
+from marketing.models import AdPlacement, Advertisement, Announcement
 from operations.models import AdminNotification, Complaint
 from stores.models import BusinessType, Category, Product, Review, Service, Store
 from transactions.models import Booking, Order
+
+base_live = Advertisement.objects.live() # type: ignore
 
 def get_active_flash_sales(limit: int | None = None):
     now = timezone.now()
@@ -56,28 +58,82 @@ def get_active_flash_sales(limit: int | None = None):
 
     return combined, flash_sale_end
 
+def get_active_one_time_deals(limit=4):
+    now = timezone.now()
+    active_filter = Q(is_available=True, is_one_time_deal=True) & (
+        Q(one_time_deal_end__isnull=True) | Q(one_time_deal_end__gt=now)
+    )
+
+    product_deals = list(
+        Product.objects.filter(active_filter)
+        .select_related("store", "store__business_type", "category")
+        .order_by("-created_at")[:limit]
+    )
+    service_deals = list(
+        Service.objects.filter(active_filter)
+        .select_related("store", "store__business_type", "category")
+        .order_by("-created_at")[:limit]
+    )
+
+    # Combine both lists, sort newest first, and slice to limit
+    combined = sorted(
+        product_deals + service_deals,
+        key=lambda obj: obj.created_at,
+        reverse=True,
+    )
+    return combined[:limit]
+
 # --- Main & Static Pages ---
 def home(request):
-    products = Product.objects.filter(is_available=True).select_related("store", "store__business_type", "category").order_by("-is_featured", "-created_at")
-    services = Service.objects.filter(is_available=True).select_related("store", "store__business_type", "category").order_by("-is_featured", "-created_at")
-    featured_ads = (Advertisement.objects.filter(is_active=True, status="active").select_related("store").order_by("-created_at")[:4])
-    announcements = (Announcement.objects.filter(is_active=True).order_by("-created_at")[:4])
-    one_time_deals = (OneTimeOffer.objects.filter(is_available=True).order_by("-created_at")[:4])
-    featured_reviews = (Review.objects.filter(status="published").select_related("author", "store").order_by("-overall_rating", "-created_at")[:6])
-    active_ads = Advertisement.objects.filter(is_active=True, status="active").order_by("-created_at")
+    
+    products = (
+        Product.objects.filter(is_available=True)
+        .filter(is_flash_sale=False, is_one_time_deal=False)
+        .select_related("store", "store__business_type", "category")
+        .order_by("-is_featured", "-created_at")[:8]
+    )
+    services = (
+        Service.objects.filter(is_available=True)
+        .filter(is_flash_sale=False, is_one_time_deal=False)
+        .select_related("store", "store__business_type", "category")
+        .order_by("-is_featured", "-created_at")[:8]
+    )
+    
+    announcements = Announcement.objects.filter(is_active=True).order_by("-created_at")[:4]
+    one_time_deals = get_active_one_time_deals(limit=4)
+    featured_reviews = (
+        Review.objects.filter(status="published")
+        .select_related("author", "store")
+        .order_by("-overall_rating", "-created_at")[:6]
+    )
+    
     categories = Category.objects.all()
     flash_sales, flash_sale_end = get_active_flash_sales(limit=4)
-    best_sellers = Store.objects.filter(status="active", is_featured=True).select_related("business_type").order_by("-rating_average", "name")[:6]
-    
+    best_sellers = (
+        Store.objects.filter(status="active", is_featured=True)
+        .select_related("business_type")
+        .order_by("-rating_average", "name")[:6]
+    )
+
+    slider_ads = base_live.order_by('-created_at')
+    special_1_ads = base_live.filter(
+        placements__zone=AdPlacement.Zone.SPECIAL_1,
+        placements__is_active=True,
+    ).order_by('-placements__priority', '-created_at')[:2]
+    special_2_ads = base_live.filter(
+        placements__zone=AdPlacement.Zone.SPECIAL_2,
+        placements__is_active=True,
+    ).order_by('-placements__priority', '-created_at')[:2]
+
     context = {
-        "active_ads": active_ads,
+        "slider_ads": slider_ads,
         "featured_products": Product.objects.filter(is_available=True, is_featured=True),
         "all_products": products,
         "one_time_deals": one_time_deals,
         "all_services": services,
         "featured_services": Service.objects.filter(is_available=True, is_featured=True)[:4],
-        "featured_ads": featured_ads,
-        "active_ads": active_ads,
+        "special_1_ads": special_1_ads,
+        "special_2_ads": special_2_ads,
         "announcements": announcements,
         "featured_reviews": featured_reviews,
         "categories": categories,
@@ -85,8 +141,7 @@ def home(request):
         "flash_sale_end": flash_sale_end,
         "best_sellers": best_sellers,
     }
-    print(products)
-    return render(request, 'core/home.html', context)
+    return render(request, "core/home.html", context)
 
 def about(request):
     return render(request, 'core/about.html')
@@ -261,6 +316,13 @@ def product_list(request):
         .order_by("category__name")
         .distinct()
     )
+    
+    random_products_ads = base_live.filter(
+        ad_type=Advertisement.AdType.PRODUCT,
+        placements__zone=AdPlacement.Zone.RANDOM_POOL,
+        placements__is_active=True,
+    ).order_by('?')
+    
     category_id = request.GET.get("category")
 
     if category_id:
@@ -277,6 +339,7 @@ def product_list(request):
         "categories": categories,
         "total_products": paginator.count,
         "selected_category": category_id,
+        "random_products_ads": random_products_ads,
     }
 
     return render(request, "core/product_list.html", context)
@@ -323,6 +386,12 @@ def service_list(request):
         .order_by("category__name")
         .distinct()
     )
+    
+    random_services_ads = base_live.filter(
+        ad_type=Advertisement.AdType.SERVICE,
+        placements__zone=AdPlacement.Zone.RANDOM_POOL,
+        placements__is_active=True,
+    ).order_by('?')
 
     # Category filtering
     category_id = request.GET.get("category")
@@ -340,6 +409,7 @@ def service_list(request):
         "categories": categories,
         "total_services": paginator.count,
         "selected_category": category_id,
+        "random_services_ads": random_services_ads,
     }
 
     return render(request, "core/service_list.html", context)
@@ -449,6 +519,12 @@ def category_items_view(request, category_slug=None):
 
 def store_list(request):
     stores = Store.objects.filter(status="active").select_related("business_type")
+    
+    random_offers_ads = base_live.filter(
+        ad_type=Advertisement.AdType.OFFER,
+        placements__zone=AdPlacement.Zone.RANDOM_POOL,
+        placements__is_active=True,
+    ).order_by('?')[:2]
 
     # 1. Search Query
     search_query = request.GET.get("q", "").strip()
@@ -498,6 +574,7 @@ def store_list(request):
         "selected_category": selected_category,
         "search_query": search_query,
         "sort_by": sort_by,
+        "random_offers_ads": random_offers_ads,
     }
     return render(request, "core/store_list.html", context)
 
@@ -565,6 +642,7 @@ def flash_sale(request):
     active_flash_filter = (
         Q(is_available=True)
         & Q(is_flash_sale=True)
+        & Q(is_one_time_deal=False)
         & (Q(flash_sale_end__isnull=True) | Q(flash_sale_end__gt=now))
     )
 
@@ -575,7 +653,6 @@ def flash_sale(request):
         .order_by("-created_at")
     )
 
-    # Include services if Service also has is_flash_sale & flash_sale_end; otherwise use []
     services = (
         Service.objects.filter(active_flash_filter)
         .select_related("store", "category")
@@ -593,18 +670,73 @@ def flash_sale(request):
     end_dates = [
         item.flash_sale_end
         for item in combined_items
-        if getattr(item, "flash_sale_end", None)
+        if item.flash_sale_end
     ]
     flash_sale_end = min(end_dates) if end_dates else None
 
     paginator = Paginator(combined_items, 12)
     page_number = request.GET.get("page")
     page_obj = paginator.get_page(page_number)
+    
+    random_offers_ads = base_live.filter(
+        ad_type=Advertisement.AdType.OFFER,
+        placements__zone=AdPlacement.Zone.RANDOM_POOL,
+        placements__is_active=True,
+    ).order_by('?')
 
     context = {
         "flash_items": page_obj,
         "page_obj": page_obj,
         "total_flash_items": paginator.count,
         "flash_sale_end": flash_sale_end,
+        "random_offers_ads": random_offers_ads,
     }
     return render(request, "core/flash-sale.html", context)
+
+def one_time_deals(request):
+    now = timezone.now()
+
+    active_one_time_filter = (
+        Q(is_available=True)
+        & Q(is_one_time_deal=True)
+        & Q(is_flash_sale=False)
+        & (Q(one_time_deal_end__isnull=True) | Q(one_time_deal_end__gt=now))
+    )
+
+    products = (
+        Product.objects.filter(active_one_time_filter)
+        .select_related("store", "category")
+        .annotate(listing_kind=Value("product", output_field=CharField()))
+        .order_by("-created_at")
+    )
+
+    services = (
+        Service.objects.filter(active_one_time_filter)
+        .select_related("store", "category")
+        .annotate(listing_kind=Value("service", output_field=CharField()))
+        .order_by("-created_at")
+    )
+
+    combined_items = sorted(
+        chain(products, services),
+        key=attrgetter("created_at"),
+        reverse=True,
+    )
+
+    paginator = Paginator(combined_items, 12)
+    page_number = request.GET.get("page")
+    page_obj = paginator.get_page(page_number)
+    
+    random_offers_ads = base_live.filter(
+            ad_type=Advertisement.AdType.OFFER,
+            placements__zone=AdPlacement.Zone.RANDOM_POOL,
+            placements__is_active=True,
+        ).order_by('?')
+
+    context = {
+        "deal_items": page_obj,
+        "page_obj": page_obj,
+        "total_deal_items": paginator.count,
+        "random_offers_ads": random_offers_ads,
+    }
+    return render(request, "core/one-time-deals.html", context)

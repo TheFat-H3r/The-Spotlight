@@ -1,5 +1,5 @@
 from .views import (
-    category_items_view, home, ContactView, about, faq, privacy, report, submit_complaint, terms,
+    category_items_view, home, ContactView, about, faq, one_time_deals, privacy, report, submit_complaint, terms,
     product_list, product_detail,
     service_list, service_detail, store_list, store_detail, flash_sale
 )
@@ -31,5 +31,6 @@ urlpatterns = [
     path('stores/', store_list, name='store_list'),
     path('stores/<slug:slug>/', store_detail, name='store_detail'),
     path('flash-sale/', flash_sale, name='flash_sale'),
+    path('one-time-deals/', one_time_deals, name='one_time_deals'),
 
 ]

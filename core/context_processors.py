@@ -1,16 +1,29 @@
 
+from marketing.models import AdPlacement, Advertisement
 from stores.models import BusinessType
 from transactions.models import Cart
 
 
 def navbar_context(request):
+    base_live = Advertisement.objects.live() # type: ignore
     # 1. Fetch categories for the navbar dropdowns
     all_categories = BusinessType.objects.all()
+    
 
     # 2. Fetch cart items & subtotal for authenticated users
     cart_items = []
     cart_subtotal = 0
     cart_count = 0
+    
+    #3. Fetch trendy ads
+    trendy_ad = (
+            base_live.filter(
+                placements__zone=AdPlacement.Zone.TRENDY,
+                placements__is_active=True,
+            )
+            .order_by('-placements__priority', '-clicks_count')
+            .first()
+        )
 
     if request.user.is_authenticated:
         cart = Cart.objects.filter(customer=request.user).first()
@@ -25,4 +38,5 @@ def navbar_context(request):
         'navbar_cart_items': cart_items,
         'navbar_cart_subtotal': cart_subtotal,
         'navbar_cart_count': cart_count,
+        'trendy_ad': trendy_ad,
     }
