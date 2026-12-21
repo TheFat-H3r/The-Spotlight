@@ -317,11 +317,16 @@ def product_list(request):
         .distinct()
     )
     
-    random_products_ads = base_live.filter(
-        ad_type=Advertisement.AdType.PRODUCT,
-        placements__zone=AdPlacement.Zone.RANDOM_POOL,
-        placements__is_active=True,
-    ).order_by('?')
+    random_products_ads = (
+        AdPlacement.objects.select_related('advertisement', 'advertisement__store')
+            .filter(
+                zone=AdPlacement.Zone.RANDOM_POOL,
+                is_active=True,
+                advertisement__ad_type=Advertisement.AdType.PRODUCT,
+                advertisement__in=Advertisement.objects.live(), # type: ignore
+            )
+            .order_by('?')[:2]
+        )
     
     category_id = request.GET.get("category")
 
@@ -388,10 +393,15 @@ def service_list(request):
     )
     
     random_services_ads = base_live.filter(
-        ad_type=Advertisement.AdType.SERVICE,
-        placements__zone=AdPlacement.Zone.RANDOM_POOL,
-        placements__is_active=True,
-    ).order_by('?')
+        AdPlacement.objects.select_related('advertisement', 'advertisement__store')
+            .filter(
+                zone=AdPlacement.Zone.RANDOM_POOL,
+                is_active=True,
+                advertisement__ad_type=Advertisement.AdType.SERVICE,
+                advertisement__in=Advertisement.objects.live(), # type: ignore
+            )
+            .order_by('?')[:2]
+        )
 
     # Category filtering
     category_id = request.GET.get("category")
