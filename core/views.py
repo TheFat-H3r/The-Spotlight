@@ -523,7 +523,7 @@ def store_list(request):
     random_offers_ads = (
         AdPlacement.objects.select_related('advertisement', 'advertisement__store')
             .filter(
-                zone=AdPlacement.Zone.SPECIAL_1,
+                zone=AdPlacement.Zone.RANDOM_POOL,
                 is_active=True,
                 advertisement__in=Advertisement.objects.live(), # type: ignore
             )
