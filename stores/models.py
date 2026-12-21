@@ -192,8 +192,130 @@ class Store(models.Model):
             self.store_type = self.business_type.store_type
         super().save(*args, **kwargs)
 
+class PromotionMixin(models.Model):
+    """
+    Shared promotion logic for Products and Services.
+    An item can be a Flash Sale, a One-Time Deal, or Normal (both False).
+    """
 
-class Service(models.Model):
+    class DealType(models.TextChoices):
+        NORMAL = "normal", "Normal"
+        FLASH_SALE = "flash_sale", "Flash Sale"
+        ONE_TIME_DEAL = "one_time_deal", "One-Time Deal"
+
+    # Flash Sale fields
+    is_flash_sale = models.BooleanField(
+        default=False,
+        help_text="Enable to feature this item in the Flash Sale section.",
+    )
+    flash_sale_end = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text="Date and time when the flash sale expires.",
+    )
+
+    # One-Time Deal fields
+    is_one_time_deal = models.BooleanField(
+        default=False,
+        help_text="Enable to mark this item as a One-Time Deal (exclusive/limited).",
+    )
+    one_time_deal_end = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text="Optional expiration date and time for the one-time deal.",
+    )
+    one_time_deal_label = models.CharField(
+        max_length=100,
+        blank=True,
+        default="",
+        help_text="Optional badge text (e.g., 'Only 1 Available', 'Exclusive Offer').",
+    )
+
+    class Meta:
+        abstract = True
+        constraints = [
+            models.CheckConstraint(
+                condition=~(Q(is_flash_sale=True) & Q(is_one_time_deal=True)),
+                name="%(class)s_not_both_flash_and_one_time",
+            )
+        ]
+
+    @property
+    def active_price_field(self):
+        """Override in subclasses to return the actual price value (price or starting_price)."""
+        raise NotImplementedError("Subclasses must implement active_price_field.")
+
+    @property
+    def is_flash_sale_active(self) -> bool:
+        if not self.is_flash_sale or not getattr(self, "is_available", True):
+            return False
+        if self.flash_sale_end and self.flash_sale_end <= timezone.now():
+            return False
+        return True
+
+    @property
+    def is_one_time_deal_active(self) -> bool:
+        if not self.is_one_time_deal or not getattr(self, "is_available", True):
+            return False
+        if self.one_time_deal_end and self.one_time_deal_end <= timezone.now():
+            return False
+        return True
+
+    @property
+    def deal_type(self) -> str:
+        """Returns the current active deal type string."""
+        if self.is_flash_sale_active:
+            return self.DealType.FLASH_SALE
+        if self.is_one_time_deal_active:
+            return self.DealType.ONE_TIME_DEAL
+        return self.DealType.NORMAL
+
+    def clean(self):
+        super().clean()
+        errors = {}
+
+        # 1. Mutual exclusivity check
+        if self.is_flash_sale and self.is_one_time_deal:
+            msg = "An item cannot be both a Flash Sale and a One-Time Deal at the same time."
+            errors["is_flash_sale"] = msg
+            errors["is_one_time_deal"] = msg
+
+        # 2. Flash Sale validation
+        if self.is_flash_sale:
+            if not self.flash_sale_end:
+                errors["flash_sale_end"] = "Please set an end date and time for the flash sale."
+            elif self.flash_sale_end <= timezone.now():
+                errors["flash_sale_end"] = "Flash sale end date must be in the future."
+
+        # 3. One-Time Deal validation
+        if self.is_one_time_deal and self.one_time_deal_end:
+            if self.one_time_deal_end <= timezone.now():
+                errors["one_time_deal_end"] = "One-time deal end date must be in the future."
+
+        # 4. Price cut validation (applies to either promo type)
+        if self.is_flash_sale or self.is_one_time_deal:
+            price_cut = getattr(self, "price_cut", None)
+            base_price = self.active_price_field
+            if price_cut is not None and price_cut > 0 and price_cut <= base_price:
+                errors["price_cut"] = (
+                    "Original price (price_cut) must be greater than the sale/starting price."
+                )
+
+        if errors:
+            raise ValidationError(errors)
+
+    def _clean_promo_fields(self):
+        """
+        Clears irrelevant fields before saving so stale dates/labels don't linger
+        when switching deal types or reverting to Normal.
+        """
+        if not self.is_flash_sale:
+            self.flash_sale_end = None
+        if not self.is_one_time_deal:
+            self.one_time_deal_end = None
+            self.one_time_deal_label = ""
+
+class Service(PromotionMixin):
     if TYPE_CHECKING:
         category_id: int | None
         store_id: int
@@ -227,15 +349,6 @@ class Service(models.Model):
         null=True,
         help_text="Original higher price shown with strikethrough during discounts/flash sales.",
     )
-    is_flash_sale = models.BooleanField(
-        default=False,
-        help_text="Enable to feature this service in the Flash Sale section.",
-    )
-    flash_sale_end = models.DateTimeField(
-        null=True,
-        blank=True,
-        help_text="Date and time when the flash sale expires.",
-    )
     image = models.ImageField(upload_to="services/images/", blank=True, null=True)
     is_available = models.BooleanField(default=True)
     is_featured = models.BooleanField(default=False)
@@ -243,36 +356,11 @@ class Service(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     @property
-    def is_flash_sale_active(self) -> bool:
-        if not self.is_flash_sale or not self.is_available:
-            return False
-        if self.flash_sale_end and self.flash_sale_end <= timezone.now():
-            return False
-        return True
-
-    def clean(self):
-        super().clean()
-        if self.is_flash_sale:
-            if not self.flash_sale_end:
-                raise ValidationError(
-                    {"flash_sale_end": "Please set an end date and time for the flash sale."}
-                )
-            if self.flash_sale_end <= timezone.now():
-                raise ValidationError(
-                    {"flash_sale_end": "Flash sale end date must be in the future."}
-                )
-            if (
-                self.price_cut is not None
-                and self.price_cut > 0
-                and self.price_cut <= self.starting_price
-            ):
-                raise ValidationError(
-                    {
-                        "price_cut": "Original price (price_cut) must be greater than the starting price."
-                    }
-                )
+    def active_price_field(self):
+        return self.starting_price
 
     def save(self, *args, **kwargs):
+        self._clean_promo_fields()
         if not self.slug:
             base_slug = slugify(self.name) or "service"
             slug = base_slug
@@ -281,13 +369,14 @@ class Service(models.Model):
                 slug = f"{base_slug}-{counter}"
                 counter += 1
             self.slug = slug
+        self.full_clean()
         super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.name} - {self.store.name}"
 
 
-class Product(models.Model):
+class Product(PromotionMixin):
     if TYPE_CHECKING:
         category_id: int | None
         store_id: int
@@ -299,7 +388,7 @@ class Product(models.Model):
     slug = models.SlugField(
         max_length=255,
         unique=True,
-        blank=False,
+        blank=True,  # Changed from False so auto-generation works in forms/admin
         help_text="Auto-generated from the name if left blank.",
     )
     description = models.TextField(blank=True, default="")
@@ -326,17 +415,6 @@ class Product(models.Model):
     is_available = models.BooleanField(default=True)
     is_featured = models.BooleanField(default=False)
 
-    # Flash Sale fields
-    is_flash_sale = models.BooleanField(
-        default=False,
-        help_text="Enable to feature this product in the Flash Sale section.",
-    )
-    flash_sale_end = models.DateTimeField(
-        null=True,
-        blank=True,
-        help_text="Date and time when the flash sale expires.",
-    )
-
     # Denormalised reputation (updated by Review.refresh_aggregates)
     rating_average = models.DecimalField(max_digits=3, decimal_places=2, default=ZERO)
     rating_count = models.PositiveIntegerField(default=0)
@@ -345,30 +423,11 @@ class Product(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     @property
-    def is_flash_sale_active(self) -> bool:
-        if not self.is_flash_sale or not self.is_available:
-            return False
-        if self.flash_sale_end and self.flash_sale_end <= timezone.now():
-            return False
-        return True
-
-    def clean(self):
-        super().clean()
-        if self.is_flash_sale:
-            if not self.flash_sale_end:
-                raise ValidationError(
-                    {"flash_sale_end": "Please set an end date and time for the flash sale."}
-                )
-            if self.flash_sale_end <= timezone.now():
-                raise ValidationError(
-                    {"flash_sale_end": "Flash sale end date must be in the future."}
-                )
-            if self.price_cut is not None and self.price_cut > 0 and self.price_cut <= self.price:
-                raise ValidationError(
-                    {"price_cut": "Original price (price_cut) must be greater than the sale price."}
-                )
+    def active_price_field(self):
+        return self.price
 
     def save(self, *args, **kwargs):
+        self._clean_promo_fields()
         if not self.slug:
             base_slug = slugify(self.name) or "product"
             slug = base_slug
@@ -377,11 +436,11 @@ class Product(models.Model):
                 slug = f"{base_slug}-{counter}"
                 counter += 1
             self.slug = slug
+        self.full_clean()
         super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.name} ({self.store.name})"
-
 
 def _to_decimal(value):
     """Averages come back as float or Decimal depending on the DB."""
