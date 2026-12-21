@@ -1,0 +1,203 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}One Time Deals | The Spotlight{% endblock %}
+
+{% block content %}
+    <!--------------- one-time-deals-section --------------->
+    <section class="product product-sidebar flash footer-padding">
+        <div class="container">
+            <div class="product-sidebar-section">
+                <div class="row g-5">
+
+                    <!-- Page Header Banner -->
+                    <div class="col-lg-12">
+                        <div class="text-center py-4" data-aos="fade-up">
+                            <span class="badge bg-dark text-white text-uppercase px-3 py-2 mb-3">
+                                Limited Availability
+                            </span>
+                            <h1 class="display-5 fw-bold mb-2">Exclusive Drops</h1>
+                            <p class="text-muted fs-5 mb-0">
+                                Once-off offers from local stores — grab them while they're here.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic One Time Deals -->
+                    {% for item in deals %}
+                        <div class="col-lg-3 col-sm-6">
+                            <div class="product-wrapper spotlight-card h-100 d-flex flex-column justify-content-between"
+                                 data-aos="fade-up">
+
+                                <div>
+                                    <!-- Full-bleed image wrapper with hover zoom -->
+                                    <div class="product-img spotlight-card__media overflow-hidden">
+                                        {% if item.listing_kind == 'service' %}
+                                            <a href="{% url 'core:service_detail' item.store.slug item.slug %}" class="d-block w-100 h-100">
+                                        {% else %}
+                                            <a href="{% url 'core:product_detail' item.slug %}" class="d-block w-100 h-100">
+                                        {% endif %}
+                                            {% if item.image %}
+                                                <img src="{{ item.image.url }}"
+                                                     alt="{{ item.name }}"
+                                                     class="spotlight-card__img w-100 h-100 object-fit-cover">
+                                            {% else %}
+                                                <img src="{% static 'img/default-product.jpg' %}"
+                                                     alt="{{ item.name }}"
+                                                     class="spotlight-card__img w-100 h-100 object-fit-cover">
+                                            {% endif %}
+                                        </a>
+                                    </div>
+
+                                    <div class="product-info">
+                                        <div class="product-meta d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                                            <span class="badge bg-dark text-white text-uppercase text-truncate product-badge"
+                                                  title="{{ item.store.get_country_display|default:'Mauritius' }}">
+                                                {{ item.store.get_country_display|default:"Mauritius" }}
+                                            </span>
+
+                                            <div class="ratings d-inline-flex align-items-center gap-1 flex-shrink-0">
+                                                {% if item.rating_average %}
+                                                    {% with rounded_rating=item.rating_average|floatformat:0|add:0 %}
+                                                        {% for i in "12345" %}
+                                                            {% if forloop.counter <= rounded_rating %}
+                                                                <i class="fa-solid fa-star"></i>
+                                                            {% else %}
+                                                                <i class="fa-regular fa-star"></i>
+                                                            {% endif %}
+                                                        {% endfor %}
+                                                    {% endwith %}
+                                                {% else %}
+                                                    <span class="text-muted"><i class="fa-regular fa-star"></i> 0</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+
+                                        <div class="product-description">
+                                            {% if item.listing_kind == 'service' %}
+                                                <a href="{% url 'core:service_detail' item.store.slug item.slug %}"
+                                                   class="product-details spotlight-card__title fs-4 d-block text-break lh-sm"
+                                                   title="{{ item.name }}">
+                                                    {{ item.name|truncatechars:30 }}
+                                                </a>
+                                            {% else %}
+                                                <a href="{% url 'core:product_detail' item.slug %}"
+                                                   class="product-details spotlight-card__title fs-4 d-block text-break lh-sm"
+                                                   title="{{ item.name }}">
+                                                    {{ item.name|truncatechars:30 }}
+                                                </a>
+                                            {% endif %}
+
+                                            <div class="price d-flex flex-wrap align-items-baseline gap-2 mt-2">
+                                                {% if item.listing_kind == 'service' %}
+                                                    {% if item.price_cut and item.price_cut > item.starting_price %}
+                                                        <span class="price-cut">
+                                                            MUR {{ item.price_cut }}
+                                                        </span>
+                                                    {% endif %}
+                                                    <span class="new-price">
+                                                        MUR {{ item.starting_price }}
+                                                    </span>
+                                                {% else %}
+                                                    {% if item.price_cut and item.price_cut > item.price %}
+                                                        <span class="price-cut">
+                                                            MUR {{ item.price_cut }}
+                                                        </span>
+                                                    {% endif %}
+                                                    <span class="new-price">
+                                                        MUR {{ item.price }}
+                                                    </span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="product-cart-btn mt-3">
+                                    {% if item.listing_kind == 'service' %}
+                                        <a href="{% url 'transactions:book_service' item.slug %}" class="product-btn w-100 text-center">
+                                            Book Service
+                                        </a>
+                                    {% else %}
+                                        <a href="{% url 'transactions:add_to_cart' item.id %}" class="product-btn w-100 text-center">
+                                            Add To Cart
+                                        </a>
+                                    {% endif %}
+                                </div>
+
+                            </div>
+                        </div>
+
+                        {% if forloop.counter|divisibleby:8 and not forloop.last %}
+                            <!-- Two-Column Ad Banner (every 2 rows / 8 items) -->
+                            <div class="col-12">
+                                <div class="product discount-two" data-aos="fade-right" data-aos-duration="600">
+                                    <div class="discount-section discount-section-two">
+                                        <div class="row g-5">
+                                            <div class="col-lg-6">
+                                                <div class="section-content" style="background: url(assets/images/homepage-three/discount-img-1.webp) no-repeat center / cover;">
+                                                    <p class="subtitle">One Time Deal</p>
+                                                    <h3 class="wrapper-title">Get <span class="inner-text">65% Offer</span> <br> & Make New <br> Fusion.</h3>
+                                                    <a href="#" class="shop-btn">
+                                                        Shop Now
+                                                        <span>
+                                                            <svg width="25" height="12" viewBox="0 0 25 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                                <path
+                                                                    d="M23.9184 5.44799L19.5004 1.08699C19.0024 0.594988 18.1504 0.943988 18.1504 1.63899V4.99999H1.15039C0.597391 4.99999 0.150391 5.44799 0.150391 5.99999C0.150391 6.55199 0.597391 6.99999 1.15039 6.99999H18.1504V10.361C18.1504 11.056 19.0024 11.405 19.5004 10.913L23.9184 6.55199C24.2274 6.24699 24.2274 5.75299 23.9184 5.44799Z"
+                                                                    fill="#F8FAFC"
+                                                                />
+                                                            </svg>
+                                                        </span>
+                                                    </a>
+                                                </div>
+                                            </div>
+                                            <div class="col-lg-6">
+                                                <div class="section-content" style="background: url(assets/images/homepage-three/discount-img-2.webp) no-repeat center / cover;">
+                                                    <p class="subtitle">Limited Offer</p>
+                                                    <h3 class="wrapper-title">Get <span class="inner-text">65% Offer</span> <br> & Make New <br> Fusion.</h3>
+                                                    <a href="#" class="shop-btn">
+                                                        Shop Now
+                                                        <span>
+                                                            <svg width="25" height="12" viewBox="0 0 25 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                                <path
+                                                                    d="M23.9184 5.44799L19.5004 1.08699C19.0024 0.594988 18.1504 0.943988 18.1504 1.63899V4.99999H1.15039C0.597391 4.99999 0.150391 5.44799 0.150391 5.99999C0.150391 6.55199 0.597391 6.99999 1.15039 6.99999H18.1504V10.361C18.1504 11.056 19.0024 11.405 19.5004 10.913L23.9184 6.55199C24.2274 6.24699 24.2274 5.75299 23.9184 5.44799Z"
+                                                                    fill="#F8FAFC"
+                                                                />
+                                                            </svg>
+                                                        </span>
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    {% empty %}
+                        <div class="col-12">
+                            <p class="text-center text-muted py-5">
+                                No active one time deals right now. Check back soon!
+                            </p>
+                        </div>
+                    {% endfor %}
+
+                    <!-- Bottom Pagination -->
+                    {% if page_obj.has_other_pages %}
+                        <div class="col-12">
+                            <div class="product-pagination">
+                                {% if page_obj.has_previous %}
+                                    <a href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                                {% endif %}
+                                {% if page_obj.has_next %}
+                                    <a href="?page={{ page_obj.next_page_number }}">Next</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                </div>
+            </div>
+        </div>
+    </section>
+    <!--------------- one-time-deals-end --------------->
+{% endblock %}
