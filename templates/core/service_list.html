@@ -107,6 +107,75 @@
             top: 68px;
         }
     }
+
+    .discount-section-two .ad-card {
+        min-height: 280px;
+        height: 100%;
+        padding: 2rem;
+        border-radius: 12px;
+        background-color: #1e293b; /* Fallback while image loads */
+        background-position: center !important;
+        background-size: cover !important;
+        background-repeat: no-repeat !important;
+        }
+
+        /* Dark gradient scrim so text stays legible regardless of image brightness */
+        .discount-section-two .ad-card-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+            90deg,
+            rgba(15, 23, 42, 0.82) 0%,
+            rgba(15, 23, 42, 0.45) 60%,
+            rgba(15, 23, 42, 0.15) 100%
+        );
+        z-index: 1;
+        }
+
+        .discount-section-two .ad-card-body,
+        .discount-section-two .ad-card-footer {
+        z-index: 2;
+        max-width: 75%;
+        }
+
+        /* Clamp title & description to prevent tall cards from breaking the row */
+        .discount-section-two .ad-title {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: #f8fafc;
+        }
+
+        .discount-section-two .ad-description {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: #e2e8f0;
+        font-size: 0.95rem;
+        }
+
+        .discount-section-two .ad-subtitle {
+        color: #cbd5e1;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        letter-spacing: 0.05em;
+        }
+
+        @media (max-width: 767.98px) {
+        .discount-section-two .ad-card {
+            min-height: 220px;
+            padding: 1.5rem;
+        }
+
+        .discount-section-two .ad-card-body,
+        .discount-section-two .ad-card-footer {
+            max-width: 100%;
+        }
+        }
 </style>
 
 <!--------------- services-sidebar-section --------------->
