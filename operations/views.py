@@ -549,25 +549,8 @@ def store_form(request, pk=None):
         business_type_id = request.POST.get("business_type")
         owner_id = request.POST.get("owner") or (store.owner_id if store else None)
 
-        country = request.POST.get("country", Store.Country.RWANDA).strip()
-        if country not in Store.Country.values:
-            country = Store.Country.RWANDA
-
-        if country == Store.Country.MAURITIUS:
-            region = ""
-            city = ""
-            pickup_location = request.POST.get("campus_location", "").strip()
-        else:
-            region = request.POST.get("region", "").strip()
-            city = request.POST.get("city", "").strip()
-            pickup_location = request.POST.get("rwanda_address", "").strip()
-
         if not (name and business_type_id and owner_id):
             messages.error(request, "Store name, owner, and business type are required.")
-        elif country == Store.Country.RWANDA and not (region and city and pickup_location):
-            messages.error(request, "Province, city/district, and full address are required for stores in Rwanda.")
-        elif country == Store.Country.MAURITIUS and not pickup_location:
-            messages.error(request, "Campus location is required for stores in Mauritius.")
         else:
             if store is None:
                 store = Store(owner_id=owner_id)
@@ -578,13 +561,10 @@ def store_form(request, pk=None):
             store.tagline = request.POST.get("tagline", "").strip()
             store.description = request.POST.get("description", "").strip()
             store.business_type_id = business_type_id
-            store.country = country
-            store.region = region
-            store.city = city
-            store.pickup_location = pickup_location
             store.contact_phone = request.POST.get("contact_phone", "").strip()
             store.contact_email = request.POST.get("contact_email", "").strip()
             store.whatsapp = request.POST.get("whatsapp", "").strip()
+            store.pickup_location = request.POST.get("pickup_location", "").strip()
             store.status = request.POST.get("status", Store.Status.ACTIVE)
             store.offers_delivery = request.POST.get("offers_delivery") == "on"
             store.is_accepting_orders = request.POST.get("is_accepting_orders") == "on"
@@ -595,16 +575,11 @@ def store_form(request, pk=None):
             if request.FILES.get("banner"):
                 store.banner = request.FILES["banner"]
 
-            try:
-                store.full_clean()
-                store.save()
-                store.categories.set(request.POST.getlist("categories"))
-                messages.success(request, f"Store '{store.name}' saved.")
-                return redirect("operations:stores")
-            except ValidationError as exc:
-                for field_errors in exc.message_dict.values():
-                    for err in field_errors:
-                        messages.error(request, err)
+            store.save()
+            store.categories.set(request.POST.getlist("categories"))
+
+            messages.success(request, f"Store '{store.name}' saved.")
+            return redirect("operations:stores")
 
     return render(
         request,
@@ -616,7 +591,6 @@ def store_form(request, pk=None):
             "categories": categories,
             "selected_category_ids": set(store.categories.values_list("id", flat=True)) if store else set(),
             "statuses": Store.Status.choices,
-            "countries": Store.Country.choices,
         },
     )
 
@@ -773,9 +747,90 @@ def catalog_management(request):
     )
 
 
+def _parse_datetime_local(raw_value: str):
+    """Parse an HTML5 datetime-local string into a timezone-aware datetime."""
+    if not raw_value:
+        return None
+    try:
+        dt = datetime.strptime(raw_value, "%Y-%m-%dT%H:%M")
+        return timezone.make_aware(dt, timezone.get_current_timezone())
+    except ValueError:
+        return None
+
+
+def _apply_promotion_from_post(request, instance, base_price):
+    """
+    Reads `deal_type` ('normal' | 'flash_sale' | 'one_time_deal') and promo fields
+    from request.POST, validates them, and assigns them to the model instance.
+    Returns an error message string if invalid, otherwise None.
+    """
+    deal_type = request.POST.get("deal_type", "normal").strip()
+    raw_price_cut = request.POST.get("price_cut", "").strip()
+    raw_flash_end = request.POST.get("flash_sale_end", "").strip()
+    raw_onetime_end = request.POST.get("one_time_deal_end", "").strip()
+    onetime_label = request.POST.get("one_time_deal_label", "").strip()
+
+    now = timezone.now()
+
+    if deal_type == "normal":
+        instance.is_flash_sale = False
+        instance.flash_sale_end = None
+        instance.is_one_time_deal = False
+        instance.one_time_deal_end = None
+        instance.one_time_deal_label = ""
+        instance.price_cut = Decimal("0.00")
+        return None
+
+    # Parse optional price_cut for either promo type
+    price_cut = Decimal("0.00")
+    if raw_price_cut:
+        try:
+            price_cut = Decimal(raw_price_cut)
+        except InvalidOperation:
+            return "Please enter a valid original price (price cut)."
+        if price_cut > 0 and price_cut <= base_price:
+            return "Original price (price cut) must be greater than the sale/starting price."
+
+    if deal_type == "flash_sale":
+        flash_end = _parse_datetime_local(raw_flash_end)
+        if not flash_end:
+            return "Please set a valid end date and time for the flash sale."
+        if flash_end <= now:
+            return "Flash sale end date must be in the future."
+
+        instance.is_flash_sale = True
+        instance.flash_sale_end = flash_end
+        instance.is_one_time_deal = False
+        instance.one_time_deal_end = None
+        instance.one_time_deal_label = ""
+        instance.price_cut = price_cut
+        return None
+
+    if deal_type == "one_time_deal":
+        onetime_end = _parse_datetime_local(raw_onetime_end) if raw_onetime_end else None
+        if raw_onetime_end and not onetime_end:
+            return "Please enter a valid end date and time for the one-time deal."
+        if onetime_end and onetime_end <= now:
+            return "One-time deal end date must be in the future."
+
+        instance.is_flash_sale = False
+        instance.flash_sale_end = None
+        instance.is_one_time_deal = True
+        instance.one_time_deal_end = onetime_end
+        instance.one_time_deal_label = onetime_label
+        instance.price_cut = price_cut
+        return None
+
+    return "Invalid promotion type selected."
+
+
 @staff_member_required
 def product_form(request, pk=None):
-    product = get_object_or_404(Product.objects.select_related("store", "category"), pk=pk) if pk else None
+    product = (
+        get_object_or_404(Product.objects.select_related("store", "category"), pk=pk)
+        if pk
+        else None
+    )
     stores = Store.objects.filter(
         store_type__in=(Store.StoreType.PRODUCTS, Store.StoreType.BOTH)
     ).order_by("name")
@@ -818,12 +873,23 @@ def product_form(request, pk=None):
                 product.is_available = is_available
                 product.is_featured = is_featured
 
+                promo_error = _apply_promotion_from_post(request, product, price)
+                if promo_error:
+                    messages.error(request, promo_error)
+                    return render(
+                        request,
+                        "operations/product_form.html",
+                        {"product": product, "stores": stores, "categories": categories},
+                    )
+
                 if request.FILES.get("image"):
                     product.image = request.FILES["image"]
 
                 product.save()
                 messages.success(request, f"Product '{product.name}' saved.")
                 return redirect("operations:catalog")
+            except ValidationError as e:
+                messages.error(request, "; ".join(e.messages))
             except IntegrityError:
                 messages.error(request, "A product with this slug already exists.")
 
@@ -840,7 +906,11 @@ def product_form(request, pk=None):
 
 @staff_member_required
 def service_form(request, pk=None):
-    service = get_object_or_404(Service.objects.select_related("store", "category"), pk=pk) if pk else None
+    service = (
+        get_object_or_404(Service.objects.select_related("store", "category"), pk=pk)
+        if pk
+        else None
+    )
     stores = Store.objects.filter(
         store_type__in=(Store.StoreType.SERVICES, Store.StoreType.BOTH)
     ).order_by("name")
@@ -879,12 +949,23 @@ def service_form(request, pk=None):
                 service.is_available = is_available
                 service.is_featured = is_featured
 
+                promo_error = _apply_promotion_from_post(request, service, starting_price)
+                if promo_error:
+                    messages.error(request, promo_error)
+                    return render(
+                        request,
+                        "operations/service_form.html",
+                        {"service": service, "stores": stores, "categories": categories},
+                    )
+
                 if request.FILES.get("image"):
                     service.image = request.FILES["image"]
 
                 service.save()
                 messages.success(request, f"Service '{service.name}' saved.")
                 return redirect("operations:catalog")
+            except ValidationError as e:
+                messages.error(request, "; ".join(e.messages))
             except IntegrityError:
                 messages.error(request, "A service with this slug already exists.")
 
@@ -960,6 +1041,7 @@ def users_management(request):
 
 
 @staff_member_required
+@staff_member_required
 def user_form(request, pk=None):
     target = get_object_or_404(User, pk=pk) if pk else None
 
@@ -967,107 +1049,59 @@ def user_form(request, pk=None):
         email = request.POST.get("email", "").strip().lower()
         full_name = request.POST.get("full_name", "").strip()
         phone = request.POST.get("phone", "").strip()
-        role = request.POST.get("role", User.Role.CUSTOMER)
-        country = request.POST.get("country", User.Country.MAURITIUS).strip()
-        user_category = request.POST.get("user_category", User.UserCategory.ALCHE_MU).strip()
-        password = request.POST.get("password", "")
-
-        # Academic fields (ALCHE_MU & ALU_RW)
         student_id = request.POST.get("student_id", "").strip()
+        role = request.POST.get("role", User.Role.CUSTOMER)
         course = request.POST.get("course", "").strip()
         cohort = request.POST.get("cohort", "").strip().upper()
-
-        # Location fields
         residence = request.POST.get("residence", "").strip()
         room_number = request.POST.get("room_number", "").strip().upper()
-        street_address = request.POST.get("street_address", "").strip()
-        city = request.POST.get("city", "").strip()
-        postal_code = request.POST.get("postal_code", "").strip()
+        password = request.POST.get("password", "")
 
         is_active = request.POST.get("is_active") == "on"
         is_staff = request.POST.get("is_staff") == "on"
         is_email_verified = request.POST.get("is_email_verified") == "on"
 
-        is_new = target is None
-        instance = User(email=email) if is_new else target
-        instance.email = email
-        instance.full_name = full_name
-        instance.phone = phone
-        instance.role = role
-        instance.country = country
-        instance.user_category = user_category
-        instance.is_active = is_active
-        instance.is_staff = True if role == User.Role.ADMIN else is_staff
-        instance.is_email_verified = is_email_verified
-
-        # Normalize academic & location attributes based on selected user_category
-        if user_category == User.UserCategory.ALCHE_MU:
-            instance.student_id = student_id
-            instance.course = course
-            instance.cohort = cohort
-            instance.residence = residence
-            instance.room_number = room_number
-            instance.street_address = ""
-            instance.city = ""
-            instance.postal_code = ""
-        elif user_category == User.UserCategory.ALU_RW:
-            instance.student_id = student_id
-            instance.course = course
-            instance.cohort = cohort
-            instance.residence = ""
-            instance.room_number = ""
-            instance.street_address = street_address
-            instance.city = ""
-            instance.postal_code = ""
-        elif user_category == User.UserCategory.OUTSIDER_MU:
-            instance.student_id = ""
-            instance.course = ""
-            instance.cohort = ""
-            instance.residence = ""
-            instance.room_number = ""
-            instance.street_address = street_address
-            instance.city = city
-            instance.postal_code = postal_code
-        else:  # OUTSIDER_RW
-            instance.student_id = ""
-            instance.course = ""
-            instance.cohort = ""
-            instance.residence = ""
-            instance.room_number = ""
-            instance.street_address = street_address
-            instance.city = city
-            instance.postal_code = ""
-
-        if request.FILES.get("avatar"):
-            instance.avatar = request.FILES["avatar"]
-
         if not (email and full_name):
             messages.error(request, "Email and full name are required.")
-            target = instance
-        elif is_new and not password:
+        elif target is None and not password:
             messages.error(request, "A password is required when creating a new user.")
-            target = instance
-        elif not is_new and instance.pk == request.user.pk and (not is_active or role != User.Role.ADMIN):
+        elif target and target.pk == request.user.pk and (not is_active or role != User.Role.ADMIN):
             messages.error(request, "You cannot deactivate your own account or demote your own Admin role.")
-            target = instance
         else:
+            is_new = target is None
+            if is_new:
+                target = User(email=email)
+            else:
+                target.email = email
+
+            target.full_name = full_name
+            target.phone = phone
+            target.student_id = student_id
+            target.role = role
+            target.course = course
+            target.cohort = cohort
+            target.residence = residence
+            target.room_number = room_number
+            target.is_active = is_active
+            target.is_staff = True if role == User.Role.ADMIN else is_staff
+            target.is_email_verified = is_email_verified
+
             if password:
-                instance.set_password(password)
+                target.set_password(password)
+
+            if request.FILES.get("avatar"):
+                target.avatar = request.FILES["avatar"]
 
             try:
-                instance.full_clean(exclude=["password"] if not password else None)
-                instance.save()
-                action_label = "created" if is_new else "updated"
-                messages.success(request, f"User '{instance.full_name}' {action_label} successfully.")
+                target.full_clean(exclude=["password"] if not password else None)
+                target.save()
+                messages.success(request, f"User '{target.full_name}' saved.")
                 return redirect("operations:users")
             except ValidationError as exc:
-                target = instance
                 for field, errs in exc.message_dict.items():
-                    label = "General" if field == "__all__" else field.replace("_", " ").title()
                     for err in errs:
-                        messages.error(request, f"{label}: {err}")
+                        messages.error(request, f"{field.replace('_', ' ').title()}: {err}")
             except IntegrityError:
-                target = instance
                 messages.error(request, "A user with this email already exists.")
 
     return render(
@@ -1076,8 +1110,6 @@ def user_form(request, pk=None):
         {
             "target_user": target,
             "roles": User.Role.choices,
-            "countries": User.Country.choices,
-            "categories": User.UserCategory.choices,
             "courses": User.Course.choices,
             "residences": User.Residence.choices,
         },

@@ -124,15 +124,20 @@
                                        data-title="{{ item.name }}"
                                        data-store="{{ item.store.name }}"
                                        data-category="{% if item.category %}{{ item.category.name }}{% else %}Uncategorized{% endif %}"
-                                       data-price="MUR {{ item.price }}"
+                                       data-price="MUR {{ item.price }}{% if item.price_cut and item.price_cut > item.price %} (was MUR {{ item.price_cut }}){% endif %}"
                                        data-extra="{{ item.stock }} in stock · {{ item.rating_average }} ★ ({{ item.rating_count }} reviews)"
-                                       data-status="{% if item.is_available %}Available{% else %}Unavailable{% endif %}{% if item.is_featured %} · Featured{% endif %}"
+                                       data-status="{% if item.is_available %}Available{% else %}Unavailable{% endif %}{% if item.is_featured %} · Featured{% endif %}{% if item.is_flash_sale_active %} · Flash Sale{% elif item.is_one_time_deal_active %} · {{ item.one_time_deal_label|default:'One-Time Deal' }}{% endif %}"
                                        data-image="{% if item.image %}{{ item.image.url }}{% endif %}"
                                        data-body="{{ item.description|default:'No description provided.' }}">
                                         {{ item.name }}
                                     </a>
                                     {% if item.is_featured %}
                                         <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis ms-1">Featured</span>
+                                    {% endif %}
+                                    {% if item.is_flash_sale_active %}
+                                        <span class="badge rounded-pill bg-danger-subtle text-danger-emphasis ms-1">Flash Sale</span>
+                                    {% elif item.is_one_time_deal_active %}
+                                        <span class="badge rounded-pill bg-info-subtle text-info-emphasis ms-1">{{ item.one_time_deal_label|default:"One-Time Deal" }}</span>
                                     {% endif %}
                                 </td>
                                 <td>{{ item.store.name }}</td>
@@ -143,7 +148,12 @@
                                         <span class="text-secondary">—</span>
                                     {% endif %}
                                 </td>
-                                <td class="text-nowrap" data-order="{{ item.price }}">MUR {{ item.price }}</td>
+                                <td class="text-nowrap" data-order="{{ item.price }}">
+                                    <div>MUR {{ item.price }}</div>
+                                    {% if item.price_cut and item.price_cut > item.price %}
+                                        <div class="small text-secondary text-decoration-line-through">MUR {{ item.price_cut }}</div>
+                                    {% endif %}
+                                </td>
                                 <td data-order="{{ item.stock }}">
                                     {% if item.stock == 0 %}
                                         <span class="badge rounded-pill bg-danger-subtle text-danger-emphasis">0 left</span>
@@ -171,9 +181,9 @@
                                                 data-title="{{ item.name }}"
                                                 data-store="{{ item.store.name }}"
                                                 data-category="{% if item.category %}{{ item.category.name }}{% else %}Uncategorized{% endif %}"
-                                                data-price="MUR {{ item.price }}"
+                                                data-price="MUR {{ item.price }}{% if item.price_cut and item.price_cut > item.price %} (was MUR {{ item.price_cut }}){% endif %}"
                                                 data-extra="{{ item.stock }} in stock · {{ item.rating_average }} ★ ({{ item.rating_count }} reviews)"
-                                                data-status="{% if item.is_available %}Available{% else %}Unavailable{% endif %}{% if item.is_featured %} · Featured{% endif %}"
+                                                data-status="{% if item.is_available %}Available{% else %}Unavailable{% endif %}{% if item.is_featured %} · Featured{% endif %}{% if item.is_flash_sale_active %} · Flash Sale{% elif item.is_one_time_deal_active %} · {{ item.one_time_deal_label|default:'One-Time Deal' }}{% endif %}"
                                                 data-image="{% if item.image %}{{ item.image.url }}{% endif %}"
                                                 data-body="{{ item.description|default:'No description provided.' }}">
                                             View
@@ -238,15 +248,20 @@
                                        data-title="{{ item.name }}"
                                        data-store="{{ item.store.name }}"
                                        data-category="{% if item.category %}{{ item.category.name }}{% else %}Uncategorized{% endif %}"
-                                       data-price="From MUR {{ item.starting_price }}"
+                                       data-price="From MUR {{ item.starting_price }}{% if item.price_cut and item.price_cut > item.starting_price %} (was MUR {{ item.price_cut }}){% endif %}"
                                        data-extra="Bookable service"
-                                       data-status="{% if item.is_available %}Available{% else %}Unavailable{% endif %}{% if item.is_featured %} · Featured{% endif %}"
+                                       data-status="{% if item.is_available %}Available{% else %}Unavailable{% endif %}{% if item.is_featured %} · Featured{% endif %}{% if item.is_flash_sale_active %} · Flash Sale{% elif item.is_one_time_deal_active %} · {{ item.one_time_deal_label|default:'One-Time Deal' }}{% endif %}"
                                        data-image="{% if item.image %}{{ item.image.url }}{% endif %}"
                                        data-body="{{ item.description|default:'No description provided.' }}">
                                         {{ item.name }}
                                     </a>
                                     {% if item.is_featured %}
                                         <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis ms-1">Featured</span>
+                                    {% endif %}
+                                    {% if item.is_flash_sale_active %}
+                                        <span class="badge rounded-pill bg-danger-subtle text-danger-emphasis ms-1">Flash Sale</span>
+                                    {% elif item.is_one_time_deal_active %}
+                                        <span class="badge rounded-pill bg-info-subtle text-info-emphasis ms-1">{{ item.one_time_deal_label|default:"One-Time Deal" }}</span>
                                     {% endif %}
                                 </td>
                                 <td>{{ item.store.name }}</td>
@@ -257,7 +272,12 @@
                                         <span class="text-secondary">—</span>
                                     {% endif %}
                                 </td>
-                                <td class="text-nowrap" data-order="{{ item.starting_price }}">MUR {{ item.starting_price }}</td>
+                                <td class="text-nowrap" data-order="{{ item.starting_price }}">
+                                    <div>MUR {{ item.starting_price }}</div>
+                                    {% if item.price_cut and item.price_cut > item.starting_price %}
+                                        <div class="small text-secondary text-decoration-line-through">MUR {{ item.price_cut }}</div>
+                                    {% endif %}
+                                </td>
                                 <td>
                                     {% if item.is_available %}
                                         <span class="badge rounded-pill bg-success-subtle text-success-emphasis">Available</span>
@@ -280,9 +300,9 @@
                                                 data-title="{{ item.name }}"
                                                 data-store="{{ item.store.name }}"
                                                 data-category="{% if item.category %}{{ item.category.name }}{% else %}Uncategorized{% endif %}"
-                                                data-price="From MUR {{ item.starting_price }}"
+                                                data-price="From MUR {{ item.starting_price }}{% if item.price_cut and item.price_cut > item.starting_price %} (was MUR {{ item.price_cut }}){% endif %}"
                                                 data-extra="Bookable service"
-                                                data-status="{% if item.is_available %}Available{% else %}Unavailable{% endif %}{% if item.is_featured %} · Featured{% endif %}"
+                                                data-status="{% if item.is_available %}Available{% else %}Unavailable{% endif %}{% if item.is_featured %} · Featured{% endif %}{% if item.is_flash_sale_active %} · Flash Sale{% elif item.is_one_time_deal_active %} · {{ item.one_time_deal_label|default:'One-Time Deal' }}{% endif %}"
                                                 data-image="{% if item.image %}{{ item.image.url }}{% endif %}"
                                                 data-body="{{ item.description|default:'No description provided.' }}">
                                             View
@@ -345,7 +365,7 @@
                                 <span id="catModalExtra"></span>
                             </div>
                             <div class="col-12">
-                                <strong class="text-dark d-block">Visibility</strong>
+                                <strong class="text-dark d-block">Visibility &amp; Deal Status</strong>
                                 <span id="catModalStatus"></span>
                             </div>
                         </div>
