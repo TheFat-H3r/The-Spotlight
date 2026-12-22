@@ -3239,16 +3239,61 @@ hr {
 }
 
 .sidebar-shop-section {
-  background: url("../assets/images/homepage-one/sidebar-img.png");
+  position: relative;
+  overflow: hidden;
   padding: 3rem;
   margin-top: 3rem;
   height: 29.5rem;
   border-radius: 0.5rem;
 }
+
+.sidebar-shop-section .ad-bg-image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  z-index: 0;
+}
+
+/* Dark gradient overlay for contrast */
+.sidebar-shop-section::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.25));
+  z-index: 1;
+}
+
+/* Keeps text and button above the image and overlay */
+.sidebar-shop-section .ad-content {
+  position: relative;
+  z-index: 2;
+  color: #ffffff; /* Non-black base text color */
+}
+
 .sidebar-shop-section .wrapper-subtitle {
+  display: block;
   font-size: 1.3rem;
   font-weight: 500;
+  color: #f1f1f1;
 }
+
+.sidebar-shop-section .wrapper-heading {
+  color: #ffffff;
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.sidebar-shop-section .wrapper-description {
+  font-size: 1.2rem;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.9);
+  margin-bottom: 1.5rem;
+}
+
 @media only screen and (min-width: 767px) and (max-width: 1200px) {
   .sidebar-shop-section {
     display: none;

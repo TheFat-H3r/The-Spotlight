@@ -386,7 +386,7 @@
 
                                 <div class="product-description">
                                     {% if item.listing_kind == 'service' %}
-                                        <a href="{% url 'core:service_detail' item.id %}"
+                                        <a href="{% url 'core:service_detail' item.store.slug item.slug %}"
                                         class="product-details fs-4 d-block text-break lh-sm"
                                         title="{{ item.name }}">
                                             {{ item.name|truncatechars:30 }}
@@ -423,7 +423,7 @@
 
                             <div class="product-cart-btn">
                                 {% if item.listing_kind == 'service' %}
-                                    <a href="{% url 'core:service_detail' item.id %}" class="product-btn">Book Now</a>
+                                    <a href="{% url 'core:service_detail' item.store.slug item.slug %}" class="product-btn">Book Now</a>
                                 {% else %}
                                     <a href="{% url 'transactions:add_to_cart' item.id %}" class="product-btn">Add To Cart</a>
                                 {% endif %}

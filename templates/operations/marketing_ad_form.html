@@ -4,7 +4,7 @@
 {% block breadcrumb %}Marketing{% endblock %}
 {% block page_kicker %}Administration{% endblock %}
 {% block page_heading %}{% if ad %}Edit advertisement{% else %}Create advertisement{% endif %}{% endblock %}
-{% block page_description %}Configure banner creative, campaign schedule, and store link.{% endblock %}
+{% block page_description %}Configure banner creative, campaign schedule, placement zones, and store link.{% endblock %}
 {% block marketing_nav_class %}active{% endblock %}
 
 {% block page_actions %}
@@ -29,7 +29,7 @@
                 {% csrf_token %}
 
                 <div class="row g-3 mb-3">
-                    <div class="col-md-6">
+                    <div class="col-md-4">
                         <label class="form-label fw-medium" for="store">Store *</label>
                         <select id="store" name="store" class="form-select" required>
                             <option value="">Select store...</option>
@@ -40,7 +40,17 @@
                             {% endfor %}
                         </select>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-md-4">
+                        <label class="form-label fw-medium" for="ad_type">Ad type *</label>
+                        <select id="ad_type" name="ad_type" class="form-select" required>
+                            {% for value, label in ad_types %}
+                                <option value="{{ value }}" {% if ad and ad.ad_type == value %}selected{% elif not ad and value == 'product' %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
                         <label class="form-label fw-medium" for="title">Title *</label>
                         <input type="text" id="title" name="title" maxlength="200" value="{{ ad.title|default:'' }}" class="form-control" required>
                     </div>
@@ -53,7 +63,7 @@
 
                 <div class="row g-3 mb-3">
                     <div class="col-md-6">
-                        <label class="form-label fw-medium" for="banner_image">Banner image</label>
+                        <label class="form-label fw-medium" for="banner_image">Default banner image</label>
                         {% if ad and ad.banner_image %}
                             <div class="mb-2">
                                 <img src="{{ ad.banner_image.url }}" alt="{{ ad.title }}" class="rounded border" style="height: 68px; object-fit: cover;">
@@ -97,6 +107,81 @@
                     <label class="form-check-label fw-medium" for="is_active">Active and visible in marketplace</label>
                 </div>
 
+                {# Placement Zones Section #}
+                <div class="border-top pt-4 mb-4">
+                    <h3 class="h6 fw-semibold mb-1">
+                        <i class="bi bi-layout-wtf me-2" aria-hidden="true"></i>Placement zones
+                    </h3>
+                    <p class="small text-secondary mb-3">
+                        Choose where this ad appears. Higher priority numbers show first. Leave custom image empty to reuse the default banner.
+                    </p>
+
+                    <div class="d-flex flex-column gap-2">
+                        {% for row in placement_rows %}
+                            <div class="border rounded p-3">
+                                <div class="form-check d-flex align-items-center justify-content-between mb-0">
+                                    <div>
+                                        <input
+                                            class="form-check-input js-zone-toggle"
+                                            type="checkbox"
+                                            id="zone_{{ row.value }}"
+                                            name="placement_zones"
+                                            value="{{ row.value }}"
+                                            data-target="#zone_options_{{ row.value }}"
+                                            {% if row.selected %}checked{% endif %}
+                                        >
+                                        <label class="form-check-label fw-medium" for="zone_{{ row.value }}">
+                                            {{ row.label }}
+                                        </label>
+                                    </div>
+                                    <span class="badge bg-light text-dark border small">{{ row.value }}</span>
+                                </div>
+
+                                <div id="zone_options_{{ row.value }}" class="row g-3 mt-2 pt-2 border-top {% if not row.selected %}d-none{% endif %}">
+                                    <div class="col-md-3">
+                                        <label class="form-label small fw-medium" for="priority_{{ row.value }}">Priority</label>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            id="priority_{{ row.value }}"
+                                            name="priority_{{ row.value }}"
+                                            value="{{ row.priority }}"
+                                            class="form-control form-control-sm"
+                                        >
+                                    </div>
+                                    <div class="col-md-3 d-flex align-items-end pb-1">
+                                        <div class="form-check">
+                                            <input
+                                                class="form-check-input"
+                                                type="checkbox"
+                                                id="active_{{ row.value }}"
+                                                name="active_{{ row.value }}"
+                                                {% if row.is_active %}checked{% endif %}
+                                            >
+                                            <label class="form-check-label small" for="active_{{ row.value }}">Zone active</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-medium" for="custom_image_{{ row.value }}">Custom image (optional)</label>
+                                        {% if row.custom_image %}
+                                            <div class="mb-1">
+                                                <img src="{{ row.custom_image.url }}" alt="Custom banner" class="rounded border" style="height: 44px; object-fit: cover;">
+                                            </div>
+                                        {% endif %}
+                                        <input
+                                            type="file"
+                                            id="custom_image_{{ row.value }}"
+                                            name="custom_image_{{ row.value }}"
+                                            accept="image/*"
+                                            class="form-control form-control-sm"
+                                        >
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
                 <div class="d-flex flex-wrap gap-2 pt-3 border-top">
                     <button type="submit" class="btn btn-dark">
                         <i class="bi bi-check2 me-1" aria-hidden="true"></i>Save advertisement
@@ -106,4 +191,19 @@
             </form>
         </div>
     </section>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            document.querySelectorAll(".js-zone-toggle").forEach(function (checkbox) {
+                checkbox.addEventListener("change", function () {
+                    const target = document.querySelector(checkbox.dataset.target);
+                    if (target) {
+                        target.classList.toggle("d-none", !checkbox.checked);
+                    }
+                });
+            });
+        });
+    </script>
 {% endblock %}

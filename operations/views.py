@@ -14,7 +14,7 @@ from django.utils.dateparse import parse_date, parse_datetime
 from django.views.decorators.http import require_POST
 from .services import generate_store_payout
 from accounts.models import User
-from marketing.models import Advertisement, Announcement
+from marketing.models import AdPlacement, Advertisement, Announcement
 from operations.forms import CommissionPlanForm
 from operations.models import AdminNotification, BroadcastAnnouncement, CommissionPlan, Complaint, Payout, PlatformSettings, StoreSubscription
 from stores.models import BusinessType, Category, Product, Review, Service, Store, unique_slug
@@ -246,11 +246,19 @@ def marketing(request):
 
 @staff_member_required
 def marketing_ad_form(request, pk=None):
-    ad = get_object_or_404(Advertisement, pk=pk) if pk else None
+    ad = (
+        get_object_or_404(Advertisement.objects.prefetch_related("placements"), pk=pk)
+        if pk
+        else None
+    )
     stores = Store.objects.filter(status=Store.Status.ACTIVE).order_by("name")
+
+    # Map existing placements by zone for easy template pre-filling
+    existing_placements = {p.zone: p for p in ad.placements.all()} if ad else {}
 
     if request.method == "POST":
         store_id = request.POST.get("store")
+        ad_type = request.POST.get("ad_type", Advertisement.AdType.PRODUCT)
         title = request.POST.get("title", "").strip()
         description = request.POST.get("description", "").strip()
         target_url = request.POST.get("target_url", "").strip()
@@ -269,6 +277,7 @@ def marketing_ad_form(request, pk=None):
                 ad = Advertisement(user=request.user)
 
             ad.store = store
+            ad.ad_type = ad_type
             ad.title = title
             ad.description = description
             ad.target_url = target_url
@@ -281,8 +290,51 @@ def marketing_ad_form(request, pk=None):
                 ad.banner_image = banner_image
 
             ad.save()
-            messages.success(request, f"Advertisement '{ad.title}' saved.")
+
+            # --- Sync Ad Placements ---
+            selected_zones = request.POST.getlist("placement_zones")
+            for zone_value, _zone_label in AdPlacement.Zone.choices:
+                if zone_value in selected_zones:
+                    raw_priority = request.POST.get(f"priority_{zone_value}", "0").strip()
+                    try:
+                        priority = max(0, int(raw_priority or 0))
+                    except ValueError:
+                        priority = 0
+
+                    placement_active = request.POST.get(f"active_{zone_value}") == "on"
+                    custom_image = request.FILES.get(f"custom_image_{zone_value}")
+
+                    placement, _created = AdPlacement.objects.get_or_create(
+                        advertisement=ad,
+                        zone=zone_value,
+                        defaults={"priority": priority, "is_active": placement_active},
+                    )
+                    placement.priority = priority
+                    placement.is_active = placement_active
+                    if custom_image:
+                        placement.custom_image = custom_image
+                    placement.save()
+                else:
+                    # Remove placement if unchecked
+                    AdPlacement.objects.filter(advertisement=ad, zone=zone_value).delete()
+
+            messages.success(request, f"Advertisement '{ad.title}' and placements saved.")
             return redirect("operations:marketing")
+
+    # Build zone rows so the template doesn't need complex dict lookups
+    placement_rows = []
+    for value, label in AdPlacement.Zone.choices:
+        p = existing_placements.get(value)
+        placement_rows.append(
+            {
+                "value": value,
+                "label": label,
+                "selected": p is not None,
+                "priority": p.priority if p else 0,
+                "is_active": p.is_active if p else True,
+                "custom_image": p.custom_image if p else None,
+            }
+        )
 
     return render(
         request,
@@ -291,6 +343,8 @@ def marketing_ad_form(request, pk=None):
             "ad": ad,
             "stores": stores,
             "statuses": Advertisement.Status.choices,
+            "ad_types": Advertisement.AdType.choices,
+            "placement_rows": placement_rows,
         },
     )
 
