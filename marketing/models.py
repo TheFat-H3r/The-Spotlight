@@ -55,6 +55,7 @@ class Advertisement(models.Model):
   title = models.CharField(max_length=200)
   slug = models.SlugField(max_length=220, unique=True, blank=True)
   description = models.TextField(blank=True)
+  button_text = models.TextField(max_length=15, blank=True, help_text="display button eg. Claim Offer")
   banner_image = CloudinaryField('image', folder='ads/banners', blank=True, null=True)
   target_url = models.URLField(blank=True)
   is_active = models.BooleanField(default=True)

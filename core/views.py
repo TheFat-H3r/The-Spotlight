@@ -115,15 +115,30 @@ def home(request):
         .order_by("-rating_average", "name")[:6]
     )
 
-    slider_ads = base_live.order_by('-created_at')
-    special_1_ads = base_live.filter(
-        placements__zone=AdPlacement.Zone.SPECIAL_1,
-        placements__is_active=True,
-    ).order_by('-placements__priority', '-created_at')[:2]
-    special_2_ads = base_live.filter(
-        placements__zone=AdPlacement.Zone.SPECIAL_2,
-        placements__is_active=True,
-    ).order_by('-placements__priority', '-created_at')[:2]
+    slider_ads = (
+        Advertisement.objects.live() # type: ignore
+            .order_by('-created_at')
+    )
+
+    special_1_ads = (
+        AdPlacement.objects.select_related('advertisement', 'advertisement__store')
+            .filter(
+                zone=AdPlacement.Zone.SPECIAL_1,
+                is_active=True,
+                advertisement__in=Advertisement.objects.live(),  # type: ignore
+            )
+            .order_by('-priority', '-advertisement__created_at')[:2]
+    )
+
+    special_2_ads = (
+        AdPlacement.objects.select_related('advertisement', 'advertisement__store')
+            .filter(
+                zone=AdPlacement.Zone.SPECIAL_2,
+                is_active=True,
+                advertisement__in=Advertisement.objects.live(),  # type: ignore
+            )
+            .order_by('-priority', '-advertisement__created_at')[:2]
+    )
 
     context = {
         "slider_ads": slider_ads,
