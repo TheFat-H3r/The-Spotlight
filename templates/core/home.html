@@ -445,33 +445,48 @@
             <div class="style-section">
                 <div class="row gy-4 gx-5 gy-lg-0">
                     {% for ad in special_1_ads %}
-                    <div class="col-lg-6">
-                        <div class="ad-card-wrapper" data-aos="fade-right">
-                            <!-- Strict Image Container -->
-                            <div class="ad-card-img-box">
-                                <img src="{% if ad.banner_image %}{{ ad.banner_image.url }}{% else %} {% static 'core/images/default-ad.webp' %}{% endif %}" alt="Ad Banner" class="ad-card-img">
-                            </div>
-                            
-                            <!-- Content (Title & Button below image) -->
-                            <div class="ad-card-content">
-                                <h4 class="ad-card-title">
-                                    {% if ad.title %}{{ ad.title }}{% else %}Promote Your Products & Showcase What You Do.{% endif %}
-                                </h4>
-                                <a href="{{ ad.target_url }}" class="shop-btn">
-                                    {{ ad.button_text|default:"View Details" }}
-                                    <span>
-                                        <i class="fa-solid fa-arrow-right"></i>
-                                    </span>
-                                </a>
+                        <div class="col-lg-6">
+                            <div class="ad-card-wrapper" data-aos="fade-right">
+
+                                <!-- Image -->
+                                <div class="ad-card-img-box">
+                                    <img
+                                        src="{% if ad.advertisement.banner_image %}{{ ad.advertisement.banner_image.url }}{% else %}{% static 'core/images/default-ad.webp' %}{% endif %}"
+                                        alt="{{ ad.advertisement.title|default:'Ad Banner' }}"
+                                        class="ad-card-img"
+                                    >
+                                </div>
+
+                                <!-- Content -->
+                                <div class="ad-card-content">
+                                    <h4 class="ad-card-title">
+                                        {% if ad.advertisement.title %}
+                                            {{ ad.advertisement.title }}
+                                        {% else %}
+                                            Promote Your Products & Showcase What You Do.
+                                        {% endif %}
+                                    </h4>
+
+                                    <p>
+                                        {{ ad.advertisement.description }}
+                                    </p>
+
+                                    <a href="{{ ad.advertisement.target_url }}" class="shop-btn">
+                                        {{ ad.advertisement.button_text|default:"View Details" }}
+                                        <span>
+                                            <i class="fa-solid fa-arrow-right"></i>
+                                        </span>
+                                    </a>
+                                </div>
+
                             </div>
                         </div>
-                    </div>
                     {% empty %}
                     <div class="col-lg-12">
                         <div class="ad-card-wrapper" data-aos="fade-right">
                             <!-- Strict Image Container -->
                             <div class="ad-card-img-box">
-                                <img src="{% static 'core/images/default_ad1.webp' %}" alt="Ad Banner" class="ad-card-img">
+                                <img src="{% static 'core/images/default-ad.webp' %}" alt="Ad Banner" class="ad-card-img">
                             </div>
                             
                             <!-- Content (Title & Button below image) -->
