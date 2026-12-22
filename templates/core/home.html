@@ -203,7 +203,7 @@
                     <div class="swiper-slide spotlight-ads-slide">
                         <div class="spotlight-ads-banner">
 
-                            <img src="{% if ad.banner_image %}{{ ad.banner_image.url }}{% else %} {% static 'core/images/default-ad.webp' %}"
+                            <img src="{% if ad.banner_image %}{{ ad.banner_image.url }}{% else %} {% static 'core/images/default-ad.webp' %}{% endif %}"
                                 alt="{{ ad.title }}"
                                 class="spotlight-ads-bg">
 
@@ -449,7 +449,7 @@
                         <div class="ad-card-wrapper" data-aos="fade-right">
                             <!-- Strict Image Container -->
                             <div class="ad-card-img-box">
-                                <img src="{% if ad.banner_image %}{{ ad.banner_image.url }}{% else %} {% static 'core/images/default-ad.webp' %}" alt="Ad Banner" class="ad-card-img">
+                                <img src="{% if ad.banner_image %}{{ ad.banner_image.url }}{% else %} {% static 'core/images/default-ad.webp' %}{% endif %}" alt="Ad Banner" class="ad-card-img">
                             </div>
                             
                             <!-- Content (Title & Button below image) -->
@@ -681,7 +681,7 @@
                         <div class="ad-card-wrapper" data-aos="fade-right">
                             <!-- Strict Image Container -->
                             <div class="ad-card-img-box">
-                                <img src="{% if ad.banner_image %}{{ ad.banner_image.url }}{% else %} {% static 'core/images/default-ad.webp' %}" alt="Ad Banner" class="ad-card-img">
+                                <img src="{% if ad.banner_image %}{{ ad.banner_image.url }}{% else %} {% static 'core/images/default-ad.webp' %}{% endif %}" alt="Ad Banner" class="ad-card-img">
                             </div>
                             
                             <!-- Content (Title & Button below image) -->
