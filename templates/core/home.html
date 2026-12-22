@@ -203,7 +203,7 @@
                     <div class="swiper-slide spotlight-ads-slide">
                         <div class="spotlight-ads-banner">
 
-                            <img src="{{ ad.banner_image.url }}"
+                            <img src="{% if ad.banner_image %}{{ ad.banner_image.url }}{% else %} {% static 'core/images/default-ad.webp' %}"
                                 alt="{{ ad.title }}"
                                 class="spotlight-ads-bg">
 
@@ -227,7 +227,7 @@
                                     {{ ad.description }}
                                 </p>
 
-                                <a href="{{ ad.get_absolute_url }}" class="spotlight-ads-cta">
+                                <a href="{{ ad.target_url }}" class="spotlight-ads-cta">
                                     {{ ad.button_text|default:"View Details" }}
                                 </a>
 
@@ -449,7 +449,7 @@
                         <div class="ad-card-wrapper" data-aos="fade-right">
                             <!-- Strict Image Container -->
                             <div class="ad-card-img-box">
-                                <img src="{{ ad.banner_image.url }}" alt="Ad Banner" class="ad-card-img">
+                                <img src="{% if ad.banner_image %}{{ ad.banner_image.url }}{% else %} {% static 'core/images/default-ad.webp' %}" alt="Ad Banner" class="ad-card-img">
                             </div>
                             
                             <!-- Content (Title & Button below image) -->
@@ -458,7 +458,7 @@
                                     {% if ad.title %}{{ ad.title }}{% else %}Promote Your Products & Showcase What You Do.{% endif %}
                                 </h4>
                                 <a href="{{ ad.target_url }}" class="shop-btn">
-                                    Explore Now
+                                    {{ ad.button_text|default:"View Details" }}
                                     <span>
                                         <i class="fa-solid fa-arrow-right"></i>
                                     </span>
@@ -681,7 +681,7 @@
                         <div class="ad-card-wrapper" data-aos="fade-right">
                             <!-- Strict Image Container -->
                             <div class="ad-card-img-box">
-                                <img src="{{ ad.banner_image.url }}" alt="Ad Banner" class="ad-card-img">
+                                <img src="{% if ad.banner_image %}{{ ad.banner_image.url }}{% else %} {% static 'core/images/default-ad.webp' %}" alt="Ad Banner" class="ad-card-img">
                             </div>
                             
                             <!-- Content (Title & Button below image) -->
@@ -690,7 +690,7 @@
                                     {% if ad.title %}{{ ad.title }}{% else %}Promote Your Products & Showcase What You Do.{% endif %}
                                 </h4>
                                 <a href="{{ ad.target_url }}" class="shop-btn">
-                                    Explore Now
+                                    {{ ad.button_text|default:"View Details" }}
                                     <span>
                                         <i class="fa-solid fa-arrow-right"></i>
                                     </span>
