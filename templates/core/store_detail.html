@@ -371,17 +371,17 @@
                     </div>
 
                     <div class="sidebar-shop-section">
-                        {% if trendy_ad.image %}
-                            <img src="{{ trendy_ad.image.url }}" alt="{{ trendy_ad.title }}" class="ad-bg-image">
+                        {% if trendy_ad.advertisement.image %}
+                            <img src="{{ trendy_ad.advertisement.image.url }}" alt="{{ trendy_ad.advertisement.title }}" class="ad-bg-image">
                         {% else %}
-                            <img src="{% static 'core/images/default-ad.webp' %}" alt="{{ trendy_ad.title }}" class="ad-bg-image">
+                            <img src="{% static 'core/images/default-ad.webp' %}" alt="{{ trendy_ad.advertisement.title }}" class="ad-bg-image">
                         {% endif %}
                         
                         <div class="ad-content">
-                            <span class="wrapper-subtitle">{{ trendy_ad.store }}</span>
-                            <h5 class="wrapper-heading">{{ trendy_ad.title|truncatechars:15 }}</h5>
-                            {% if trendy_ad.description %}
-                                <p class="wrapper-description">{{ trendy_ad.description|truncatechars:130 }}</p>
+                            <span class="wrapper-subtitle">{{ trendy_ad.advertisement.store }}</span>
+                            <h5 class="wrapper-heading">{{ trendy_ad.advertisement.title|truncatechars:15 }}</h5>
+                            {% if trendy_ad.advertisement.description %}
+                                <p class="wrapper-description">{{ trendy_ad.advertisement.description|truncatechars:130 }}</p>
                             {% endif %}
                             <a href="{{ ad.target_url|default:'#' }}" class="shop-btn" {% if ad.target_url %}target="_blank" rel="noopener noreferrer"{% endif %}>
                                 {% if ad.ad_type == 'service' %}

@@ -17,13 +17,15 @@ def navbar_context(request):
     
     #3. Fetch trendy ads
     trendy_ad = (
-            base_live.filter(
-                placements__zone=AdPlacement.Zone.TRENDY,
-                placements__is_active=True,
+        AdPlacement.objects.select_related('advertisement', 'advertisement__store')
+            .filter(
+                zone=AdPlacement.Zone.TRENDY,
+                is_active=True,
+                advertisement__in=Advertisement.objects.live(),  # type: ignore
             )
-            .order_by('-placements__priority', '-clicks_count')
+            .order_by('-priority', '-advertisement__created_at')
             .first()
-        )
+    )
 
     if request.user.is_authenticated:
         cart = Cart.objects.filter(customer=request.user).first()
