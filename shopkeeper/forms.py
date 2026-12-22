@@ -175,8 +175,123 @@ class VerificationComplaintForm(forms.Form):
         ),
     )
 
-class ProductForm(forms.ModelForm):
+class PromotionFormMixin(forms.ModelForm):
+    DEAL_TYPE_CHOICES = [
+        ("normal", "None (Normal Listing)"),
+        ("flash_sale", "Flash Sale"),
+        ("one_time_deal", "One-Time Deal"),
+    ]
+
+    deal_type = forms.ChoiceField(
+        choices=DEAL_TYPE_CHOICES,
+        initial="normal",
+        widget=forms.RadioSelect(attrs={"class": "form-check-input"}),
+        required=True,
+        label="Promotion Type",
+    )
+
     class Meta:
+        widgets = {
+            "price_cut": forms.NumberInput(
+                attrs={
+                    "class": "form-control",
+                    "step": "0.01",
+                    "min": "0",
+                    "placeholder": "e.g. 1500.00 (original higher price)",
+                }
+            ),
+            "flash_sale_end": forms.DateTimeInput(
+                attrs={"class": "form-control", "type": "datetime-local"},
+                format="%Y-%m-%dT%H:%M",
+            ),
+            "one_time_deal_end": forms.DateTimeInput(
+                attrs={"class": "form-control", "type": "datetime-local"},
+                format="%Y-%m-%dT%H:%M",
+            ),
+            "one_time_deal_label": forms.TextInput(
+                attrs={
+                    "class": "form-control",
+                    "placeholder": "e.g. Only 1 Available, Exclusive Offer",
+                }
+            ),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        # Ensure datetime-local inputs parse/display properly on edit
+        for dt_field in ("flash_sale_end", "one_time_deal_end"):
+            if dt_field in self.fields:
+                self.fields[dt_field].input_formats = ["%Y-%m-%dT%H:%M"] # type: ignore
+                self.fields[dt_field].required = False
+
+        for opt_field in ("price_cut", "one_time_deal_label"):
+            if opt_field in self.fields:
+                self.fields[opt_field].required = False
+
+        # Pre-select the right radio button when editing an existing item
+        if self.instance and self.instance.pk:
+            if self.instance.is_flash_sale:
+                self.fields["deal_type"].initial = "flash_sale"
+            elif self.instance.is_one_time_deal:
+                self.fields["deal_type"].initial = "one_time_deal"
+            else:
+                self.fields["deal_type"].initial = "normal"
+
+    def _get_base_price(self, cleaned_data):
+        raise NotImplementedError
+
+    def clean(self):
+        cleaned_data = super().clean()
+        assert cleaned_data is not None
+        deal_type = cleaned_data.get("deal_type", "normal")
+        price_cut = cleaned_data.get("price_cut")
+        base_price = self._get_base_price(cleaned_data) or 0
+        now = timezone.now()
+
+        if deal_type == "flash_sale":
+            flash_sale_end = cleaned_data.get("flash_sale_end")
+            if not flash_sale_end:
+                self.add_error("flash_sale_end", "Please set an end date and time for the flash sale.")
+            elif flash_sale_end <= now:
+                self.add_error("flash_sale_end", "Flash sale end date must be in the future.")
+
+        elif deal_type == "one_time_deal":
+            one_time_deal_end = cleaned_data.get("one_time_deal_end")
+            if one_time_deal_end and one_time_deal_end <= now:
+                self.add_error("one_time_deal_end", "One-time deal end date must be in the future.")
+
+        if deal_type in ("flash_sale", "one_time_deal"):
+            if price_cut is not None and price_cut > 0 and price_cut <= base_price:
+                self.add_error(
+                    "price_cut",
+                    "Original price (price cut) must be greater than the sale/starting price.",
+                )
+
+        return cleaned_data
+
+    def _apply_deal_fields(self, instance):
+        deal_type = self.cleaned_data.get("deal_type", "normal")
+        if deal_type == "flash_sale":
+            instance.is_flash_sale = True
+            instance.is_one_time_deal = False
+            instance.one_time_deal_end = None
+            instance.one_time_deal_label = ""
+        elif deal_type == "one_time_deal":
+            instance.is_flash_sale = False
+            instance.flash_sale_end = None
+            instance.is_one_time_deal = True
+        else:
+            instance.is_flash_sale = False
+            instance.flash_sale_end = None
+            instance.is_one_time_deal = False
+            instance.one_time_deal_end = None
+            instance.one_time_deal_label = ""
+            instance.price_cut = 0
+
+
+class ProductForm(PromotionFormMixin):
+    class Meta(PromotionFormMixin.Meta):
         model = Product
         fields = [
             "name",
@@ -187,8 +302,14 @@ class ProductForm(forms.ModelForm):
             "description",
             "is_available",
             "is_featured",
+            # Promotion fields
+            "price_cut",
+            "flash_sale_end",
+            "one_time_deal_end",
+            "one_time_deal_label",
         ]
         widgets = {
+            **PromotionFormMixin.Meta.widgets,
             "name": forms.TextInput(
                 attrs={"class": "form-control", "placeholder": "e.g. Custom ALCHE Hoodie"}
             ),
@@ -217,12 +338,14 @@ class ProductForm(forms.ModelForm):
         self.store = kwargs.pop("store", None)
         super().__init__(*args, **kwargs)
 
-        # Scope category choices to the store's selected categories if configured, otherwise all categories
         if self.store and self.store.categories.exists():
-            self.fields["category"].queryset = self.store.categories.all() # type: ignore
+            self.fields["category"].queryset = self.store.categories.all()  # type: ignore
         else:
-            self.fields["category"].queryset = Category.objects.all() # type: ignore
-        self.fields["category"].empty_label = "— Uncategorized —" # type: ignore
+            self.fields["category"].queryset = Category.objects.all()  # type: ignore
+        self.fields["category"].empty_label = "— Uncategorized —"  # type: ignore
+
+    def _get_base_price(self, cleaned_data):
+        return cleaned_data.get("price")
 
     def clean_price(self):
         price = self.cleaned_data.get("price")
@@ -237,7 +360,8 @@ class ProductForm(forms.ModelForm):
         if self.store:
             product.store = self.store
 
-        # Generate a unique slug from name if creating or if slug is empty
+        self._apply_deal_fields(product)
+
         if not product.slug:
             base_slug = slugify(product.name)[:240] or "product"
             slug = base_slug
@@ -255,8 +379,8 @@ class ProductForm(forms.ModelForm):
         return product
 
 
-class ServiceForm(forms.ModelForm):
-    class Meta:
+class ServiceForm(PromotionFormMixin):
+    class Meta(PromotionFormMixin.Meta):
         model = Service
         fields = [
             "name",
@@ -266,8 +390,14 @@ class ServiceForm(forms.ModelForm):
             "description",
             "is_available",
             "is_featured",
+            # Promotion fields
+            "price_cut",
+            "flash_sale_end",
+            "one_time_deal_end",
+            "one_time_deal_label",
         ]
         widgets = {
+            **PromotionFormMixin.Meta.widgets,
             "name": forms.TextInput(
                 attrs={"class": "form-control", "placeholder": "e.g. Box Braids / 1-on-1 Python Tutoring"}
             ),
@@ -294,10 +424,13 @@ class ServiceForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
 
         if self.store and self.store.categories.exists():
-            self.fields["category"].queryset = self.store.categories.all() # type: ignore
+            self.fields["category"].queryset = self.store.categories.all()  # type: ignore
         else:
-            self.fields["category"].queryset = Category.objects.all() # type: ignore
-        self.fields["category"].empty_label = "— Uncategorized —" # type: ignore
+            self.fields["category"].queryset = Category.objects.all()  # type: ignore
+        self.fields["category"].empty_label = "— Uncategorized —"  # type: ignore
+
+    def _get_base_price(self, cleaned_data):
+        return cleaned_data.get("starting_price")
 
     def clean_starting_price(self):
         price = self.cleaned_data.get("starting_price")
@@ -311,6 +444,8 @@ class ServiceForm(forms.ModelForm):
         service = super().save(commit=False)
         if self.store:
             service.store = self.store
+
+        self._apply_deal_fields(service)
 
         if not service.slug:
             base_slug = slugify(service.name)[:250] or "service"

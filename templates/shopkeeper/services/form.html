@@ -85,6 +85,74 @@
                 <label class="form-check-label fw-semibold" for="{{ form.is_featured.id_for_label }}">Feature in Storefront</label>
               </div>
             </div>
+
+            <div class="col-12 mt-4">
+              <div class="border rounded p-3 bg-body-tertiary">
+                <div class="mb-2">
+                  <label class="form-label fw-semibold mb-1">Promotion / Deal Type</label>
+                  <div class="form-text small mt-0">
+                    Choose whether this service is a normal listing, a limited-time <strong>Flash Sale</strong>, or an exclusive <strong>One-Time Deal</strong>.
+                  </div>
+                </div>
+                <div class="d-flex flex-wrap gap-3 mb-3">
+                  {% for radio in form.deal_type %}
+                    <div class="form-check">
+                      {{ radio.tag }}
+                      <label class="form-check-label fw-medium" for="{{ radio.id_for_label }}">
+                        {{ radio.choice_label }}
+                      </label>
+                    </div>
+                  {% endfor %}
+                </div>
+                {% if form.deal_type.errors %}
+                  <div class="text-danger small mb-2">{{ form.deal_type.errors|join:", " }}</div>
+                {% endif %}
+
+                <div id="promo-price-cut-wrapper" class="row g-3" style="display: none;">
+                  <div class="col-md-6">
+                    <label for="{{ form.price_cut.id_for_label }}" class="form-label fw-semibold">
+                      Original Price / Strikethrough (Optional)
+                    </label>
+                    {{ form.price_cut }}
+                    <div class="form-text small">Must be higher than the starting price above.</div>
+                    {% if form.price_cut.errors %}
+                      <div class="text-danger small mt-1">{{ form.price_cut.errors|join:", " }}</div>
+                    {% endif %}
+                  </div>
+
+                  <div class="col-md-6 promo-flash-only" style="display: none;">
+                    <label for="{{ form.flash_sale_end.id_for_label }}" class="form-label fw-semibold">
+                      Flash Sale Ends At <span class="text-danger">*</span>
+                    </label>
+                    {{ form.flash_sale_end }}
+                    {% if form.flash_sale_end.errors %}
+                      <div class="text-danger small mt-1">{{ form.flash_sale_end.errors|join:", " }}</div>
+                    {% endif %}
+                  </div>
+
+                  <div class="col-md-6 promo-onetime-only" style="display: none;">
+                    <label for="{{ form.one_time_deal_end.id_for_label }}" class="form-label fw-semibold">
+                      One-Time Deal Ends At (Optional)
+                    </label>
+                    {{ form.one_time_deal_end }}
+                    {% if form.one_time_deal_end.errors %}
+                      <div class="text-danger small mt-1">{{ form.one_time_deal_end.errors|join:", " }}</div>
+                    {% endif %}
+                  </div>
+
+                  <div class="col-12 promo-onetime-only" style="display: none;">
+                    <label for="{{ form.one_time_deal_label.id_for_label }}" class="form-label fw-semibold">
+                      Badge Label (Optional)
+                    </label>
+                    {{ form.one_time_deal_label }}
+                    <div class="form-text small">Short text shown on the card, e.g. <em>"Only 1 Available"</em> or <em>"Exclusive Offer"</em>.</div>
+                    {% if form.one_time_deal_label.errors %}
+                      <div class="text-danger small mt-1">{{ form.one_time_deal_label.errors|join:", " }}</div>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
 
           <div class="d-flex flex-wrap justify-content-end gap-2 mt-4 pt-3 border-top">
@@ -115,6 +183,16 @@
             <img src="{{ service.image.url }}" alt="{{ service.name }}" class="img-fluid rounded border mb-3 w-100 object-fit-cover" style="max-height: 200px;">
           {% endif %}
           <div class="d-flex justify-content-between mb-2">
+            <span>Deal Type</span>
+            {% if service.is_flash_sale_active %}
+              <span class="badge text-bg-danger">Flash Sale</span>
+            {% elif service.is_one_time_deal_active %}
+              <span class="badge text-bg-warning">One-Time Deal</span>
+            {% else %}
+              <span class="badge text-bg-secondary">Normal</span>
+            {% endif %}
+          </div>
+          <div class="d-flex justify-content-between mb-2">
             <span>URL Slug</span>
             <code>{{ service.slug }}</code>
           </div>
@@ -133,4 +211,37 @@
     </div>
   </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const radios = document.querySelectorAll('input[name="{{ form.deal_type.html_name }}"]');
+    const priceCutWrapper = document.getElementById("promo-price-cut-wrapper");
+    const flashOnly = document.querySelectorAll(".promo-flash-only");
+    const oneTimeOnly = document.querySelectorAll(".promo-onetime-only");
+
+    function updatePromoFields() {
+      const selected = document.querySelector('input[name="{{ form.deal_type.html_name }}"]:checked');
+      const value = selected ? selected.value : "normal";
+
+      if (value === "normal") {
+        priceCutWrapper.style.display = "none";
+        flashOnly.forEach((el) => (el.style.display = "none"));
+        oneTimeOnly.forEach((el) => (el.style.display = "none"));
+      } else if (value === "flash_sale") {
+        priceCutWrapper.style.display = "";
+        flashOnly.forEach((el) => (el.style.display = ""));
+        oneTimeOnly.forEach((el) => (el.style.display = "none"));
+      } else if (value === "one_time_deal") {
+        priceCutWrapper.style.display = "";
+        flashOnly.forEach((el) => (el.style.display = "none"));
+        oneTimeOnly.forEach((el) => (el.style.display = ""));
+      }
+    }
+
+    radios.forEach((radio) => radio.addEventListener("change", updatePromoFields));
+    updatePromoFields();
+  });
+</script>
 {% endblock %}
