@@ -372,21 +372,22 @@
 
                     <div class="sidebar-shop-section">
                         {% if trendy_ad.advertisement.image %}
-                            <img src="{{ trendy_ad.advertisement.image.url }}" alt="{{ trendy_ad.advertisement.title }}" class="ad-bg-image">
+                            <div class="ad-card-image">
+                                <img src="{{ trendy_ad.advertisement.image.url }}" alt="{{ trendy_ad.advertisement.title }}">
+                            </div>
                         {% else %}
-                            <img src="{% static 'core/images/default-ad.webp' %}" alt="{{ trendy_ad.advertisement.title }}" class="ad-bg-image">
+                            <div class="ad-card-image">
+                                <img src="{% static 'core/images/default-ad.webp' %}" alt="{{ trendy_ad.advertisement.title }}">
+                            </div>
                         {% endif %}
-                        
+
                         <div class="ad-content">
                             <span class="wrapper-subtitle">{{ trendy_ad.advertisement.store }}</span>
-                            <h5 class="wrapper-heading">{{ trendy_ad.advertisement.title|truncatechars:15 }}</h5>
-                            {% if trendy_ad.advertisement.description %}
-                                <p class="wrapper-description">{{ trendy_ad.advertisement.description|truncatechars:130 }}</p>
-                            {% endif %}
-                            <a href="{{ ad.target_url|default:'#' }}" class="shop-btn" {% if ad.target_url %}target="_blank" rel="noopener noreferrer"{% endif %}>
-                                {% if ad.ad_type == 'service' %}
+                            <h5 class="wrapper-heading">{{ trendy_ad.advertisement.title|truncatechars:17 }}</h5>
+                            <a href="{{ ad.advertisement.target_url|default:'#' }}" class="shop-btn" {% if ad.advertisement.target_url %}target="_blank" rel="noopener noreferrer"{% endif %}>
+                                {% if ad.advertisement.ad_type == 'service' %}
                                     Book Now
-                                {% elif ad.ad_type == 'offer' %}
+                                {% elif ad.advertisement.ad_type == 'offer' %}
                                     Claim Offer
                                 {% else %}
                                     Shop Now
