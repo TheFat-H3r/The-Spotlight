@@ -10,7 +10,7 @@
 {% block settings_nav_class %}active{% endblock %}
 
 {% block content %}
-    {# 1. Admin Profile Card #}
+    {# 1. Admin Profile & Location Scope Card #}
     <section class="ops-card w-100 mb-4" aria-labelledby="admin-profile-heading">
         <div class="ops-card-header d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 px-lg-4 py-3">
             <div class="d-flex align-items-center gap-3">
@@ -31,9 +31,15 @@
                     </p>
                 </div>
             </div>
-            <span class="badge rounded-pill bg-dark text-white">
-                Sign-in: {{ profile.get_auth_provider_display }}
-            </span>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge rounded-pill bg-light text-dark border">
+                    <i class="bi bi-geo-alt-fill text-warning me-1" aria-hidden="true"></i>
+                    Scope: {{ profile.get_country_display|default:"Mauritius" }}
+                </span>
+                <span class="badge rounded-pill bg-dark text-white">
+                    Sign-in: {{ profile.get_auth_provider_display }}
+                </span>
+            </div>
         </div>
 
         <div class="p-3 p-lg-4">
@@ -41,6 +47,7 @@
                 {% csrf_token %}
                 <input type="hidden" name="form_type" value="profile">
 
+                {# Basic Identity & Contact #}
                 <div class="row g-3 mb-3">
                     <div class="col-md-4">
                         <label class="form-label fw-medium" for="full_name">Full name *</label>
@@ -56,12 +63,76 @@
                     </div>
                 </div>
 
+                {# Country & Location Scope Selector #}
+                <div class="p-3 rounded border bg-light-subtle mb-3">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <h3 class="h6 fw-semibold mb-0">
+                            <i class="bi bi-globe-americas me-1 text-warning" aria-hidden="true"></i>
+                            Admin Location Scope
+                        </h3>
+                        <span class="small text-muted">Controls default country context when browsing or testing orders/bookings</span>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-medium" for="admin_country">Country *</label>
+                            <select id="admin_country" name="country" class="form-select" required>
+                                <option value="MU" {% if profile.country == "MU" or not profile.country %}selected{% endif %}>
+                                    Mauritius (MU)
+                                </option>
+                                <option value="RW" {% if profile.country == "RW" %}selected{% endif %}>
+                                    Rwanda (RW)
+                                </option>
+                            </select>
+                        </div>
+
+                        {# Mauritius Campus Scope Fields #}
+                        <div class="col-md-4 mu-location-field">
+                            <label class="form-label fw-medium" for="residence">Residence hall</label>
+                            <select id="residence" name="residence" class="form-select">
+                                <option value="">Off-campus / None</option>
+                                {% for value, label in residences %}
+                                    <option value="{{ value }}" {% if profile.residence == value %}selected{% endif %}>
+                                        {{ label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4 mu-location-field">
+                            <label class="form-label fw-medium" for="room_number">Room</label>
+                            <input type="text" id="room_number" name="room_number" maxlength="10" value="{{ profile.room_number|default:'' }}" class="form-control" placeholder="S101">
+                        </div>
+
+                        {# Rwanda Location Scope Fields #}
+                        <div class="col-md-3 rw-location-field" style="display: none;">
+                            <label class="form-label fw-medium" for="region">Province</label>
+                            <select id="region" name="region" class="form-select">
+                                <option value="">Select province...</option>
+                                {% for prov in rwanda_provinces %}
+                                    <option value="{{ prov }}" {% if profile.region == prov %}selected{% endif %}>
+                                        {{ prov }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2 rw-location-field" style="display: none;">
+                            <label class="form-label fw-medium" for="city">City / District</label>
+                            <input type="text" id="city" name="city" maxlength="100" value="{{ profile.city|default:'' }}" class="form-control" placeholder="Kigali">
+                        </div>
+                        <div class="col-md-3 rw-location-field" style="display: none;">
+                            <label class="form-label fw-medium" for="full_address">Street / Office Address</label>
+                            <input type="text" id="full_address" name="full_address" maxlength="255" value="{{ profile.full_address|default:'' }}" class="form-control" placeholder="KG 7 Ave, Kigali">
+                        </div>
+                    </div>
+                </div>
+
+                {# Academic / Staff Details #}
                 <div class="row g-3 mb-3">
-                    <div class="col-md-3">
+                    <div class="col-md-4">
                         <label class="form-label fw-medium" for="student_id">Student / Staff ID</label>
                         <input type="text" id="student_id" name="student_id" maxlength="30" value="{{ profile.student_id|default:'' }}" class="form-control">
                     </div>
-                    <div class="col-md-2">
+                    <div class="col-md-4">
                         <label class="form-label fw-medium" for="course">Course</label>
                         <select id="course" name="course" class="form-select">
                             <option value="">None</option>
@@ -72,24 +143,9 @@
                             {% endfor %}
                         </select>
                     </div>
-                    <div class="col-md-2">
+                    <div class="col-md-4">
                         <label class="form-label fw-medium" for="cohort">Cohort</label>
                         <input type="text" id="cohort" name="cohort" maxlength="4" value="{{ profile.cohort|default:'' }}" class="form-control" placeholder="F'25">
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label fw-medium" for="residence">Residence hall</label>
-                        <select id="residence" name="residence" class="form-select">
-                            <option value="">Off-campus / None</option>
-                            {% for value, label in residences %}
-                                <option value="{{ value }}" {% if profile.residence == value %}selected{% endif %}>
-                                    {{ label }}
-                                </option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <div class="col-md-2">
-                        <label class="form-label fw-medium" for="room_number">Room</label>
-                        <input type="text" id="room_number" name="room_number" maxlength="4" value="{{ profile.room_number|default:'' }}" class="form-control" placeholder="S101">
                     </div>
                 </div>
 
@@ -100,7 +156,7 @@
 
                 <div class="d-flex flex-wrap gap-2 pt-3 border-top">
                     <button type="submit" class="btn btn-dark">
-                        <i class="bi bi-check2 me-1" aria-hidden="true"></i>Save profile
+                        <i class="bi bi-check2 me-1" aria-hidden="true"></i>Save profile &amp; location
                     </button>
                 </div>
             </form>
@@ -154,7 +210,7 @@
                     <i class="bi bi-sliders me-2" aria-hidden="true"></i>Platform &amp; marketplace configuration
                 </h2>
                 <p class="small ops-card-subtitle mb-0">
-                    Global billing defaults, vendor onboarding, support channels, and maintenance controls
+                    Global billing defaults, regional availability, vendor onboarding, support channels, and maintenance controls
                 </p>
             </div>
             {% if platform_settings.updated_by %}
@@ -200,6 +256,35 @@
                     </div>
                 </div>
 
+                {# Regional / Multi-Country Marketplace Controls #}
+                <div class="p-3 rounded border bg-light-subtle mb-3">
+                    <h3 class="h6 fw-semibold mb-2">
+                        <i class="bi bi-map me-1 text-warning" aria-hidden="true"></i>
+                        Active Marketplace Locations &amp; Regions
+                    </h3>
+                    <div class="row g-3 align-items-center">
+                        <div class="col-md-4">
+                            <label class="form-label fw-medium" for="default_platform_country">Default platform country</label>
+                            <select id="default_platform_country" name="default_platform_country" class="form-select">
+                                <option value="MU" {% if platform_settings.default_platform_country == "MU" %}selected{% endif %}>Mauritius (MUR)</option>
+                                <option value="RW" {% if platform_settings.default_platform_country == "RW" %}selected{% endif %}>Rwanda (RWF)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-check mt-md-4">
+                                <input class="form-check-input" type="checkbox" id="enable_mauritius" name="enable_mauritius" {% if platform_settings.enable_mauritius|default:True %}checked{% endif %}>
+                                <label class="form-check-label fw-medium" for="enable_mauritius">Enable Mauritius marketplace (MU)</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-check mt-md-4">
+                                <input class="form-check-input" type="checkbox" id="enable_rwanda" name="enable_rwanda" {% if platform_settings.enable_rwanda|default:True %}checked{% endif %}>
+                                <label class="form-check-label fw-medium" for="enable_rwanda">Enable Rwanda marketplace (RW)</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="mb-3">
                     <label class="form-label fw-medium" for="maintenance_message">Maintenance banner message</label>
                     <input type="text" id="maintenance_message" name="maintenance_message" maxlength="255" value="{{ platform_settings.maintenance_message|default:'' }}" class="form-control">
@@ -241,4 +326,29 @@
             </form>
         </div>
     </section>
+    {% endblock %}
+
+    {% block extra_js %}
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const countrySelect = document.getElementById("admin_country");
+            const phoneInput = document.getElementById("phone");
+            const muFields = document.querySelectorAll(".mu-location-field");
+            const rwFields = document.querySelectorAll(".rw-location-field");
+
+            function toggleAdminLocationFields() {
+                const isRwanda = countrySelect.value === "RW";
+                muFields.forEach(el => el.style.display = isRwanda ? "none" : "block");
+                rwFields.forEach(el => el.style.display = isRwanda ? "block" : "none");
+                if (phoneInput) {
+                    phoneInput.placeholder = isRwanda ? "+250788123456" : "+23051234567";
+                }
+            }
+
+            if (countrySelect) {
+                toggleAdminLocationFields();
+                countrySelect.addEventListener("change", toggleAdminLocationFields);
+            }
+        });
+    </script>
 {% endblock %}

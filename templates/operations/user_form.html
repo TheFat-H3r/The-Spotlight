@@ -4,7 +4,13 @@
 {% block breadcrumb %}Users{% endblock %}
 {% block page_kicker %}Administration{% endblock %}
 {% block page_heading %}{% if target_user %}Edit user: {{ target_user.full_name }}{% else %}Create user{% endif %}{% endblock %}
-{% block page_description %}Configure user identity, platform role, campus location, and account permissions.{% endblock %}
+{% block page_description %}
+    {% if target_user %}
+        Update account details, platform role, country segment, location, and permissions.
+    {% else %}
+        Create a new platform account and configure its role, country segment, and location.
+    {% endif %}
+{% endblock %}
 {% block users_nav_class %}active{% endblock %}
 
 {% block page_actions %}
@@ -22,30 +28,47 @@
             </h2>
             <p class="small ops-card-subtitle mb-0">
                 {% if target_user %}
-                    Sign-in method: {{ target_user.get_auth_provider_display }}
+                    Editing <strong>{{ target_user.email }}</strong> · Sign-in method: {{ target_user.get_auth_provider_display }}
                 {% else %}
                     Fields marked with * are required
                 {% endif %}
             </p>
         </div>
         <div class="p-3 p-lg-4">
-            <form method="post" enctype="multipart/form-data">
+            <form method="post" enctype="multipart/form-data" id="ops-user-form">
                 {% csrf_token %}
 
+                {# Identity & Role #}
                 <div class="row g-3 mb-3">
                     <div class="col-md-4">
                         <label class="form-label fw-medium" for="full_name">Full name *</label>
-                        <input type="text" id="full_name" name="full_name" maxlength="150" value="{{ target_user.full_name|default:'' }}" class="form-control" required>
+                        <input type="text"
+                               id="full_name"
+                               name="full_name"
+                               maxlength="150"
+                               value="{{ target_user.full_name|default:'' }}"
+                               class="form-control"
+                               required>
                     </div>
                     <div class="col-md-4">
                         <label class="form-label fw-medium" for="email">Email address *</label>
-                        <input type="email" id="email" name="email" value="{{ target_user.email|default:'' }}" class="form-control" required>
+                        <input type="email"
+                               id="email"
+                               name="email"
+                               value="{{ target_user.email|default:'' }}"
+                               class="form-control"
+                               required>
                     </div>
                     <div class="col-md-4">
                         <label class="form-label fw-medium" for="role">Platform role *</label>
                         <select id="role" name="role" class="form-select" required>
                             {% for value, label in roles %}
-                                <option value="{{ value }}" {% if target_user and target_user.role == value %}selected{% elif not target_user and value == 'customer' %}selected{% endif %}>
+                                <option value="{{ value }}"
+                                        {% if target_user %}
+                                            {% if target_user.role == value %}selected{% endif %}
+                                        {% else %}
+                                            {% if value == 'customer' %}selected{% endif %}
+                                        {% endif %}>
                                     {{ label }}
                                 </option>
                             {% endfor %}
@@ -53,25 +76,75 @@
                     </div>
                 </div>
 
+                {# Contact, Country & User Category #}
                 <div class="row g-3 mb-3">
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         <label class="form-label fw-medium" for="phone">Phone number</label>
-                        <input type="text" id="phone" name="phone" maxlength="16" value="{{ target_user.phone|default:'' }}" class="form-control" placeholder="+23051234567">
+                        <input type="text"
+                               id="phone"
+                               name="phone"
+                               maxlength="16"
+                               value="{{ target_user.phone|default:'' }}"
+                               class="form-control"
+                               placeholder="+23051234567">
                     </div>
-                    <div class="col-md-4">
-                        <label class="form-label fw-medium" for="student_id">Student ID</label>
-                        <input type="text" id="student_id" name="student_id" maxlength="30" value="{{ target_user.student_id|default:'' }}" class="form-control">
+                    <div class="col-md-3">
+                        <label class="form-label fw-medium" for="country">Country *</label>
+                        <select id="country" name="country" class="form-select" required>
+                            {% for value, label in countries %}
+                                <option value="{{ value }}"
+                                        {% if target_user %}
+                                            {% if target_user.country == value %}selected{% endif %}
+                                        {% else %}
+                                            {% if value == 'MU' %}selected{% endif %}
+                                        {% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-md-3">
+                        <label class="form-label fw-medium" for="user_category">User category *</label>
+                        <select id="user_category" name="user_category" class="form-select" required>
+                            {% for value, label in categories %}
+                                <option value="{{ value }}"
+                                        data-country="{% if value == 'ALCHE_MU' or value == 'OUTSIDER_MU' %}MU{% else %}RW{% endif %}"
+                                        {% if target_user %}
+                                            {% if target_user.user_category == value %}selected{% endif %}
+                                        {% else %}
+                                            {% if value == 'ALCHE_MU' %}selected{% endif %}
+                                        {% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
                         <label class="form-label fw-medium" for="password">
-                            {% if target_user %}New password (leave blank to keep){% else %}Password *{% endif %}
+                            {% if target_user %}New password (optional){% else %}Password *{% endif %}
                         </label>
-                        <input type="password" id="password" name="password" class="form-control" {% if not target_user %}required{% endif %}>
+                        <input type="password"
+                               id="password"
+                               name="password"
+                               class="form-control"
+                               autocomplete="new-password"
+                               placeholder="{% if target_user %}Leave blank to keep current{% else %}Minimum 8 characters{% endif %}"
+                               {% if not target_user %}required{% endif %}>
                     </div>
                 </div>
 
-                <div class="row g-3 mb-3">
-                    <div class="col-md-3">
+                {# Academic Info (Students Only: ALCHE_MU & ALU_RW) #}
+                <div class="row g-3 mb-3" id="student-academic-row">
+                    <div class="col-md-4">
+                        <label class="form-label fw-medium" for="student_id">Student ID</label>
+                        <input type="text"
+                               id="student_id"
+                               name="student_id"
+                               maxlength="30"
+                               value="{{ target_user.student_id|default:'' }}"
+                               class="form-control">
+                    </div>
+                    <div class="col-md-4">
                         <label class="form-label fw-medium" for="course">Course</label>
                         <select id="course" name="course" class="form-select">
                             <option value="">None</option>
@@ -82,14 +155,24 @@
                             {% endfor %}
                         </select>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-4">
                         <label class="form-label fw-medium" for="cohort">Cohort</label>
-                        <input type="text" id="cohort" name="cohort" maxlength="4" value="{{ target_user.cohort|default:'' }}" class="form-control" placeholder="e.g. F'25">
+                        <input type="text"
+                               id="cohort"
+                               name="cohort"
+                               maxlength="4"
+                               value="{{ target_user.cohort|default:'' }}"
+                               class="form-control"
+                               placeholder="e.g. F'25">
                     </div>
-                    <div class="col-md-3">
-                        <label class="form-label fw-medium" for="residence">Residence hall</label>
+                </div>
+
+                {# 1. ALCHE Mauritius Students Only: Residence & Room #}
+                <div class="row g-3 mb-3" id="alche-location-row">
+                    <div class="col-md-6">
+                        <label class="form-label fw-medium" for="residence">Residence hall *</label>
                         <select id="residence" name="residence" class="form-select">
-                            <option value="">Off-campus / None</option>
+                            <option value="">Select residence...</option>
                             {% for value, label in residences %}
                                 <option value="{{ value }}" {% if target_user and target_user.residence == value %}selected{% endif %}>
                                     {{ label }}
@@ -97,44 +180,278 @@
                             {% endfor %}
                         </select>
                     </div>
-                    <div class="col-md-3">
-                        <label class="form-label fw-medium" for="room_number">Room number</label>
-                        <input type="text" id="room_number" name="room_number" maxlength="4" value="{{ target_user.room_number|default:'' }}" class="form-control" placeholder="e.g. S101">
+                    <div class="col-md-6">
+                        <label class="form-label fw-medium" for="room_number">Room number *</label>
+                        <input type="text"
+                               id="room_number"
+                               name="room_number"
+                               maxlength="4"
+                               value="{{ target_user.room_number|default:'' }}"
+                               class="form-control"
+                               placeholder="e.g. S101">
                     </div>
                 </div>
 
+                {# 2 & 3. ALU Rwanda & Regional Outsiders: Street Address, City, Postal Code #}
+                <div class="row g-3 mb-3" id="regional-location-row">
+                    <div class="col-md-6" id="street-address-col">
+                        <label class="form-label fw-medium" for="street_address" id="street-address-label">Street address *</label>
+                        <input type="text"
+                               id="street_address"
+                               name="street_address"
+                               maxlength="255"
+                               value="{{ target_user.street_address|default:'' }}"
+                               class="form-control"
+                               placeholder="Enter street address">
+                    </div>
+                    <div class="col-md-3" id="city-col">
+                        <label class="form-label fw-medium" for="city">City / District *</label>
+                        <input type="text"
+                               id="city"
+                               name="city"
+                               maxlength="100"
+                               value="{{ target_user.city|default:'' }}"
+                               class="form-control"
+                               placeholder="e.g. Port Louis / Kigali">
+                    </div>
+                    <div class="col-md-3" id="postal-code-col">
+                        <label class="form-label fw-medium" for="postal_code">Postal code *</label>
+                        <input type="text"
+                               id="postal_code"
+                               name="postal_code"
+                               maxlength="10"
+                               value="{{ target_user.postal_code|default:'' }}"
+                               class="form-control"
+                               placeholder="e.g. 21001">
+                    </div>
+                </div>
+
+                {# Avatar #}
                 <div class="mb-3">
                     <label class="form-label fw-medium" for="avatar">Profile avatar</label>
                     {% if target_user and target_user.avatar %}
-                        <div class="mb-2">
+                        <div class="mb-2 d-flex align-items-center gap-2">
                             <img src="{{ target_user.avatar.url }}" alt="{{ target_user.full_name }}" class="rounded-circle border" style="height: 56px; width: 56px; object-fit: cover;">
+                            <span class="small text-secondary">Current photo (upload a new file to replace)</span>
                         </div>
                     {% endif %}
-                    <input type="file" id="avatar" name="avatar" accept="image/*" class="form-control">
+                    <input type="file" id="avatar" name="avatar" accept="image/jpeg,image/png,image/webp" class="form-control">
                 </div>
 
+                {# Permissions #}
                 <div class="d-flex flex-wrap gap-4 mb-4">
                     <div class="form-check">
-                        <input class="form-check-input" type="checkbox" id="is_active" name="is_active" {% if target_user %}{% if target_user.is_active %}checked{% endif %}{% else %}checked{% endif %}>
+                        <input class="form-check-input"
+                               type="checkbox"
+                               id="is_active"
+                               name="is_active"
+                               {% if target_user %}{% if target_user.is_active %}checked{% endif %}{% else %}checked{% endif %}>
                         <label class="form-check-label fw-medium" for="is_active">Active account</label>
                     </div>
                     <div class="form-check">
-                        <input class="form-check-input" type="checkbox" id="is_email_verified" name="is_email_verified" {% if target_user and target_user.is_email_verified %}checked{% endif %}>
+                        <input class="form-check-input"
+                               type="checkbox"
+                               id="is_email_verified"
+                               name="is_email_verified"
+                               {% if target_user and target_user.is_email_verified %}checked{% endif %}>
                         <label class="form-check-label fw-medium" for="is_email_verified">Email verified</label>
                     </div>
                     <div class="form-check">
-                        <input class="form-check-input" type="checkbox" id="is_staff" name="is_staff" {% if target_user and target_user.is_staff %}checked{% endif %}>
+                        <input class="form-check-input"
+                               type="checkbox"
+                               id="is_staff"
+                               name="is_staff"
+                               {% if target_user and target_user.is_staff %}checked{% endif %}>
                         <label class="form-check-label fw-medium" for="is_staff">Staff access (Operations &amp; Django admin)</label>
                     </div>
                 </div>
 
                 <div class="d-flex flex-wrap gap-2 pt-3 border-top">
                     <button type="submit" class="btn btn-dark">
-                        <i class="bi bi-check2 me-1" aria-hidden="true"></i>Save user
+                        <i class="bi bi-check2 me-1" aria-hidden="true"></i>
+                        {% if target_user %}Save changes{% else %}Create user{% endif %}
                     </button>
                     <a href="{% url 'operations:users' %}" class="btn ops-btn-gold-outline">Cancel</a>
                 </div>
             </form>
         </div>
     </section>
+    {% if target_user %}
+        <section class="ops-card w-100 mt-4" aria-labelledby="delete-user-heading">
+            <div class="ops-card-header px-3 px-lg-4 py-3">
+                <h2 class="h5 ops-card-title mb-1" id="delete-user-heading">
+                    <i class="bi bi-trash me-2" aria-hidden="true"></i>Delete user account
+                </h2>
+                <p class="small ops-card-subtitle mb-0">
+                    Permanently delete this user account and all associated data. This action cannot be undone.
+                </p>
+            </div>
+            <div class="p-3 p-lg-4">
+                <form method="post" action="{% url 'operations:delete_user' target_user.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash me-1" aria-hidden="true"></i>Delete user
+                    </button>
+                </form>
+            </div>
+        </section>
+    {% endif %}
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const form = document.getElementById("ops-user-form");
+            const countrySelect = document.getElementById("country");
+            const categorySelect = document.getElementById("user_category");
+
+            const academicRow = document.getElementById("student-academic-row");
+            const studentIdInput = document.getElementById("student_id");
+            const courseInput = document.getElementById("course");
+            const cohortInput = document.getElementById("cohort");
+
+            const alcheRow = document.getElementById("alche-location-row");
+            const residenceInput = document.getElementById("residence");
+            const roomInput = document.getElementById("room_number");
+
+            const regionalRow = document.getElementById("regional-location-row");
+            const streetCol = document.getElementById("street-address-col");
+            const streetLabel = document.getElementById("street-address-label");
+            const streetInput = document.getElementById("street_address");
+            const cityCol = document.getElementById("city-col");
+            const cityInput = document.getElementById("city");
+            const postalCol = document.getElementById("postal-code-col");
+            const postalInput = document.getElementById("postal_code");
+
+            const rules = {
+                ALCHE_MU: {
+                    student: true,
+                    alche: true,
+                    street: false,
+                    city: false,
+                    postal: false
+                },
+                ALU_RW: {
+                    student: true,
+                    alche: false,
+                    street: true,
+                    city: false,
+                    postal: false,
+                    streetLabel: "Campus / Kigali address *",
+                    streetPlaceholder: "e.g., Bumbogo, Kigali Innovation City",
+                    streetColClass: "col-12"
+                },
+                OUTSIDER_MU: {
+                    student: false,
+                    alche: false,
+                    street: true,
+                    city: true,
+                    postal: true,
+                    streetLabel: "Full street address *",
+                    streetPlaceholder: "House/Building No., Street Name",
+                    streetColClass: "col-md-6"
+                },
+                OUTSIDER_RW: {
+                    student: false,
+                    alche: false,
+                    street: true,
+                    city: true,
+                    postal: false,
+                    streetLabel: "Full street / sector address *",
+                    streetPlaceholder: "Street / Cell / Sector",
+                    streetColClass: "col-md-8"
+                }
+            };
+
+            function filterCategories() {
+                const selectedCountry = countrySelect.value;
+                let firstValid = null;
+                let currentValid = false;
+
+                Array.from(categorySelect.options).forEach((opt) => {
+                    const matches = opt.dataset.country === selectedCountry;
+                    opt.hidden = !matches;
+                    opt.disabled = !matches;
+                    if (matches) {
+                        if (!firstValid) firstValid = opt;
+                        if (opt.value === categorySelect.value) currentValid = true;
+                    }
+                });
+
+                if (!currentValid && firstValid) {
+                    categorySelect.value = firstValid.value;
+                }
+            }
+
+            function syncFormFields() {
+                const rule = rules[categorySelect.value] || rules.ALCHE_MU;
+
+                // 1. Academic fields (Students only)
+                academicRow.classList.toggle("d-none", !rule.student);
+                studentIdInput.disabled = !rule.student;
+                courseInput.disabled = !rule.student;
+                cohortInput.disabled = !rule.student;
+
+                // 2. ALCHE Mauritius residence + room
+                alcheRow.classList.toggle("d-none", !rule.alche);
+                residenceInput.disabled = !rule.alche;
+                roomInput.disabled = !rule.alche;
+                residenceInput.required = rule.alche;
+                roomInput.required = rule.alche;
+
+                // 3. Regional address row
+                regionalRow.classList.toggle("d-none", !rule.street);
+                streetInput.disabled = !rule.street;
+                streetInput.required = rule.street;
+                if (rule.streetLabel) streetLabel.textContent = rule.streetLabel;
+                if (rule.streetPlaceholder) streetInput.placeholder = rule.streetPlaceholder;
+                if (rule.streetColClass) {
+                    streetCol.className = rule.streetColClass;
+                }
+
+                // 4. City (Outsiders only)
+                cityCol.classList.toggle("d-none", !rule.city);
+                cityCol.className = rule.postal ? "col-md-3" : "col-md-4";
+                if (!rule.city) cityCol.classList.add("d-none");
+                cityInput.disabled = !rule.city;
+                cityInput.required = rule.city;
+
+                // 5. Postal Code (Mauritius outsiders only)
+                postalCol.classList.toggle("d-none", !rule.postal);
+                postalInput.disabled = !rule.postal;
+                postalInput.required = rule.postal;
+            }
+
+            // Ensure disabled fields are temporarily re-enabled as empty values on submit
+            // so the backend view clears old DB values when editing an existing user's category.
+            if (form) {
+                form.addEventListener("submit", function () {
+                    [studentIdInput, courseInput, cohortInput, residenceInput, roomInput, streetInput, cityInput, postalInput].forEach((el) => {
+                        if (el && el.disabled) {
+                            el.value = "";
+                            el.disabled = false;
+                        }
+                    });
+                });
+            }
+
+            countrySelect.addEventListener("change", function () {
+                filterCategories();
+                syncFormFields();
+            });
+            categorySelect.addEventListener("change", syncFormFields);
+
+            if (roomInput) {
+                roomInput.addEventListener("input", function () {
+                    this.value = this.value.toUpperCase();
+                });
+            }
+            if (cohortInput) {
+                cohortInput.addEventListener("input", function () {
+                    this.value = this.value.toUpperCase();
+                });
+            }
+
+            // Initial sync on page load (works cleanly for both Create and Edit)
+            filterCategories();
+            syncFormFields();
+        });
+    </script>
 {% endblock %}

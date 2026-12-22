@@ -4,7 +4,7 @@
 {% block breadcrumb %}Stores{% endblock %}
 {% block page_kicker %}Administration{% endblock %}
 {% block page_heading %}{% if store %}Edit store: {{ store.name }}{% else %}Create store{% endif %}{% endblock %}
-{% block page_description %}Configure storefront profile, owner, business classification, and moderation status.{% endblock %}
+{% block page_description %}Configure storefront profile, owner, country location, business classification, and moderation status.{% endblock %}
 {% block stores_nav_class %}active{% endblock %}
 
 {% block page_actions %}
@@ -96,22 +96,59 @@
                     </div>
                 </div>
 
+                <!-- Country & Location Details -->
+                <div class="row g-3 mb-3 p-3 bg-light rounded mx-0">
+                    <div class="col-md-3">
+                        <label class="form-label fw-medium" for="country">Country *</label>
+                        <select id="country" name="country" class="form-select" required>
+                            <option value="RW" {% if not store or store.country == "RW" %}selected{% endif %}>Rwanda (RWF)</option>
+                            <option value="MU" {% if store and store.country == "MU" %}selected{% endif %}>Mauritius (MUR)</option>
+                        </select>
+                    </div>
+
+                    <!-- Rwanda Location Fields -->
+                    <div class="col-md-3 rw-location-field">
+                        <label class="form-label fw-medium" for="region">Province *</label>
+                        <select id="region" name="region" class="form-select">
+                            <option value="">Select province...</option>
+                            <option value="Kigali" {% if store and store.region == "Kigali" %}selected{% endif %}>Kigali</option>
+                            <option value="Eastern Province" {% if store and store.region == "Eastern Province" %}selected{% endif %}>Eastern Province</option>
+                            <option value="Northern Province" {% if store and store.region == "Northern Province" %}selected{% endif %}>Northern Province</option>
+                            <option value="Southern Province" {% if store and store.region == "Southern Province" %}selected{% endif %}>Southern Province</option>
+                            <option value="Western Province" {% if store and store.region == "Western Province" %}selected{% endif %}>Western Province</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3 rw-location-field">
+                        <label class="form-label fw-medium" for="city">City / District *</label>
+                        <input type="text" id="city" name="city" maxlength="100" value="{% if store and store.country == 'RW' %}{{ store.city }}{% endif %}" class="form-control" placeholder="e.g. Kigali, Gasabo, Huye">
+                    </div>
+
+                    <div class="col-md-3 rw-location-field">
+                        <label class="form-label fw-medium" for="rwanda_address">Full Store / Pickup Address *</label>
+                        <input type="text" id="rwanda_address" name="rwanda_address" maxlength="255" value="{% if store and store.country == 'RW' %}{{ store.pickup_location }}{% endif %}" class="form-control" placeholder="e.g. KG 7 Ave, Kigali Heights">
+                    </div>
+
+                    <!-- Mauritius Campus CharField -->
+                    <div class="col-md-9 mu-location-field d-none">
+                        <label class="form-label fw-medium" for="campus_location">Campus Location *</label>
+                        <input type="text" id="campus_location" name="campus_location" maxlength="255" value="{% if store and store.country == 'MU' %}{{ store.pickup_location }}{% endif %}" class="form-control" placeholder="e.g. Kongo K212, Songhai Kitchen 2, or Maps M110">
+                    </div>
+                </div>
+
+                <!-- Contact Details -->
                 <div class="row g-3 mb-3">
-                    <div class="col-md-3">
+                    <div class="col-md-4">
                         <label class="form-label fw-medium" for="contact_phone">Contact phone</label>
-                        <input type="text" id="contact_phone" name="contact_phone" maxlength="16" value="{{ store.contact_phone|default:'' }}" class="form-control">
+                        <input type="text" id="contact_phone" name="contact_phone" maxlength="16" value="{{ store.contact_phone|default:'' }}" class="form-control" placeholder="+250 7XX XXX XXX">
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-4">
                         <label class="form-label fw-medium" for="whatsapp">WhatsApp</label>
-                        <input type="text" id="whatsapp" name="whatsapp" maxlength="16" value="{{ store.whatsapp|default:'' }}" class="form-control">
+                        <input type="text" id="whatsapp" name="whatsapp" maxlength="16" value="{{ store.whatsapp|default:'' }}" class="form-control" placeholder="+250 7XX XXX XXX">
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-4">
                         <label class="form-label fw-medium" for="contact_email">Contact email</label>
                         <input type="email" id="contact_email" name="contact_email" value="{{ store.contact_email|default:'' }}" class="form-control">
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label fw-medium" for="pickup_location">Pickup location</label>
-                        <input type="text" id="pickup_location" name="pickup_location" maxlength="150" value="{{ store.pickup_location|default:'' }}" class="form-control" placeholder="e.g. Campus Hub / Hall">
                     </div>
                 </div>
 
@@ -160,4 +197,45 @@
             </form>
         </div>
     </section>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const countrySelect = document.getElementById("country");
+            const rwFields = document.querySelectorAll(".rw-location-field");
+            const muFields = document.querySelectorAll(".mu-location-field");
+            const regionInput = document.getElementById("region");
+            const cityInput = document.getElementById("city");
+            const rwAddressInput = document.getElementById("rwanda_address");
+            const campusInput = document.getElementById("campus_location");
+            const phoneInput = document.getElementById("contact_phone");
+            const whatsappInput = document.getElementById("whatsapp");
+
+            if (!countrySelect) return;
+
+            function syncCountryFields() {
+                const isMauritius = countrySelect.value === "MU";
+
+                rwFields.forEach(function (el) {
+                    el.classList.toggle("d-none", isMauritius);
+                });
+                muFields.forEach(function (el) {
+                    el.classList.toggle("d-none", !isMauritius);
+                });
+
+                if (regionInput) regionInput.required = !isMauritius;
+                if (cityInput) cityInput.required = !isMauritius;
+                if (rwAddressInput) rwAddressInput.required = !isMauritius;
+                if (campusInput) campusInput.required = isMauritius;
+
+                const placeholder = isMauritius ? "+230 5XXX XXXX" : "+250 7XX XXX XXX";
+                if (phoneInput) phoneInput.placeholder = placeholder;
+                if (whatsappInput) whatsappInput.placeholder = placeholder;
+            }
+
+            syncCountryFields();
+            countrySelect.addEventListener("change", syncCountryFields);
+        });
+    </script>
 {% endblock %}

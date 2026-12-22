@@ -193,6 +193,11 @@
                             </span>
                         {% endif %}
                     </a>
+                    <a class="ops-nav-link {% block plans_nav_class %}{% if request.resolver_match.url_name == 'manage_plans' %}active{% endif %}{% endblock %}"
+                       href="{% url 'operations:manage_plans' %}">
+                        <i class="bi bi-graph-up" aria-hidden="true"></i>
+                        <span>Commission plans</span>
+                    </a>
 
                     {# System & Communications #}
                     <div class="ops-sidebar-caption">System &amp; Communications</div>

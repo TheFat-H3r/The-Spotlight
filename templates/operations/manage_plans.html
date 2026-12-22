@@ -1,0 +1,227 @@
+{% extends "operations/base.html" %}
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h4 class="mb-0">{{ page_title }}</h4>
+    <small class="text-muted">Create, configure, and manage marketplace commission &amp; subscription tiers</small>
+  </div>
+  {% if editing_plan %}
+    <a href="{% url 'operations:manage_plans' %}" class="btn btn-outline-secondary btn-sm">
+      + Create New Plan
+    </a>
+  {% endif %}
+</div>
+
+<div class="row g-4 align-items-start">
+  <!-- Left Column: Create / Edit Plan Form -->
+  <div class="col-lg-4">
+    <div class="card {% if editing_plan %}border-primary{% endif %}">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <strong>
+          {% if editing_plan %}
+            Edit Plan: {{ editing_plan.name }}
+          {% else %}
+            Create New Plan
+          {% endif %}
+        </strong>
+        {% if editing_plan %}
+          <span class="badge bg-primary">Editing</span>
+        {% endif %}
+      </div>
+
+      <div class="card-body">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="action" value="save">
+          {% if editing_plan %}
+            <input type="hidden" name="plan_id" value="{{ editing_plan.id }}">
+          {% endif %}
+
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger small">
+              {{ form.non_field_errors }}
+            </div>
+          {% endif %}
+
+          <div class="mb-3">
+            <label for="{{ form.name.id_for_label }}" class="form-label">Plan Name*</label>
+            {{ form.name }}
+            {% if form.name.errors %}
+              <div class="text-danger small mt-1">{{ form.name.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="{{ form.commission_rate.id_for_label }}" class="form-label">Commission (%)*</label>
+              {{ form.commission_rate }}
+              {% if form.commission_rate.errors %}
+                <div class="text-danger small mt-1">{{ form.commission_rate.errors.0 }}</div>
+              {% endif %}
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label for="{{ form.monthly_base_fee.id_for_label }}" class="form-label">Base Fee (MUR)*</label>
+              {{ form.monthly_base_fee }}
+              {% if form.monthly_base_fee.errors %}
+                <div class="text-danger small mt-1">{{ form.monthly_base_fee.errors.0 }}</div>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="{{ form.default_trial_days.id_for_label }}" class="form-label">Default Free Trial (Days)</label>
+            {{ form.default_trial_days }}
+            <div class="form-text">Sales during trial incur 0% commission. Set 0 for no trial.</div>
+            {% if form.default_trial_days.errors %}
+              <div class="text-danger small mt-1">{{ form.default_trial_days.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <div class="mb-3">
+            <label for="{{ form.description.id_for_label }}" class="form-label">Description</label>
+            {{ form.description }}
+            {% if form.description.errors %}
+              <div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <div class="form-check form-switch mb-4">
+            {{ form.is_active }}
+            <label class="form-check-label" for="{{ form.is_active.id_for_label }}">
+              Active (visible to stores)
+            </label>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-grow-1">
+              {% if editing_plan %}Save Changes{% else %}Create Plan{% endif %}
+            </button>
+            {% if editing_plan %}
+              <a href="{% url 'operations:manage_plans' %}" class="btn btn-outline-secondary">
+                Cancel
+              </a>
+            {% endif %}
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Column: Existing Plans Table -->
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <strong>Configured Plans ({{ plans|length }})</strong>
+        <small class="text-muted">Note: FRW stores automatically convert MUR base fees &times; 30</small>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Plan</th>
+              <th>Commission</th>
+              <th>Monthly Base Fee</th>
+              <th>Trial</th>
+              <th>Stores</th>
+              <th>Status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for plan in plans %}
+            <tr class="{% if editing_plan and editing_plan.id == plan.id %}table-primary{% endif %}">
+              <td>
+                <div class="fw-semibold">{{ plan.name }}</div>
+              </td>
+              <td>
+                <span class="fw-semibold">{{ plan.commission_rate }}%</span>
+              </td>
+              <td>
+                {% if plan.monthly_base_fee > 0 %}
+                  MUR {{ plan.monthly_base_fee|floatformat:2 }}
+                {% else %}
+                  <span class="text-muted">MUR 0.00</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if plan.default_trial_days > 0 %}
+                  {{ plan.default_trial_days }}d
+                {% else %}
+                  <span class="text-muted">None</span>
+                {% endif %}
+              </td>
+              <td>
+                <span class="badge bg-light text-dark border" title="Active / Total subscriptions">
+                  {{ plan.active_subscribers }} active / {{ plan.total_subscribers }} total
+                </span>
+              </td>
+              <td>
+                {% if plan.is_active %}
+                  <span class="badge bg-success">Active</span>
+                {% else %}
+                  <span class="badge bg-secondary">Inactive</span>
+                {% endif %}
+              </td>
+              <td class="text-end text-nowrap">
+                <a
+                  href="?edit={{ plan.id }}"
+                  class="btn btn-sm btn-outline-primary"
+                >
+                  Edit
+                </a>
+
+                <form method="post" class="d-inline">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="toggle_active">
+                  <input type="hidden" name="plan_id" value="{{ plan.id }}">
+                  <button
+                    type="submit"
+                    class="btn btn-sm {% if plan.is_active %}btn-outline-warning{% else %}btn-outline-success{% endif %}"
+                  >
+                    {% if plan.is_active %}Deactivate{% else %}Activate{% endif %}
+                  </button>
+                </form>
+
+                {% if plan.total_subscribers == 0 %}
+                  <form
+                    method="post"
+                    class="d-inline"
+                    onsubmit="return confirm('Delete plan &quot;{{ plan.name }}&quot;? This cannot be undone.');"
+                  >
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="plan_id" value="{{ plan.id }}">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                      Delete
+                    </button>
+                  </form>
+                {% else %}
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-secondary"
+                    disabled
+                    title="Cannot delete while stores are assigned to this plan"
+                  >
+                    In Use
+                  </button>
+                {% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="7" class="text-center py-4 text-body-secondary">
+                No commission plans created yet. Use the form on the left to add your first tier.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

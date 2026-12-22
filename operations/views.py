@@ -4,19 +4,29 @@ from decimal import Decimal, InvalidOperation
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth import update_session_auth_hash
-from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError
 from django.db.models import Q, Avg, Count, ProtectedError, Sum
 from django.forms import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.dateparse import parse_date, parse_datetime
-
+from django.views.decorators.http import require_POST
+from .services import generate_store_payout
 from accounts.models import User
 from marketing.models import Advertisement, Announcement
+from operations.forms import CommissionPlanForm
 from operations.models import AdminNotification, BroadcastAnnouncement, CommissionPlan, Complaint, Payout, PlatformSettings, StoreSubscription
 from stores.models import BusinessType, Category, Product, Review, Service, Store, unique_slug
 from transactions.models import Booking, Order
+
+RWANDA_PROVINCES = [
+    "Kigali City",
+    "Northern Province",
+    "Southern Province",
+    "Eastern Province",
+    "Western Province",
+]
 
 @staff_member_required
 def admin_home(request):
@@ -539,8 +549,25 @@ def store_form(request, pk=None):
         business_type_id = request.POST.get("business_type")
         owner_id = request.POST.get("owner") or (store.owner_id if store else None)
 
+        country = request.POST.get("country", Store.Country.RWANDA).strip()
+        if country not in Store.Country.values:
+            country = Store.Country.RWANDA
+
+        if country == Store.Country.MAURITIUS:
+            region = ""
+            city = ""
+            pickup_location = request.POST.get("campus_location", "").strip()
+        else:
+            region = request.POST.get("region", "").strip()
+            city = request.POST.get("city", "").strip()
+            pickup_location = request.POST.get("rwanda_address", "").strip()
+
         if not (name and business_type_id and owner_id):
             messages.error(request, "Store name, owner, and business type are required.")
+        elif country == Store.Country.RWANDA and not (region and city and pickup_location):
+            messages.error(request, "Province, city/district, and full address are required for stores in Rwanda.")
+        elif country == Store.Country.MAURITIUS and not pickup_location:
+            messages.error(request, "Campus location is required for stores in Mauritius.")
         else:
             if store is None:
                 store = Store(owner_id=owner_id)
@@ -551,10 +578,13 @@ def store_form(request, pk=None):
             store.tagline = request.POST.get("tagline", "").strip()
             store.description = request.POST.get("description", "").strip()
             store.business_type_id = business_type_id
+            store.country = country
+            store.region = region
+            store.city = city
+            store.pickup_location = pickup_location
             store.contact_phone = request.POST.get("contact_phone", "").strip()
             store.contact_email = request.POST.get("contact_email", "").strip()
             store.whatsapp = request.POST.get("whatsapp", "").strip()
-            store.pickup_location = request.POST.get("pickup_location", "").strip()
             store.status = request.POST.get("status", Store.Status.ACTIVE)
             store.offers_delivery = request.POST.get("offers_delivery") == "on"
             store.is_accepting_orders = request.POST.get("is_accepting_orders") == "on"
@@ -565,11 +595,16 @@ def store_form(request, pk=None):
             if request.FILES.get("banner"):
                 store.banner = request.FILES["banner"]
 
-            store.save()
-            store.categories.set(request.POST.getlist("categories"))
-
-            messages.success(request, f"Store '{store.name}' saved.")
-            return redirect("operations:stores")
+            try:
+                store.full_clean()
+                store.save()
+                store.categories.set(request.POST.getlist("categories"))
+                messages.success(request, f"Store '{store.name}' saved.")
+                return redirect("operations:stores")
+            except ValidationError as exc:
+                for field_errors in exc.message_dict.values():
+                    for err in field_errors:
+                        messages.error(request, err)
 
     return render(
         request,
@@ -581,6 +616,7 @@ def store_form(request, pk=None):
             "categories": categories,
             "selected_category_ids": set(store.categories.values_list("id", flat=True)) if store else set(),
             "statuses": Store.Status.choices,
+            "countries": Store.Country.choices,
         },
     )
 
@@ -931,59 +967,107 @@ def user_form(request, pk=None):
         email = request.POST.get("email", "").strip().lower()
         full_name = request.POST.get("full_name", "").strip()
         phone = request.POST.get("phone", "").strip()
-        student_id = request.POST.get("student_id", "").strip()
         role = request.POST.get("role", User.Role.CUSTOMER)
+        country = request.POST.get("country", User.Country.MAURITIUS).strip()
+        user_category = request.POST.get("user_category", User.UserCategory.ALCHE_MU).strip()
+        password = request.POST.get("password", "")
+
+        # Academic fields (ALCHE_MU & ALU_RW)
+        student_id = request.POST.get("student_id", "").strip()
         course = request.POST.get("course", "").strip()
         cohort = request.POST.get("cohort", "").strip().upper()
+
+        # Location fields
         residence = request.POST.get("residence", "").strip()
         room_number = request.POST.get("room_number", "").strip().upper()
-        password = request.POST.get("password", "")
+        street_address = request.POST.get("street_address", "").strip()
+        city = request.POST.get("city", "").strip()
+        postal_code = request.POST.get("postal_code", "").strip()
 
         is_active = request.POST.get("is_active") == "on"
         is_staff = request.POST.get("is_staff") == "on"
         is_email_verified = request.POST.get("is_email_verified") == "on"
 
+        is_new = target is None
+        instance = User(email=email) if is_new else target
+        instance.email = email
+        instance.full_name = full_name
+        instance.phone = phone
+        instance.role = role
+        instance.country = country
+        instance.user_category = user_category
+        instance.is_active = is_active
+        instance.is_staff = True if role == User.Role.ADMIN else is_staff
+        instance.is_email_verified = is_email_verified
+
+        # Normalize academic & location attributes based on selected user_category
+        if user_category == User.UserCategory.ALCHE_MU:
+            instance.student_id = student_id
+            instance.course = course
+            instance.cohort = cohort
+            instance.residence = residence
+            instance.room_number = room_number
+            instance.street_address = ""
+            instance.city = ""
+            instance.postal_code = ""
+        elif user_category == User.UserCategory.ALU_RW:
+            instance.student_id = student_id
+            instance.course = course
+            instance.cohort = cohort
+            instance.residence = ""
+            instance.room_number = ""
+            instance.street_address = street_address
+            instance.city = ""
+            instance.postal_code = ""
+        elif user_category == User.UserCategory.OUTSIDER_MU:
+            instance.student_id = ""
+            instance.course = ""
+            instance.cohort = ""
+            instance.residence = ""
+            instance.room_number = ""
+            instance.street_address = street_address
+            instance.city = city
+            instance.postal_code = postal_code
+        else:  # OUTSIDER_RW
+            instance.student_id = ""
+            instance.course = ""
+            instance.cohort = ""
+            instance.residence = ""
+            instance.room_number = ""
+            instance.street_address = street_address
+            instance.city = city
+            instance.postal_code = ""
+
+        if request.FILES.get("avatar"):
+            instance.avatar = request.FILES["avatar"]
+
         if not (email and full_name):
             messages.error(request, "Email and full name are required.")
-        elif target is None and not password:
+            target = instance
+        elif is_new and not password:
             messages.error(request, "A password is required when creating a new user.")
-        elif target and target.pk == request.user.pk and (not is_active or role != User.Role.ADMIN):
+            target = instance
+        elif not is_new and instance.pk == request.user.pk and (not is_active or role != User.Role.ADMIN):
             messages.error(request, "You cannot deactivate your own account or demote your own Admin role.")
+            target = instance
         else:
-            is_new = target is None
-            if is_new:
-                target = User(email=email)
-            else:
-                target.email = email
-
-            target.full_name = full_name
-            target.phone = phone
-            target.student_id = student_id
-            target.role = role
-            target.course = course
-            target.cohort = cohort
-            target.residence = residence
-            target.room_number = room_number
-            target.is_active = is_active
-            target.is_staff = True if role == User.Role.ADMIN else is_staff
-            target.is_email_verified = is_email_verified
-
             if password:
-                target.set_password(password)
-
-            if request.FILES.get("avatar"):
-                target.avatar = request.FILES["avatar"]
+                instance.set_password(password)
 
             try:
-                target.full_clean(exclude=["password"] if not password else None)
-                target.save()
-                messages.success(request, f"User '{target.full_name}' saved.")
+                instance.full_clean(exclude=["password"] if not password else None)
+                instance.save()
+                action_label = "created" if is_new else "updated"
+                messages.success(request, f"User '{instance.full_name}' {action_label} successfully.")
                 return redirect("operations:users")
             except ValidationError as exc:
+                target = instance
                 for field, errs in exc.message_dict.items():
+                    label = "General" if field == "__all__" else field.replace("_", " ").title()
                     for err in errs:
-                        messages.error(request, f"{field.replace('_', ' ').title()}: {err}")
+                        messages.error(request, f"{label}: {err}")
             except IntegrityError:
+                target = instance
                 messages.error(request, "A user with this email already exists.")
 
     return render(
@@ -992,10 +1076,38 @@ def user_form(request, pk=None):
         {
             "target_user": target,
             "roles": User.Role.choices,
+            "countries": User.Country.choices,
+            "categories": User.UserCategory.choices,
             "courses": User.Course.choices,
             "residences": User.Residence.choices,
         },
     )
+
+
+@staff_member_required
+@require_POST
+def user_delete(request, pk):
+    target = get_object_or_404(User, pk=pk)
+
+    if target.pk == request.user.pk:
+        messages.error(request, "You cannot delete your own administrator account.")
+        return redirect("operations:users")
+
+    if target.is_superuser and not request.user.is_superuser:
+        messages.error(request, "Only a superuser can delete another superuser account.")
+        return redirect("operations:users")
+
+    display_name = target.full_name or target.email
+    try:
+        target.delete()
+        messages.success(request, f"User '{display_name}' has been permanently deleted.")
+    except ProtectedError:
+        messages.error(
+            request,
+            f"Cannot delete '{display_name}' because they have protected records (such as orders or stores). Suspend the account instead.",
+        )
+
+    return redirect("operations:users")
 
 @staff_member_required
 def manage_orders(request):
@@ -1322,6 +1434,71 @@ def manage_payouts(request):
         },
     )
 
+@staff_member_required
+def manage_commission_plans(request):
+    edit_id = request.GET.get("edit") or request.POST.get("plan_id")
+    editing_plan = None
+
+    if edit_id and str(edit_id).isdigit():
+        editing_plan = get_object_or_404(CommissionPlan, pk=edit_id)
+
+    if request.method == "POST":
+        action = request.POST.get("action", "save")
+
+        # 1. Quick Toggle Active / Inactive
+        if action == "toggle_active" and editing_plan:
+            editing_plan.is_active = not editing_plan.is_active
+            editing_plan.save(update_fields=["is_active"])
+            status_word = "activated" if editing_plan.is_active else "deactivated"
+            messages.success(request, f"Plan '{editing_plan.name}' has been {status_word}.")
+            return redirect(reverse("operations:manage_plans"))
+
+        # 2. Delete Plan (protected if StoreSubscriptions reference it)
+        if action == "delete" and editing_plan:
+            plan_name = editing_plan.name
+            try:
+                editing_plan.delete()
+                messages.success(request, f"Plan '{plan_name}' was deleted.")
+            except ProtectedError:
+                messages.error(
+                    request,
+                    f"Cannot delete '{plan_name}' because one or more stores are currently assigned to it. "
+                    "Deactivate the plan instead or migrate those stores first.",
+                )
+            return redirect(reverse("operations:manage_plans"))
+
+        # 3. Create or Update Plan
+        form = CommissionPlanForm(request.POST, instance=editing_plan)
+        if form.is_valid():
+            saved_plan = form.save()
+            verb = "updated" if editing_plan else "created"
+            messages.success(request, f"Commission plan '{saved_plan.name}' {verb} successfully.")
+            return redirect(reverse("operations:manage_plans"))
+    else:
+        form = CommissionPlanForm(instance=editing_plan)
+
+    plans = (
+        CommissionPlan.objects.annotate(
+            total_subscribers=Count("subscriptions", distinct=True),
+            active_subscribers=Count(
+                "subscriptions",
+                filter=Q(subscriptions__status__in=["trial", "active", "grace"]),
+                distinct=True,
+            ),
+        )
+        .order_by("-is_active", "commission_rate", "monthly_base_fee")
+    )
+
+    return render(
+        request,
+        "operations/manage_plans.html",
+        {
+            "page_title": "Manage Subscription & Commission Plans",
+            "plans": plans,
+            "form": form,
+            "editing_plan": editing_plan,
+        },
+    )
 
 @staff_member_required
 def payout_detail(request, pk):
@@ -1580,19 +1757,43 @@ def admin_settings(request):
             student_id = request.POST.get("student_id", "").strip()
             course = request.POST.get("course", "").strip()
             cohort = request.POST.get("cohort", "").strip().upper()
+            country = request.POST.get("country", "MU").strip().upper()
             residence = request.POST.get("residence", "").strip()
             room_number = request.POST.get("room_number", "").strip().upper()
+            region = request.POST.get("region", "").strip()
+            city = request.POST.get("city", "").strip()
+            full_address = request.POST.get("full_address", "").strip()
 
             if not full_name:
                 messages.error(request, "Full name is required.")
+            elif country not in ("MU", "RW"):
+                messages.error(request, "Please select a valid country.")
             else:
                 user.full_name = full_name
                 user.phone = phone
                 user.student_id = student_id
                 user.course = course
                 user.cohort = cohort
-                user.residence = residence
-                user.room_number = room_number
+                user.country = country
+
+                if country == "MU":
+                    user.residence = residence
+                    user.room_number = room_number
+                    if hasattr(user, "region"):
+                        user.region = ""
+                    if hasattr(user, "city"):
+                        user.city = ""
+                    if hasattr(user, "full_address"):
+                        user.full_address = ""
+                else:
+                    user.residence = ""
+                    user.room_number = ""
+                    if hasattr(user, "region"):
+                        user.region = region
+                    if hasattr(user, "city"):
+                        user.city = city
+                    if hasattr(user, "full_address"):
+                        user.full_address = full_address
 
                 if request.FILES.get("avatar"):
                     user.avatar = request.FILES["avatar"]
@@ -1600,7 +1801,8 @@ def admin_settings(request):
                 try:
                     user.full_clean(exclude=["password"])
                     user.save()
-                    messages.success(request, "Admin profile updated.")
+                    request.session["user_country"] = country
+                    messages.success(request, "Admin profile and location updated.")
                     return redirect("operations:admin-settings")
                 except ValidationError as exc:
                     for field, errs in exc.message_dict.items():
@@ -1678,6 +1880,7 @@ def admin_settings(request):
             "platform_settings": platform_settings,
             "courses": User.Course.choices,
             "residences": User.Residence.choices,
+            "rwanda_provinces": RWANDA_PROVINCES,
             "is_email_auth": user.auth_provider == User.AuthProvider.EMAIL,
         },
     )
