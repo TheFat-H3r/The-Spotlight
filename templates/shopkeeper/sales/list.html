@@ -45,8 +45,16 @@
             <span class="badge bg-secondary-subtle text-secondary-emphasis">0%</span>
           {% endif %}
         </div>
-        <div class="fs-4 fw-bold text-success">Rs {{ stats.total_revenue|floatformat:2 }}</div>
-        <div class="small text-body-secondary">vs Rs {{ stats.previous_revenue|floatformat:2 }} ({{ prev_label }})</div>
+        <div class="fs-4 fw-bold text-success">
+          {% if store.country == "RW" %}
+            {{ stats.total_revenue|floatformat:2 }} RWF
+          {% else %}
+            Rs {{ stats.total_revenue|floatformat:2 }}
+          {% endif %}
+        </div>
+        <div class="small text-body-secondary">
+          vs {% if store.country == "RW" %}{{ stats.previous_revenue|floatformat:2 }} RWF{% else %}Rs {{ stats.previous_revenue|floatformat:2 }}{% endif %} ({{ prev_label }})
+        </div>
       </div>
     </div>
   </div>
@@ -65,7 +73,13 @@
     <div class="card h-100">
       <div class="card-body py-3">
         <div class="text-body-secondary small mb-1">Average Sale Value</div>
-        <div class="fs-4 fw-bold">Rs {{ stats.avg_sale|floatformat:2 }}</div>
+        <div class="fs-4 fw-bold">
+          {% if store.country == "RW" %}
+            {{ stats.avg_sale|floatformat:2 }} RWF
+          {% else %}
+            Rs {{ stats.avg_sale|floatformat:2 }}
+          {% endif %}
+        </div>
         <div class="small text-body-secondary">Per transaction</div>
       </div>
     </div>
@@ -77,15 +91,32 @@
         {% if is_product_business and is_service_business %}
           <div class="text-body-secondary small mb-1">Revenue Breakdown</div>
           <div class="small fw-semibold">
-            Orders: Rs {{ stats.product_revenue|floatformat:2 }}<br>
-            Bookings: Rs {{ stats.service_revenue|floatformat:2 }}
+            {% if store.country == "RW" %}
+              Orders: {{ stats.product_revenue|floatformat:2 }} RWF<br>
+              Bookings: {{ stats.service_revenue|floatformat:2 }} RWF
+            {% else %}
+              Orders: Rs {{ stats.product_revenue|floatformat:2 }}<br>
+              Bookings: Rs {{ stats.service_revenue|floatformat:2 }}
+            {% endif %}
           </div>
         {% elif is_service_business %}
           <div class="text-body-secondary small mb-1">Service Revenue</div>
-          <div class="fs-4 fw-bold text-info">Rs {{ stats.service_revenue|floatformat:2 }}</div>
+          <div class="fs-4 fw-bold text-info">
+            {% if store.country == "RW" %}
+              {{ stats.service_revenue|floatformat:2 }} RWF
+            {% else %}
+              Rs {{ stats.service_revenue|floatformat:2 }}
+            {% endif %}
+          </div>
         {% else %}
           <div class="text-body-secondary small mb-1">Product Revenue</div>
-          <div class="fs-4 fw-bold text-primary">Rs {{ stats.product_revenue|floatformat:2 }}</div>
+          <div class="fs-4 fw-bold text-primary">
+            {% if store.country == "RW" %}
+              {{ stats.product_revenue|floatformat:2 }} RWF
+            {% else %}
+              Rs {{ stats.product_revenue|floatformat:2 }}
+            {% endif %}
+          </div>
         {% endif %}
       </div>
     </div>
@@ -109,7 +140,7 @@
     </div>
   </div>
   <div class="card-body">
-    <div style="height: 280px;">
+    <div style="position: relative; height: 280px; width: 100%;">
       <canvas id="salesComparisonChart"></canvas>
     </div>
   </div>
@@ -172,7 +203,11 @@
               </td>
 
               <td data-order="{{ sale.amount }}" class="fw-semibold">
-                Rs {{ sale.amount|floatformat:2 }}
+                {% if store.country == "RW" %}
+                  {{ sale.amount|floatformat:2 }} RWF
+                {% else %}
+                  Rs {{ sale.amount|floatformat:2 }}
+                {% endif %}
               </td>
 
               <td data-order="{{ sale.date|date:'U' }}">
@@ -254,7 +289,13 @@
                   <tr>
                     <td>{{ item.display_name }}</td>
                     <td class="text-center">{{ item.quantity }}</td>
-                    <td class="text-end">Rs {{ item.line_total|floatformat:2 }}</td>
+                    <td class="text-end">
+                      {% if store.country == "RW" %}
+                        {{ item.line_total|floatformat:2 }} RWF
+                      {% else %}
+                        Rs {{ item.line_total|floatformat:2 }}
+                      {% endif %}
+                    </td>
                   </tr>
                 {% endfor %}
               </tbody>
@@ -262,18 +303,36 @@
                 {% if sale.order.discount_total > 0 %}
                   <tr>
                     <td colspan="2" class="text-end text-success">Discount</td>
-                    <td class="text-end text-success">-Rs {{ sale.order.discount_total|floatformat:2 }}</td>
+                    <td class="text-end text-success">
+                      {% if store.country == "RW" %}
+                        -{{ sale.order.discount_total|floatformat:2 }} RWF
+                      {% else %}
+                        -Rs {{ sale.order.discount_total|floatformat:2 }}
+                      {% endif %}
+                    </td>
                   </tr>
                 {% endif %}
                 {% if sale.order.delivery_fee > 0 %}
                   <tr>
                     <td colspan="2" class="text-end">Delivery Fee</td>
-                    <td class="text-end">Rs {{ sale.order.delivery_fee|floatformat:2 }}</td>
+                    <td class="text-end">
+                      {% if store.country == "RW" %}
+                        {{ sale.order.delivery_fee|floatformat:2 }} RWF
+                      {% else %}
+                        Rs {{ sale.order.delivery_fee|floatformat:2 }}
+                      {% endif %}
+                    </td>
                   </tr>
                 {% endif %}
                 <tr class="fw-bold">
                   <td colspan="2" class="text-end">Total Paid</td>
-                  <td class="text-end">Rs {{ sale.amount|floatformat:2 }}</td>
+                  <td class="text-end">
+                    {% if store.country == "RW" %}
+                      {{ sale.amount|floatformat:2 }} RWF
+                    {% else %}
+                      Rs {{ sale.amount|floatformat:2 }}
+                    {% endif %}
+                  </td>
                 </tr>
               </tfoot>
             </table>
@@ -283,17 +342,25 @@
                 <span class="text-body-secondary">Service:</span>
                 <span class="fw-semibold">{{ sale.booking.service.name }}</span>
               </div>
-              <div class="d-flex justify-content-between mb-1">
-                <span class="text-body-secondary">Slot:</span>
-                <span>{{ sale.booking.slot.start_at|date:"M d, Y · H:i" }}</span>
-              </div>
+              {% if sale.booking.slot %}
+                <div class="d-flex justify-content-between mb-1">
+                  <span class="text-body-secondary">Slot:</span>
+                  <span>{{ sale.booking.slot.start_at|date:"M d, Y · H:i" }}</span>
+                </div>
+              {% endif %}
               <div class="d-flex justify-content-between mb-1">
                 <span class="text-body-secondary">Seats:</span>
                 <span>{{ sale.booking.seats }}</span>
               </div>
               <div class="d-flex justify-content-between border-top pt-2 mt-2 fw-bold">
                 <span>Total Amount:</span>
-                <span>Rs {{ sale.amount|floatformat:2 }}</span>
+                <span>
+                  {% if store.country == "RW" %}
+                    {{ sale.amount|floatformat:2 }} RWF
+                  {% else %}
+                    Rs {{ sale.amount|floatformat:2 }}
+                  {% endif %}
+                </span>
               </div>
             </div>
           {% endif %}
@@ -330,9 +397,18 @@
     const canvas = document.getElementById("salesComparisonChart");
     if (!canvas || !window.Chart) return;
 
+    const isRwanda = "{{ store.country|escapejs }}" === "RW";
     const styles = getComputedStyle(document.documentElement);
     const textColor = styles.getPropertyValue("--cui-body-color").trim() || "#6c757d";
     const borderColor = styles.getPropertyValue("--cui-border-color").trim() || "rgba(128,128,128,0.2)";
+
+    function formatCurrency(amount, decimals = 2) {
+      const num = Number(amount || 0).toLocaleString(undefined, {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+      return isRwanda ? `${num} RWF` : `Rs ${num}`;
+    }
 
     let chartType = "bar";
     let chartInstance = null;
@@ -379,10 +455,7 @@
             tooltip: {
               callbacks: {
                 label: function (ctx) {
-                  return ctx.dataset.label + ": Rs " + Number(ctx.parsed.y || 0).toLocaleString(undefined, {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2
-                  });
+                  return `${ctx.dataset.label}: ${formatCurrency(ctx.parsed.y, 2)}`;
                 }
               }
             }
@@ -397,7 +470,7 @@
               ticks: {
                 color: textColor,
                 callback: function (value) {
-                  return "Rs " + value.toLocaleString();
+                  return formatCurrency(value, 0);
                 }
               },
               grid: { color: borderColor }

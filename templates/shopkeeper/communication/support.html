@@ -2,21 +2,243 @@
 {% block title %}{{ page_title }}{% endblock %}
 
 {% block content %}
-<h4 class="mb-4">{{ page_title }}</h4>
-<div class="card col-md-8">
-  <div class="card-body">
-    <form method="post">
-      {% csrf_token %}
-      <div class="mb-3">
-        <label class="form-label">Subject</label>
-        <input type="text" name="subject" class="form-control" required>
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="mb-0">{{ page_title }}</h4>
+  <span class="badge bg-light text-dark border">
+    {{ store.name }} &middot;
+    {% if store.business_type == "service" %}Service Store{% else %}Product Store{% endif %}
+  </span>
+</div>
+
+<div class="row g-4 align-items-start">
+  <!-- Left Column: Complaint Submission Form -->
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header">
+        <strong>New Support Ticket</strong>
       </div>
-      <div class="mb-3">
-        <label class="form-label">Describe your issue</label>
-        <textarea name="message" rows="4" class="form-control" required></textarea>
+      <div class="card-body">
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+              {{ form.non_field_errors }}
+            </div>
+          {% endif %}
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="{{ form.category.id_for_label }}" class="form-label">Category</label>
+              {{ form.category }}
+              {% if form.category.errors %}
+                <div class="text-danger small mt-1">{{ form.category.errors.0 }}</div>
+              {% endif %}
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label for="{{ form.priority.id_for_label }}" class="form-label">Priority</label>
+              {{ form.priority }}
+              {% if form.priority.errors %}
+                <div class="text-danger small mt-1">{{ form.priority.errors.0 }}</div>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="{{ form.subject.id_for_label }}" class="form-label">Subject</label>
+            <input
+              type="text"
+              name="{{ form.subject.html_name }}"
+              id="{{ form.subject.id_for_label }}"
+              value="{{ form.subject.value|default_if_none:'' }}"
+              class="form-control{% if form.subject.errors %} is-invalid{% endif %}"
+              placeholder="{% if store.business_type == 'service' %}e.g., Booking no-show dispute, schedule issue, or abusive review{% else %}e.g., Damaged shipment claim, order dispute, or payout discrepancy{% endif %}"
+              required
+            >
+            {% if form.subject.errors %}
+              <div class="text-danger small mt-1">{{ form.subject.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <div class="row">
+            {% if store.business_type == "service" %}
+              <div class="col-md-6 mb-3">
+                <label for="{{ form.booking.id_for_label }}" class="form-label">
+                  Related Booking <span class="text-muted">(optional)</span>
+                </label>
+                {{ form.booking }}
+                {% if form.booking.errors %}
+                  <div class="text-danger small mt-1">{{ form.booking.errors.0 }}</div>
+                {% endif %}
+              </div>
+            {% else %}
+              <div class="col-md-6 mb-3">
+                <label for="{{ form.order.id_for_label }}" class="form-label">
+                  Related Order <span class="text-muted">(optional)</span>
+                </label>
+                {{ form.order }}
+                {% if form.order.errors %}
+                  <div class="text-danger small mt-1">{{ form.order.errors.0 }}</div>
+                {% endif %}
+              </div>
+            {% endif %}
+
+            <div class="col-md-6 mb-3">
+              <label for="{{ form.review.id_for_label }}" class="form-label">
+                Flagged Review <span class="text-muted">(optional)</span>
+              </label>
+              {{ form.review }}
+              {% if form.review.errors %}
+                <div class="text-danger small mt-1">{{ form.review.errors.0 }}</div>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="{{ form.description.id_for_label }}" class="form-label">
+              {% if store.business_type == "service" %}
+                Describe your service or booking issue
+              {% else %}
+                Describe your order or store issue
+              {% endif %}
+            </label>
+            <textarea
+              name="{{ form.description.html_name }}"
+              id="{{ form.description.id_for_label }}"
+              rows="4"
+              class="form-control{% if form.description.errors %} is-invalid{% endif %}"
+              placeholder="{% if store.business_type == 'service' %}Include appointment date/time, service name, and customer details if applicable...{% else %}Include order reference, item details, tracking info, or payout notes...{% endif %}"
+              required
+            >{{ form.description.value|default_if_none:'' }}</textarea>
+            {% if form.description.errors %}
+              <div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <div class="mb-3">
+            <label for="{{ form.evidence.id_for_label }}" class="form-label">
+              Attachment / Evidence
+              <span class="text-muted">
+                {% if store.business_type == "service" %}
+                  (optional service log, chat screenshot, or PDF)
+                {% else %}
+                  (optional invoice, packing photo, or PDF)
+                {% endif %}
+              </span>
+            </label>
+            {{ form.evidence }}
+            {% if form.evidence.errors %}
+              <div class="text-danger small mt-1">{{ form.evidence.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <button type="submit" class="btn btn-primary">Submit Support Ticket</button>
+        </form>
       </div>
-      <button type="submit" class="btn btn-primary">Submit Support Ticket</button>
-    </form>
+    </div>
+  </div>
+
+  <!-- Right Column: Side Preview of All Seller Complaints & Statuses -->
+  <div class="col-lg-5">
+    <div class="card sticky-top" style="top: 1rem;">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <strong>Your Complaints ({{ tickets.count }})</strong>
+        <div class="d-flex gap-1">
+          <span class="badge bg-warning text-dark" title="Open">{{ status_counts.open }} Open</span>
+          <span class="badge bg-info text-dark" title="Under Investigation">{{ status_counts.in_progress }} Active</span>
+          <span class="badge bg-success" title="Resolved">{{ status_counts.resolved }} Resolved</span>
+        </div>
+      </div>
+
+      <div class="card-body p-0" style="max-height: 75vh; overflow-y: auto;">
+        {% if tickets %}
+          <div class="list-group list-group-flush">
+            {% for ticket in tickets %}
+              <div class="list-group-item p-3">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                  <div>
+                    <code class="small">{{ ticket.reference }} | {{ ticket.store.name }}</code>
+                    <span class="text-muted small ms-1">&middot; {{ ticket.created_at|date:"M d, Y" }}</span>
+                  </div>
+                  {% if ticket.status == "open" %}
+                    <span class="badge bg-warning text-dark">Open</span>
+                  {% elif ticket.status == "in_progress" %}
+                    <span class="badge bg-info text-dark">Under Investigation</span>
+                  {% elif ticket.status == "resolved" %}
+                    <span class="badge bg-success">Resolved</span>
+                  {% else %}
+                    <span class="badge bg-secondary">Dismissed</span>
+                  {% endif %}
+                </div>
+
+                <h6 class="mb-1">{{ ticket.subject }}</h6>
+
+                <div class="small text-muted mb-2 d-flex flex-wrap gap-2">
+                  <span>{{ ticket.get_category_display }}</span>
+                  <span>&middot; Priority: <strong>{{ ticket.get_priority_display }}</strong></span>
+                  {% if store.business_type == "service" and ticket.booking %}
+                    <span>&middot; Booking: <strong>#{{ ticket.booking.reference|default:ticket.booking.id }}</strong></span>
+                  {% elif store.business_type != "service" and ticket.order %}
+                    <span>&middot; Order: <strong>#{{ ticket.order.reference|default:ticket.order.id }}</strong></span>
+                  {% endif %}
+                  {% if ticket.review %}
+                    <span>&middot; Review #{{ ticket.review.id }}</span>
+                  {% endif %}
+                </div>
+
+                <p class="small text-secondary mb-2">
+                  {{ ticket.description|truncatewords:22 }} | <strong>{{ ticket.reporter.get_full_name|default:ticket.reporter.full_name }}</strong>
+                </p>
+
+                <!-- Zero-JS Expandable Inline Preview -->
+                <details class="w-100">
+                  <summary class="btn btn-sm btn-outline-secondary py-0 px-2" style="list-style: none;">
+                    Preview Details
+                  </summary>
+
+                  <div class="mt-2 p-2 bg-light rounded border small">
+                    <div class="mb-2">
+                      <strong>Full Description:</strong>
+                      <p class="mb-0 mt-1" style="white-space: pre-line;">{{ ticket.description }}</p>
+                    </div>
+
+                    {% if ticket.resolution_notes %}
+                      <div class="pt-2 border-top">
+                        <strong class="text-success">Operations Response:</strong>
+                        <p class="mb-0 mt-1" style="white-space: pre-line;">{{ ticket.resolution_notes }}</p>
+                        {% if ticket.resolved_at %}
+                          <div class="text-muted mt-1" style="font-size: 0.75rem;">
+                            Updated {{ ticket.resolved_at|date:"M d, Y H:i" }}
+                          </div>
+                        {% endif %}
+                      </div>
+                    {% else %}
+                      <div class="pt-2 border-top text-muted fst-italic">
+                        Awaiting review from our operations team.
+                      </div>
+                    {% endif %}
+
+                    {% if ticket.evidence %}
+                      <div class="pt-2 mt-2 border-top">
+                        <a href="{{ ticket.evidence.url }}" target="_blank" class="small text-decoration-none">
+                          View Attachment
+                        </a>
+                      </div>
+                    {% endif %}
+                  </div>
+                </details>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="p-4 text-center text-muted">
+            <p class="mb-1">No complaints submitted yet.</p>
+            <small>Tickets you log here will appear in this panel with live status updates.</small>
+          </div>
+        {% endif %}
+      </div>
+    </div>
   </div>
 </div>
 {% endblock %}

@@ -114,34 +114,70 @@
                 <div class="fw-medium">{{ item.display_name }}</div>
                 {% if item.sku %}<div class="small text-muted">SKU: {{ item.sku }}</div>{% endif %}
               </td>
-              <td class="text-end">Rs {{ item.unit_price|floatformat:2 }}</td>
+              <td class="text-end">
+                {% if store.country == "RW" %}
+                  {{ item.unit_price|floatformat:2 }} RWF
+                {% else %}
+                  Rs {{ item.unit_price|floatformat:2 }}
+                {% endif %}
+              </td>
               <td class="text-center">{{ item.quantity }}</td>
-              <td class="text-end">Rs {{ item.line_total|floatformat:2 }}</td>
+              <td class="text-end">
+                {% if store.country == "RW" %}
+                  {{ item.line_total|floatformat:2 }} RWF
+                {% else %}
+                  Rs {{ item.line_total|floatformat:2 }}
+                {% endif %}
+              </td>
             </tr>
           {% endfor %}
         </tbody>
         <tfoot>
           <tr>
             <td colspan="3" class="text-end">Subtotal</td>
-            <td class="text-end">Rs {{ order.subtotal|floatformat:2 }}</td>
+            <td class="text-end">
+              {% if store.country == "RW" %}
+                {{ order.subtotal|floatformat:2 }} RWF
+              {% else %}
+                Rs {{ order.subtotal|floatformat:2 }}
+              {% endif %}
+            </td>
           </tr>
           {% if order.discount_total > 0 %}
             <tr>
               <td colspan="3" class="text-end text-success">
                 Discount {% if order.coupon_code %}({{ order.coupon_code }}){% endif %}
               </td>
-              <td class="text-end text-success">-Rs {{ order.discount_total|floatformat:2 }}</td>
+              <td class="text-end text-success">
+                {% if store.country == "RW" %}
+                  -{{ order.discount_total|floatformat:2 }} RWF
+                {% else %}
+                  -Rs {{ order.discount_total|floatformat:2 }}
+                {% endif %}
+              </td>
             </tr>
           {% endif %}
           {% if order.delivery_fee > 0 %}
             <tr>
               <td colspan="3" class="text-end">Delivery Fee</td>
-              <td class="text-end">Rs {{ order.delivery_fee|floatformat:2 }}</td>
+              <td class="text-end">
+                {% if store.country == "RW" %}
+                  {{ order.delivery_fee|floatformat:2 }} RWF
+                {% else %}
+                  Rs {{ order.delivery_fee|floatformat:2 }}
+                {% endif %}
+              </td>
             </tr>
           {% endif %}
           <tr class="table-light fw-bold fs-6">
             <td colspan="3" class="text-end">Total Paid</td>
-            <td class="text-end">Rs {{ total_amount|floatformat:2 }}</td>
+            <td class="text-end">
+              {% if store.country == "RW" %}
+                {{ total_amount|floatformat:2 }} RWF
+              {% else %}
+                Rs {{ total_amount|floatformat:2 }}
+              {% endif %}
+            </td>
           </tr>
         </tfoot>
       </table>
@@ -160,13 +196,25 @@
             <td class="fw-medium">{{ booking.service.name }}</td>
             <td>{{ booking.slot.start_at|date:"M d, Y · H:i" }} – {{ booking.slot.end_at|date:"H:i" }}</td>
             <td class="text-center">{{ booking.seats }}</td>
-            <td class="text-end">Rs {{ total_amount|floatformat:2 }}</td>
+            <td class="text-end">
+              {% if store.country == "RW" %}
+                {{ total_amount|floatformat:2 }} RWF
+              {% else %}
+                Rs {{ total_amount|floatformat:2 }}
+              {% endif %}
+            </td>
           </tr>
         </tbody>
         <tfoot>
           <tr class="table-light fw-bold fs-6">
             <td colspan="3" class="text-end">Total Paid</td>
-            <td class="text-end">Rs {{ total_amount|floatformat:2 }}</td>
+            <td class="text-end">
+              {% if store.country == "RW" %}
+                {{ total_amount|floatformat:2 }} RWF
+              {% else %}
+                Rs {{ total_amount|floatformat:2 }}
+              {% endif %}
+            </td>
           </tr>
         </tfoot>
       </table>

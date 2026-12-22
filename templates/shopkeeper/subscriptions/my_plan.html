@@ -3,12 +3,126 @@
 
 {% block content %}
 <h4 class="mb-4">{{ page_title }}</h4>
-<div class="card col-md-6">
-  <div class="card-body">
-    <span class="badge bg-primary mb-2">Active Plan</span>
-    <h5>{{ subscription.plan.name|default:"Pro Merchant Plan" }}</h5>
-    <p class="text-body-secondary mb-3">Next billing date: {{ subscription.renews_at|date:"M d, Y" }}</p>
-    <a href="{% url 'shopkeeper:available_plans' %}" class="btn btn-outline-primary">Change Plan</a>
+
+{% if subscription %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div>
+            {% if subscription.status == "trial" %}
+              <span class="badge bg-info text-dark">Free Trial</span>
+            {% elif subscription.status == "active" %}
+              <span class="badge bg-success">Active</span>
+            {% elif subscription.status == "grace" %}
+              <span class="badge bg-warning text-dark">Grace Period</span>
+            {% elif subscription.status == "past_due" %}
+              <span class="badge bg-danger">Past Due</span>
+            {% elif subscription.status == "suspended" %}
+              <span class="badge bg-danger">Suspended</span>
+            {% else %}
+              <span class="badge bg-secondary">Cancelled</span>
+            {% endif %}
+          </div>
+          <small class="text-muted">Store: <strong>{{ store.name }}</strong> ({{ currency }})</small>
+        </div>
+
+        <h5 class="mb-1">{{ subscription.plan.name }}</h5>
+        {% if subscription.plan.description %}
+          <p class="text-body-secondary small mb-3">{{ subscription.plan.description }}</p>
+        {% endif %}
+
+        {% if in_trial %}
+          <div class="alert alert-info py-2 small">
+            <strong>0% Commission Free Trial Active:</strong> Your sales incur 0.00% commission until
+            <strong>{{ subscription.trial_ends_at|date:"M d, Y H:i" }}</strong>.
+          </div>
+        {% elif in_grace %}
+          <div class="alert alert-warning py-2 small">
+            <strong>0% Commission Grace Period Active:</strong> Commission is waived until
+            <strong>{{ subscription.grace_period_ends_at|date:"M d, Y H:i" }}</strong>.
+          </div>
+        {% endif %}
+
+        <ul class="list-group list-group-flush mb-4 border-top border-bottom">
+          <li class="list-group-item d-flex justify-content-between px-0">
+            <span class="text-body-secondary">Current Effective Commission Rate</span>
+            <strong class="text-success">{{ subscription.effective_commission_rate }}%</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between px-0">
+            <span class="text-body-secondary">Standard Rate after Trial/Grace</span>
+            <span>
+              {{ subscription.base_commission_rate }}%
+              {% if subscription.custom_commission_rate is not None %}
+                <span class="badge bg-light text-dark border ms-1">Custom Store Rate</span>
+              {% endif %}
+            </span>
+          </li>
+          <li class="list-group-item d-flex justify-content-between px-0">
+            <span class="text-body-secondary">Monthly Base Fee</span>
+            <span>
+              {{ currency }}
+              {% if is_frw %}{{ converted_base_fee|floatformat:0 }}{% else %}{{ converted_base_fee|floatformat:2 }}{% endif %}
+            </span>
+          </li>
+          <li class="list-group-item d-flex justify-content-between px-0">
+            <span class="text-body-secondary">Current Billing Period</span>
+            <span>
+              {{ subscription.current_period_start|date:"M d, Y" }} &ndash;
+              {{ subscription.current_period_end|date:"M d, Y" }}
+            </span>
+          </li>
+          <li class="list-group-item d-flex justify-content-between px-0">
+            <span class="text-body-secondary">Auto-Renewal</span>
+            <span>
+              {% if subscription.auto_renew %}
+                <span class="text-success fw-semibold">Enabled</span>
+              {% else %}
+                <span class="text-muted">Off</span>
+              {% endif %}
+            </span>
+          </li>
+        </ul>
+
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{% url 'shopkeeper:available_plans' %}" class="btn btn-primary">
+            Change Plan
+          </a>
+
+          <form method="post" class="d-inline">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="toggle_autorenew">
+            <button type="submit" class="btn btn-outline-secondary">
+              {% if subscription.auto_renew %}Disable Auto-Renew{% else %}Enable Auto-Renew{% endif %}
+            </button>
+          </form>
+
+          {% if subscription.status != "cancelled" %}
+            <form
+              method="post"
+              class="d-inline"
+              onsubmit="return confirm('Cancel your subscription at the end of the current period?');"
+            >
+              {% csrf_token %}
+              <input type="hidden" name="action" value="cancel">
+              <button type="submit" class="btn btn-outline-danger">Cancel Plan</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
   </div>
 </div>
+{% else %}
+<div class="card col-md-6">
+  <div class="card-body">
+    <h5>No Active Subscription</h5>
+    <p class="text-body-secondary mb-3">
+      Your store is not currently enrolled in a commission plan. Choose a plan to view your rates and trial eligibility.
+    </p>
+    <a href="{% url 'shopkeeper:available_plans' %}" class="btn btn-primary">Browse Plans</a>
+  </div>
+</div>
+{% endif %}
 {% endblock %}

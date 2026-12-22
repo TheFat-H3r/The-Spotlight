@@ -160,13 +160,13 @@
           {% for item in past_complaints %}
             <div class="py-2 {% if not forloop.last %}border-bottom{% endif %}">
               <div class="d-flex justify-content-between align-items-center gap-2">
-                <strong class="small">{{ item.subject|default:item.title }}</strong>
+                <strong class="small">{{ item.subject|default:item.subject }}</strong>
                 {% if item.status %}
                   <span class="badge bg-secondary-subtle text-body-emphasis">{{ item.get_status_display|default:item.status }}</span>
                 {% endif %}
               </div>
               <div class="small text-body-secondary mt-1">
-                {{ item.description|default:item.message|truncatechars:100 }}
+                {{ item.description|truncatechars:100 }}
               </div>
               <div class="text-body-tertiary mt-1" style="font-size: 0.72rem;">
                 {{ item.created_at|date:"d M Y, H:i" }}

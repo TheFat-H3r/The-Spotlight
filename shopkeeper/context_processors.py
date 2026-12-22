@@ -6,34 +6,25 @@ def _resolve_business_mode(store):
     """
     Returns 'service', 'product', or 'both' based on store.business_type.store_type.
     """
-    if not store:
-        return "product"
-
     bt = getattr(store, "business_type", None)
-    if bt is None:
-        return "product"
-
-    # Extract store_type from the business_type object (or dict if serialized)
     st = bt.get("store_type") if isinstance(bt, dict) else getattr(bt, "store_type", None)
-    if st is None:
+
+    if not st:
         return "product"
 
-    # Extract string identifier whether store_type is a CharField/enum or a related object
-    raw_value = ""
     if isinstance(st, str):
-        raw_value = st.lower()
+        raw_value = st.strip().lower()
     else:
-        for attr in ("slug", "code", "kind", "category_type", "name"):
-            val = getattr(st, attr, None)
-            if val:
-                raw_value = str(val).lower()
-                break
-        if not raw_value:
-            raw_value = str(st).lower()
+        raw_value = next(
+            (str(getattr(st, attr)).strip().lower() for attr in ("slug", "code", "kind", "category_type", "name") if getattr(st, attr, None)),
+            str(st).strip().lower(),
+        )
 
-    if any(k in raw_value for k in ("service", "booking", "salon", "barber", "appointment", "tutor", "consult")):
+    if raw_value in ("service", "services") or any(
+        k in raw_value for k in ("service", "booking", "salon", "barber", "appointment", "tutor", "consult")
+    ):
         return "service"
-    if any(k in raw_value for k in ("both", "hybrid")):
+    if raw_value == "both" or any(k in raw_value for k in ("both", "hybrid")):
         return "both"
     return "product"
 

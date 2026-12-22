@@ -147,7 +147,7 @@
                     <span class="text-body-tertiary small">Uncategorized</span>
                   {% endif %}
                 </td>
-                <td class="fw-semibold">From Rs {{ service.starting_price }}</td>
+                <td class="fw-semibold">{{ service.starting_price }} ({% if store.country == "RW" %}RWF{% else %}Rs{% endif %})</td>
                 <td>
                   {% if service.upcoming_slots_count > 0 %}
                     <a href="{% url 'shopkeeper:manage_slots' %}?service={{ service.id }}" class="badge text-bg-info text-decoration-none">

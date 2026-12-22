@@ -2,22 +2,58 @@
 {% block title %}{{ page_title }}{% endblock %}
 
 {% block content %}
-<h4 class="mb-4">{{ page_title }}</h4>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h4 class="mb-0">{{ page_title }}</h4>
+    <small class="text-muted">
+      {{ store.name }} &middot; Total Fees Invoiced:
+      <strong>
+        {{ currency }}
+        {% if is_frw %}{{ total_invoiced|floatformat:0 }}{% else %}{{ total_invoiced|floatformat:2 }}{% endif %}
+      </strong>
+    </small>
+  </div>
+  <a href="?export=csv" class="btn btn-outline-primary btn-sm">Download CSV Statement</a>
+</div>
+
 <div class="card">
   <div class="table-responsive">
     <table class="table table-hover align-middle mb-0">
-      <thead><tr><th>Txn ID</th><th>Description</th><th>Type</th><th>Amount</th><th>Date</th></tr></thead>
+      <thead>
+        <tr>
+          <th>Txn ID</th>
+          <th>Description</th>
+          <th>Type</th>
+          <th>Status</th>
+          <th>Amount</th>
+          <th>Date</th>
+        </tr>
+      </thead>
       <tbody>
         {% for txn in transactions %}
         <tr>
           <td><code>{{ txn.reference }}</code></td>
           <td>{{ txn.description }}</td>
           <td>{{ txn.entry_type }}</td>
-          <td>${{ txn.amount }}</td>
+          <td>
+            {% if txn.amount == 0 %}
+              <span class="badge bg-success-subtle text-success border border-success-subtle">{{ txn.status }}</span>
+            {% else %}
+              <span class="badge bg-light text-dark border">{{ txn.status }}</span>
+            {% endif %}
+          </td>
+          <td class="fw-semibold">
+            {{ currency }}
+            {% if is_frw %}{{ txn.amount|floatformat:0 }}{% else %}{{ txn.amount|floatformat:2 }}{% endif %}
+          </td>
           <td>{{ txn.created_at|date:"M d, Y" }}</td>
         </tr>
         {% empty %}
-        <tr><td colspan="5" class="text-center py-4 text-body-secondary">No transactions recorded.</td></tr>
+        <tr>
+          <td colspan="6" class="text-center py-4 text-body-secondary">
+            No transactions recorded.
+          </td>
+        </tr>
         {% endfor %}
       </tbody>
     </table>
