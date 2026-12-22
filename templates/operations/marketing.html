@@ -137,13 +137,15 @@
                                 <td>
                                     <span class="badge rounded-pill bg-light text-dark border mb-1">{{ ad.get_ad_type_display }}</span>
                                     <div class="d-flex flex-wrap gap-1">
-                                        {% for p in ad.placements.all %}
-                                            <span class="badge {% if p.is_active %}bg-primary-subtle text-primary-emphasis{% else %}bg-secondary-subtle text-secondary{% endif %}" title="Priority {{ p.priority }}">
-                                                {{ p.get_zone_display }}
-                                            </span>
-                                        {% empty %}
-                                            <span class="small text-secondary">Unassigned</span>
-                                        {% endfor %}
+                                        {% with total_zones=ad.placements.count %}
+                                            {% if total_zones %}
+                                                <span class="badge bg-primary-subtle text-primary-emphasis">
+                                                    {{ total_zones }} zone{{ total_zones|pluralize }}
+                                                </span>
+                                            {% else %}
+                                                <span class="small text-secondary">Unassigned</span>
+                                            {% endif %}
+                                        {% endwith %}
                                     </div>
                                 </td>
                                 <td class="text-nowrap" data-order="{{ ad.start_date|date:'U' }}">
@@ -247,13 +249,15 @@
                                 <td>
                                     <span class="badge rounded-pill bg-light text-dark border mb-1">{{ ad.get_ad_type_display }}</span>
                                     <div class="d-flex flex-wrap gap-1">
-                                        {% for p in ad.placements.all %}
-                                            <span class="badge {% if p.is_active %}bg-primary-subtle text-primary-emphasis{% else %}bg-secondary-subtle text-secondary{% endif %}" title="Priority {{ p.priority }}">
-                                                {{ p.get_zone_display }}
-                                            </span>
-                                        {% empty %}
-                                            <span class="small text-secondary">Unassigned</span>
-                                        {% endfor %}
+                                        {% with total_zones=ad.placements.count %}
+                                            {% if total_zones %}
+                                                <span class="badge bg-primary-subtle text-primary-emphasis">
+                                                    {{ total_zones }} zone{{ total_zones|pluralize }}
+                                                </span>
+                                            {% else %}
+                                                <span class="small text-secondary">Unassigned</span>
+                                            {% endif %}
+                                        {% endwith %}
                                     </div>
                                 </td>
                                 <td class="text-nowrap" data-order="{{ ad.end_date|date:'U' }}">
