@@ -17,7 +17,7 @@ urlpatterns = [
     path('support/', submit_complaint, name='support'),
     path('faq/', faq, name='faq'),
     path('report/<slug:slug>/<slug:store>', report, name='report'),
-    path('privacy-policy/', privacy, name='privacy'),
+    path('privacy/', privacy, name='privacy'),
     path('terms-of-service/', terms, name='terms'),
 
 
