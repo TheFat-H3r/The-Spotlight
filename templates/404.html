@@ -1,0 +1,39 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}404 - Page Not Found | The Spotlight{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'core/css/status_pages.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="status-page-section">
+    <div class="container">
+        <div class="status-card mx-auto">
+            <div class="status-icon-wrap">
+                <i class="fa-solid fa-compass"></i>
+            </div>
+            <span class="status-badge">Error 404</span>
+            <h1 class="status-code">4<span>0</span>4</h1>
+            <h2 class="status-title">Page Not Found</h2>
+            <p class="status-message">
+                The page you're looking for doesn't exist.
+            </p>
+            <div class="status-actions">
+                <a href="{% url 'core:home' %}" class="shop-btn status-btn-primary">
+                    <i class="fa-solid fa-house"></i>
+                    <span>Back to Home</span>
+                </a>
+                <a href="{% url 'core:product_list' %}" class="shop-btn status-btn-secondary">
+                    <i class="fa-solid fa-store"></i>
+                    <span>Browse Products</span>
+                </a>
+            </div>
+            <div class="status-meta">
+                Need help finding something? Visit our <a href="{% url 'core:support' %}">Support Center</a>.
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
