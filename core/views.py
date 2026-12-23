@@ -769,3 +769,13 @@ def one_time_deals(request):
         "random_offers_ads": random_offers_ads,
     }
     return render(request, "core/one-time-deals.html", context)
+
+    #Status pages 
+
+def preview_401(request): return render(request, "401.html", status=401)
+def preview_403(request): return render(request, "403.html", status=403)
+def preview_404(request): return render(request, "404.html", status=404)
+def preview_408(request): return render(request, "408.html", status=408)
+def preview_429(request): return render(request, "429.html", status=429)
+def preview_500(request): return render(request, "500.html", status=500)
+def preview_503(request): return render(request, "503.html", status=503)

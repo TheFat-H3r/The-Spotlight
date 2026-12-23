@@ -1,0 +1,46 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}403 - Access Denied | The Spotlight{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'core/css/status_pages.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="status-page-section">
+    <div class="container">
+        <div class="status-card mx-auto">
+            <div class="status-icon-wrap">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <span class="status-badge">Error 403</span>
+            <h1 class="status-code">4<span>0</span>3</h1>
+            <h2 class="status-title">Access Denied</h2>
+            <p class="status-message">
+                You don't have permission to access this dashboard.
+            </p>
+            <div class="status-actions">
+                <a href="{% url 'core:home' %}" class="shop-btn status-btn-primary">
+                    <i class="fa-solid fa-house"></i>
+                    <span>Back to Home</span>
+                </a>
+                {% if not request.user.is_authenticated %}
+                <a href="{% url 'accounts:login' %}" class="shop-btn status-btn-secondary">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>Sign In</span>
+                </a>
+                {% else %}
+                <button type="button" onclick="history.back()" class="shop-btn status-btn-secondary">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Go Back</span>
+                </button>
+                {% endif %}
+            </div>
+            <div class="status-meta">
+                Think this is a mistake? Contact <a href="mailto:support@aluspotlight.com">support@aluspotlight.com</a>.
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
