@@ -1,10 +1,12 @@
 from django.conf import settings
 
 from .views import (
-    category_items_view, home, ContactView, about, faq, one_time_deals, preview_401, preview_403, preview_404, preview_408, preview_429, preview_500, preview_503, privacy, report, submit_complaint, terms,
+    category_items_view, home, ContactView, about, faq, one_time_deals, privacy, report, submit_complaint, terms,
     product_list, product_detail,
-    service_list, service_detail, store_list, store_detail, flash_sale
+    service_list, service_detail, store_list, store_detail, flash_sale,
+    custom_401, custom_408, custom_429, custom_503,
 )
+
 
 from django.urls import path
 
@@ -34,15 +36,11 @@ urlpatterns = [
     path('stores/<slug:slug>/', store_detail, name='store_detail'),
     path('flash-sale/', flash_sale, name='flash_sale'),
     path('one-time-deals/', one_time_deals, name='one_time_deals'),
+    
+    # errors pages
+    path('401/', custom_401, name='401'),
+    path('408/', custom_408, name='408'),
+    path('429/', custom_429, name='429'),
+    path('503/', custom_503, name='503'),
 
 ]
-if settings.DEBUG:
-    urlpatterns += [
-        path("preview/401/", preview_401, name="preview_401"),
-        path("preview/403/", preview_403, name="preview_403"),
-        path("preview/404/", preview_404, name="preview_404"),
-        path("preview/408/", preview_408, name="preview_408"),
-        path("preview/429/", preview_429, name="preview_429"),
-        path("preview/500/", preview_500, name="preview_500"),
-        path("preview/503/", preview_503, name="preview_503"),
-    ]

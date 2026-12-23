@@ -58,6 +58,10 @@ urlpatterns = [
     path("robots.txt", robots_txt, name="robots_txt"),
 ]
 
+handler403 = 'The_Spotlight.views.custom_403'
+handler404 = 'The_Spotlight.views.custom_404'
+handler500 = 'The_Spotlight.views.custom_500'
+
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
