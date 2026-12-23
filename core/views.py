@@ -707,11 +707,15 @@ def flash_sale(request):
     page_number = request.GET.get("page")
     page_obj = paginator.get_page(page_number)
     
-    random_offers_ads = base_live.filter(
-        ad_type=Advertisement.AdType.OFFER,
-        placements__zone=AdPlacement.Zone.RANDOM_POOL,
-        placements__is_active=True,
-    ).order_by('?')
+    random_offers_ads = (
+            AdPlacement.objects.select_related('advertisement', 'advertisement__store')
+                .filter(
+                    zone=AdPlacement.Zone.RANDOM_POOL,
+                    is_active=True,
+                    advertisement__in=Advertisement.objects.live(), # type: ignore
+                )
+                .order_by('-priority', '-id')
+            )
 
     context = {
         "flash_items": page_obj,
@@ -756,11 +760,15 @@ def one_time_deals(request):
     page_number = request.GET.get("page")
     page_obj = paginator.get_page(page_number)
     
-    random_offers_ads = base_live.filter(
-            ad_type=Advertisement.AdType.OFFER,
-            placements__zone=AdPlacement.Zone.RANDOM_POOL,
-            placements__is_active=True,
-        ).order_by('?')
+    random_offers_ads = (
+            AdPlacement.objects.select_related('advertisement', 'advertisement__store')
+                .filter(
+                    zone=AdPlacement.Zone.RANDOM_POOL,
+                    is_active=True,
+                    advertisement__in=Advertisement.objects.live(), # type: ignore
+                )
+                .order_by('-priority', '-id')
+            )
 
     context = {
         "deal_items": page_obj,

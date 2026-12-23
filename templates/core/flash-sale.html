@@ -37,11 +37,11 @@
 
                     <!-- Dynamic Flash Sale Items -->
                     {% for item in flash_items %}
-                        <div class="col-lg-3 col-sm-6">
+                        <div class="col-6 col-md-4 col-lg-3">
                             <div class="product-wrapper spotlight-card h-100 d-flex flex-column justify-content-between"
-                                 data-aos="fade-up">
+                                data-aos="fade-up">
 
-                                <div>
+                                <div class="product-card-top">
                                     <!-- Full-bleed image wrapper with hover zoom -->
                                     <div class="product-img spotlight-card__media overflow-hidden">
                                         {% if item.listing_kind == 'service' %}
@@ -51,20 +51,22 @@
                                         {% endif %}
                                             {% if item.image %}
                                                 <img src="{{ item.image.url }}"
-                                                     alt="{{ item.name }}"
-                                                     class="spotlight-card__img w-100 h-100 object-fit-cover">
+                                                    alt="{{ item.name }}"
+                                                    class="spotlight-card__img w-100 h-100 object-fit-cover"
+                                                    loading="lazy">
                                             {% else %}
                                                 <img src="{% static 'img/default-product.jpg' %}"
-                                                     alt="{{ item.name }}"
-                                                     class="spotlight-card__img w-100 h-100 object-fit-cover">
+                                                    alt="{{ item.name }}"
+                                                    class="spotlight-card__img w-100 h-100 object-fit-cover"
+                                                    loading="lazy">
                                             {% endif %}
                                         </a>
                                     </div>
 
                                     <div class="product-info">
-                                        <div class="product-meta d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                                        <div class="product-meta d-flex flex-wrap align-items-center justify-content-between gap-1 mb-2">
                                             <span class="badge bg-dark text-white text-uppercase text-truncate product-badge"
-                                                  title="{{ item.store.get_country_display|default:'Mauritius' }}">
+                                                title="{{ item.store.get_country_display|default:'Mauritius' }}">
                                                 {{ item.store.get_country_display|default:"Mauritius" }}
                                             </span>
 
@@ -88,35 +90,35 @@
                                         <div class="product-description">
                                             {% if item.listing_kind == 'service' %}
                                                 <a href="{% url 'core:service_detail' item.store.slug item.slug %}"
-                                                   class="product-details spotlight-card__title fs-4 d-block text-break lh-sm"
-                                                   title="{{ item.name }}">
+                                                class="product-details spotlight-card__title d-block text-break lh-sm"
+                                                title="{{ item.name }}">
                                                     {{ item.name|truncatechars:30 }}
                                                 </a>
                                             {% else %}
                                                 <a href="{% url 'core:product_detail' item.slug %}"
-                                                   class="product-details spotlight-card__title fs-4 d-block text-break lh-sm"
-                                                   title="{{ item.name }}">
+                                                class="product-details spotlight-card__title d-block text-break lh-sm"
+                                                title="{{ item.name }}">
                                                     {{ item.name|truncatechars:30 }}
                                                 </a>
                                             {% endif %}
 
-                                            <div class="price d-flex flex-wrap align-items-baseline gap-2 mt-2">
+                                            <div class="price d-flex flex-wrap align-items-baseline gap-1 gap-md-2 mt-2">
                                                 {% if item.listing_kind == 'service' %}
                                                     {% if item.price_cut and item.price_cut > item.starting_price %}
-                                                        <span class="price-cut">
+                                                        <span class="price-cut text-muted text-decoration-line-through">
                                                             MUR {{ item.price_cut }}
                                                         </span>
                                                     {% endif %}
-                                                    <span class="new-price">
+                                                    <span class="new-price fw-bold">
                                                         MUR {{ item.starting_price }}
                                                     </span>
                                                 {% else %}
                                                     {% if item.price_cut and item.price_cut > item.price %}
-                                                        <span class="price-cut">
+                                                        <span class="price-cut text-muted text-decoration-line-through">
                                                             MUR {{ item.price_cut }}
                                                         </span>
                                                     {% endif %}
-                                                    <span class="new-price">
+                                                    <span class="new-price fw-bold">
                                                         MUR {{ item.price }}
                                                     </span>
                                                 {% endif %}
@@ -125,13 +127,13 @@
                                     </div>
                                 </div>
 
-                                <div class="product-cart-btn mt-3">
+                                <div class="product-cart-btn">
                                     {% if item.listing_kind == 'service' %}
-                                        <a href="{% url 'transactions:book_service' item.slug %}" class="product-btn w-100 text-center">
+                                        <a href="{% url 'transactions:create-booking' item.store.slug item.slug %}" class="product-btn w-100 d-block text-center">
                                             Book Service
                                         </a>
                                     {% else %}
-                                        <a href="{% url 'transactions:add_to_cart' item.id %}" class="product-btn w-100 text-center">
+                                        <a href="{% url 'transactions:add_to_cart' item.id %}" class="product-btn w-100 d-block text-center">
                                             Add To Cart
                                         </a>
                                     {% endif %}
@@ -142,42 +144,59 @@
 
                         {% if forloop.counter|divisibleby:8 and not forloop.last %}
                             <!-- Two-Column Ad Banner (every 2 rows / 8 items) -->
-                            <div class="col-12">
+                            <div class="col-12 my-3 my-md-4">
                                 <div class="product discount-two" data-aos="fade-right" data-aos-duration="600">
                                     <div class="discount-section discount-section-two">
-                                        <div class="row g-5">
-                                            <div class="col-lg-6">
-                                                <div class="section-content" style="background: url(assets/images/homepage-three/discount-img-1.webp) no-repeat center / cover;">
-                                                    <p class="subtitle">New Style</p>
-                                                    <h3 class="wrapper-title">Get <span class="inner-text">65% Offer</span> <br> & Make New <br> Fusion.</h3>
-                                                    <a href="#" class="shop-btn">
-                                                        Shop Now
-                                                        <span>
-                                                            <svg width="25" height="12" viewBox="0 0 25 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                                <path
-                                                                    d="M23.9184 5.44799L19.5004 1.08699C19.0024 0.594988 18.1504 0.943988 18.1504 1.63899V4.99999H1.15039C0.597391 4.99999 0.150391 5.44799 0.150391 5.99999C0.150391 6.55199 0.597391 6.99999 1.15039 6.99999H18.1504V10.361C18.1504 11.056 19.0024 11.405 19.5004 10.913L23.9184 6.55199C24.2274 6.24699 24.2274 5.75299 23.9184 5.44799Z"
-                                                                    fill="#F8FAFC"
-                                                                />
-                                                            </svg>
-                                                        </span>
-                                                    </a>
+                                        <div class="row g-2 g-md-4">
+                                            <div class="col-6">
+                                                <div class="ad-card section-content position-relative overflow-hidden d-flex flex-column justify-content-between"
+                                                    style="background: url(assets/images/homepage-three/discount-img-1.webp) no-repeat center / cover;">
+                                                    <div class="ad-card-overlay"></div>
+
+                                                    <div class="ad-card-body position-relative">
+                                                        <p class="subtitle ad-subtitle mb-1 mb-md-2">New Style</p>
+                                                        <h3 class="wrapper-title ad-title mb-1 mb-md-2">Get <span class="inner-text">65% Offer</span> <br> & Make New <br> Fusion.</h3>
+                                                    </div>
+
+                                                    <div class="ad-card-footer position-relative mt-2 mt-md-3">
+                                                        <a href="#" class="shop-btn d-inline-flex align-items-center gap-1 gap-md-2">
+                                                            <span>Shop Now</span>
+                                                            <span class="shop-btn-arrow d-inline-flex align-items-center">
+                                                                <svg width="20" height="10" viewBox="0 0 25 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                                    <path
+                                                                        d="M23.9184 5.44799L19.5004 1.08699C19.0024 0.594988 18.1504 0.943988 18.1504 1.63899V4.99999H1.15039C0.597391 4.99999 0.150391 5.44799 0.150391 5.99999C0.150391 6.55199 0.597391 6.99999 1.15039 6.99999H18.1504V10.361C18.1504 11.056 19.0024 11.405 19.5004 10.913L23.9184 6.55199C24.2274 6.24699 24.2274 5.75299 23.9184 5.44799Z"
+                                                                        fill="#F8FAFC"
+                                                                    />
+                                                                </svg>
+                                                            </span>
+                                                        </a>
+                                                    </div>
                                                 </div>
                                             </div>
-                                            <div class="col-lg-6">
-                                                <div class="section-content" style="background: url(assets/images/homepage-three/discount-img-2.webp) no-repeat center / cover;">
-                                                    <p class="subtitle">New Style</p>
-                                                    <h3 class="wrapper-title">Get <span class="inner-text">65% Offer</span> <br> & Make New <br> Fusion.</h3>
-                                                    <a href="#" class="shop-btn">
-                                                        Shop Now
-                                                        <span>
-                                                            <svg width="25" height="12" viewBox="0 0 25 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                                <path
-                                                                    d="M23.9184 5.44799L19.5004 1.08699C19.0024 0.594988 18.1504 0.943988 18.1504 1.63899V4.99999H1.15039C0.597391 4.99999 0.150391 5.44799 0.150391 5.99999C0.150391 6.55199 0.597391 6.99999 1.15039 6.99999H18.1504V10.361C18.1504 11.056 19.0024 11.405 19.5004 10.913L23.9184 6.55199C24.2274 6.24699 24.2274 5.75299 23.9184 5.44799Z"
-                                                                    fill="#F8FAFC"
-                                                                />
-                                                            </svg>
-                                                        </span>
-                                                    </a>
+
+                                            <div class="col-6">
+                                                <div class="ad-card section-content position-relative overflow-hidden d-flex flex-column justify-content-between"
+                                                    style="background: url(assets/images/homepage-three/discount-img-2.webp) no-repeat center / cover;">
+                                                    <div class="ad-card-overlay"></div>
+
+                                                    <div class="ad-card-body position-relative">
+                                                        <p class="subtitle ad-subtitle mb-1 mb-md-2">New Style</p>
+                                                        <h3 class="wrapper-title ad-title mb-1 mb-md-2">Get <span class="inner-text">65% Offer</span> <br> & Make New <br> Fusion.</h3>
+                                                    </div>
+
+                                                    <div class="ad-card-footer position-relative mt-2 mt-md-3">
+                                                        <a href="#" class="shop-btn d-inline-flex align-items-center gap-1 gap-md-2">
+                                                            <span>Shop Now</span>
+                                                            <span class="shop-btn-arrow d-inline-flex align-items-center">
+                                                                <svg width="20" height="10" viewBox="0 0 25 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                                    <path
+                                                                        d="M23.9184 5.44799L19.5004 1.08699C19.0024 0.594988 18.1504 0.943988 18.1504 1.63899V4.99999H1.15039C0.597391 4.99999 0.150391 5.44799 0.150391 5.99999C0.150391 6.55199 0.597391 6.99999 1.15039 6.99999H18.1504V10.361C18.1504 11.056 19.0024 11.405 19.5004 10.913L23.9184 6.55199C24.2274 6.24699 24.2274 5.75299 23.9184 5.44799Z"
+                                                                        fill="#F8FAFC"
+                                                                    />
+                                                                </svg>
+                                                            </span>
+                                                        </a>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>

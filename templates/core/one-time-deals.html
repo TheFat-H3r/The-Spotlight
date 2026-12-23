@@ -115,7 +115,7 @@
 
                                 <div class="product-cart-btn mt-3">
                                     {% if item.listing_kind == 'service' %}
-                                        <a href="{% url 'transactions:book_service' item.slug %}" class="product-btn w-100 text-center">
+                                        <a href="{% url 'transactions:create-booking' item.store.slug item.slug %}" class="product-btn w-100 text-center">
                                             Book Service
                                         </a>
                                     {% else %}

@@ -5,19 +5,9 @@
 
 {% block content %}
 <style>
-    /* Fix sticky being blocked by ancestor overflow: hidden in base template */
-    html,
-    body,
-    .seller-sidebar,
-    .seller-sidebar .container,
-    .seller-sidebar .row {
-        overflow-x: clip !important;
-        overflow-y: visible !important;
-    }
-
     /* =========================================
-1. Store Header Banner
-       ========================================= */
+   Store Header Banner
+   ========================================= */
     .store-header-card {
         display: flex;
         align-items: center;
@@ -27,13 +17,15 @@
         border: 1px solid #e9ecef;
         border-radius: 12px;
         padding: 24px 30px;
+        width: 100%;
+        box-sizing: border-box;
     }
 
     .store-header-brand {
         display: flex;
         align-items: center;
         gap: 20px;
-        flex: 1;
+        flex: 1 1 auto;
         min-width: 0;
     }
 
@@ -55,6 +47,7 @@
         width: 100%;
         height: 100%;
         object-fit: contain;
+        display: block;
     }
 
     .store-header-title-group {
@@ -72,13 +65,14 @@
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
         overflow: hidden;
+        overflow-wrap: break-word;
     }
 
     .store-header-meta {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 12px;
+        gap: 8px 12px;
     }
 
     .store-category-pill {
@@ -88,17 +82,18 @@
         font-weight: 600;
         padding: 5px 12px;
         border-radius: 6px;
-        max-width: 220px;
+        max-width: 100%;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
     }
 
     .store-header-ratings {
-        display: flex;
+        display: inline-flex;
         align-items: center;
         gap: 4px;
         font-size: 14px;
+        flex-shrink: 0;
     }
 
     .store-header-ratings span {
@@ -111,32 +106,37 @@
         display: flex;
         flex-direction: column;
         gap: 8px;
-        max-width: 300px;
-        flex-shrink: 0;
+        max-width: 320px;
+        flex: 0 0 auto;
         border-left: 1px solid #f0f0f0;
         padding-left: 24px;
+        min-width: 0;
     }
 
     .store-contact-row {
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         gap: 10px;
         font-size: 14px;
+        line-height: 1.4;
         color: #555;
         min-width: 0;
     }
 
     .store-contact-row i {
         width: 16px;
+        margin-top: 2px;
         text-align: center;
         color: #777;
         flex-shrink: 0;
     }
 
-    .store-contact-row span {
+    .store-contact-row span,
+    .store-contact-row a {
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+        min-width: 0;
     }
 
     .store-contact-row a {
@@ -149,92 +149,8 @@
     }
 
     /* =========================================
-2. Sidebar Categories
-       ========================================= */
-    .sidebar-category-link {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 8px 10px;
-        border-radius: 6px;
-        color: #222;
-        text-decoration: none;
-        font-size: 15px;
-        transition: background-color 0.15s ease;
-    }
-
-    .sidebar-category-link:hover,
-    .sidebar-category-link.active {
-        background-color: #f4f6f8;
-        font-weight: 600;
-    }
-
-    .sidebar-category-name {
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-    /* =========================================
-3. Unified Spotlight Product & Service Cards
-       ========================================= */
-    .spotlight-card .spotlight-card__media {
-        position: relative;
-        width: 100%;
-        height: 24rem;
-        padding: 0 !important;
-        overflow: hidden;
-        border-radius: 0.8rem;
-    }
-
-    .spotlight-card .spotlight-card__img {
-        width: 100% !important;
-        height: 100% !important;
-        object-fit: cover !important;
-        object-position: center;
-        display: block;
-        transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .spotlight-card:hover .spotlight-card__img {
-        transform: scale(1.07);
-    }
-
-    .spotlight-card .spotlight-card__title {
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-    /* =========================================
-4. Sticky Sidebar & Search/Sort Toolbar
-       ========================================= */
-    .sticky-sidebar-inner {
-        position: -webkit-sticky;
-        position: sticky;
-        top: 90px;
-        max-height: calc(100vh - 110px);
-        overflow-y: auto;
-        z-index: 1010;
-    }
-
-    .sticky-toolbar {
-        position: -webkit-sticky;
-        position: sticky;
-        top: 90px;
-        z-index: 1020;
-        background: #ffffff;
-    }
-
-    #storeItemsContainer {
-        transition: opacity 0.2s ease;
-    }
-
-    /* =========================================
-5. Responsive Breakpoints
-       ========================================= */
+   Responsive Breakpoints
+   ========================================= */
     @media (max-width: 991.98px) {
         .sticky-toolbar {
             top: 68px;
@@ -242,7 +158,9 @@
 
         .store-header-card {
             flex-direction: column;
-            align-items: flex-start;
+            align-items: stretch;
+            gap: 16px;
+            padding: 20px;
         }
 
         .store-header-contacts {
@@ -252,23 +170,59 @@
             border-top: 1px solid #f0f0f0;
             padding-left: 0;
             padding-top: 16px;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px 20px;
         }
     }
 
     @media (max-width: 575.98px) {
+        .store-header-card {
+            padding: 16px;
+            gap: 14px;
+        }
+
         .store-header-brand {
-            flex-direction: column;
             align-items: flex-start;
             gap: 14px;
         }
 
         .store-header-logo {
-            width: 84px;
-            height: 84px;
+            width: 72px;
+            height: 72px;
+            padding: 6px;
+            border-radius: 10px;
         }
 
         .store-header-title {
-            font-size: 1.4rem;
+            font-size: 1.25rem;
+            margin-bottom: 6px;
+        }
+
+        .store-category-pill {
+            font-size: 12px;
+            padding: 4px 10px;
+        }
+
+        .store-header-ratings {
+            font-size: 13px;
+        }
+
+        .store-header-contacts {
+            grid-template-columns: 1fr;
+            gap: 8px;
+            padding-top: 12px;
+        }
+
+        .store-contact-row {
+            font-size: 13px;
+        }
+
+        /* Allow long addresses/emails to wrap cleanly on small phones */
+        .store-contact-row span,
+        .store-contact-row a {
+            white-space: normal;
+            overflow-wrap: anywhere;
         }
     }
 </style>
@@ -450,168 +404,173 @@
 
                     <!-- Dynamic Results Container (swapped via jQuery AJAX) -->
                     <div id="storeItemsContainer">
-                        <div class="row g-4 align-items-stretch">
+                        <div class="row g-2 g-md-4 align-items-stretch">
 
                             <!-- Products Loop -->
                             {% for product in products %}
-                                <div class="col-lg-4 col-sm-6">
-                                    <div class="product-wrapper spotlight-card h-100 d-flex flex-column justify-content-between" data-aos="fade-up">
+                            <div class="col-6 col-md-4 col-lg-4">
+                                <div class="product-wrapper spotlight-card h-100 d-flex flex-column justify-content-between" data-aos="fade-up">
 
-                                        <div>
-                                            <div class="product-img spotlight-card__media overflow-hidden">
-                                                <a href="{% url 'core:product_detail' product.slug %}" class="d-block w-100 h-100">
-                                                    {% if product.image %}
-                                                        <img src="{{ product.image.url }}"
-                                                             alt="{{ product.name }}"
-                                                             class="spotlight-card__img w-100 h-100 object-fit-cover"
-                                                             loading="lazy">
+                                    <div class="product-card-top">
+                                        <div class="product-img spotlight-card__media overflow-hidden">
+                                            <a href="{% url 'core:product_detail' product.slug %}" class="d-block w-100 h-100">
+                                                {% if product.image %}
+                                                    <img src="{{ product.image.url }}"
+                                                        alt="{{ product.name }}"
+                                                        class="spotlight-card__img w-100 h-100 object-fit-cover"
+                                                        loading="lazy">
+                                                {% else %}
+                                                    <img src="{% static 'img/default-product.jpg' %}"
+                                                        alt="{{ product.name }}"
+                                                        class="spotlight-card__img w-100 h-100 object-fit-cover"
+                                                        loading="lazy">
+                                                {% endif %}
+                                            </a>
+                                        </div>
+
+                                        <div class="product-info">
+                                            <div class="product-meta d-flex flex-wrap align-items-center justify-content-between gap-1 mb-2">
+                                                <span class="badge bg-dark text-white text-uppercase text-truncate product-badge"
+                                                    title="{{ product.store.get_country_display|default:'Mauritius' }}">
+                                                    {{ product.store.get_country_display|default:"Mauritius" }}
+                                                </span>
+
+                                                <div class="ratings d-inline-flex align-items-center gap-1 flex-shrink-0">
+                                                    {% if product.rating_average %}
+                                                        {% with rounded_rating=product.rating_average|floatformat:0|add:0 %}
+                                                            {% for i in "12345" %}
+                                                                {% if forloop.counter <= rounded_rating %}
+                                                                    <i class="fa-solid fa-star"></i>
+                                                                {% else %}
+                                                                    <i class="fa-regular fa-star"></i>
+                                                                {% endif %}
+                                                            {% endfor %}
+                                                        {% endwith %}
                                                     {% else %}
-                                                        <img src="{% static 'img/default-product.jpg' %}"
-                                                             alt="{{ product.name }}"
-                                                             class="spotlight-card__img w-100 h-100 object-fit-cover"
-                                                             loading="lazy">
+                                                        <span class="text-muted"><i class="fa-regular fa-star"></i> 0</span>
                                                     {% endif %}
+                                                </div>
+                                            </div>
+
+                                            <div class="product-description">
+                                                <a href="{% url 'core:product_detail' product.slug %}"
+                                                class="product-details spotlight-card__title d-block text-break lh-sm"
+                                                title="{{ product.name }}">
+                                                    {{ product.name|truncatechars:30 }}
                                                 </a>
-                                            </div>
-
-                                            <div class="product-info">
-                                                <div class="product-meta d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-                                                    <span class="badge bg-dark text-white text-uppercase text-truncate product-badge"
-                                                          title="{{ product.store.get_country_display|default:'Mauritius' }}">
-                                                        {{ product.store.get_country_display|default:"Mauritius" }}
-                                                    </span>
-
-                                                    <div class="ratings d-inline-flex align-items-center gap-1 flex-shrink-0">
-                                                        {% if product.rating_average %}
-                                                            {% with rounded_rating=product.rating_average|floatformat:0|add:0 %}
-                                                                {% for i in "12345" %}
-                                                                    {% if forloop.counter <= rounded_rating %}
-                                                                        <i class="fa-solid fa-star"></i>
-                                                                    {% else %}
-                                                                        <i class="fa-regular fa-star"></i>
-                                                                    {% endif %}
-                                                                {% endfor %}
-                                                            {% endwith %}
-                                                        {% else %}
-                                                            <span class="text-muted"><i class="fa-regular fa-star"></i> 0</span>
-                                                        {% endif %}
-                                                    </div>
-                                                </div>
-
-                                                <div class="product-description">
-                                                    <a href="{% url 'core:product_detail' product.slug %}"
-                                                       class="product-details spotlight-card__title fs-4 d-block text-break lh-sm"
-                                                       title="{{ product.name }}">
-                                                        {{ product.name|truncatechars:30 }}
-                                                    </a>
-                                                    <div class="price d-flex flex-wrap align-items-baseline gap-2 mt-2">
-                                                        {% if product.price_cut and product.price_cut > product.price %}
-                                                            <span class="price-cut">MUR {{ product.price_cut }}</span>
-                                                        {% endif %}
-                                                        <span class="new-price">MUR {{ product.price }}</span>
-                                                    </div>
+                                                <div class="price d-flex flex-wrap align-items-baseline gap-1 gap-md-2 mt-2">
+                                                    {% if product.price_cut and product.price_cut > product.price %}
+                                                        <span class="price-cut text-muted text-decoration-line-through">MUR {{ product.price_cut }}</span>
+                                                    {% endif %}
+                                                    <span class="new-price fw-bold">MUR {{ product.price }}</span>
                                                 </div>
                                             </div>
                                         </div>
-
-                                        <div class="product-cart-btn mt-3">
-                                            <a href="{% url 'transactions:add_to_cart' product.id %}" class="product-btn w-100 text-center">Add To Cart</a>
-                                        </div>
-
                                     </div>
+
+                                    <div class="product-cart-btn">
+                                        <a href="{% url 'transactions:add_to_cart' product.id %}" class="product-btn w-100 d-block text-center">
+                                            Add To Cart
+                                        </a>
+                                    </div>
+
                                 </div>
+                            </div>
 
-                                {% if forloop.counter|divisibleby:6 and not forloop.last %}
-                                    <div class="col-12">
-                                        <div class="store-ad-space">
-                                            <span>Advertisement</span>
-                                            <p>Ad placement</p>
-                                        </div>
-                                    </div>
-                                {% endif %}
+                            {% if forloop.counter|divisibleby:6 and not forloop.last %}
+                            <div class="col-12">
+                                <div class="store-ad-space">
+                                    <span>Advertisement</span>
+                                    <p>Ad placement</p>
+                                </div>
+                            </div>
+                            {% endif %}
                             {% endfor %}
 
                             <!-- Services Loop -->
                             {% for service in services %}
-                                <div class="col-lg-4 col-sm-6">
-                                    <div class="product-wrapper spotlight-card h-100 d-flex flex-column justify-content-between" data-aos="fade-up">
+                            <div class="col-6 col-md-4 col-lg-4">
+                                <div class="product-wrapper spotlight-card h-100 d-flex flex-column justify-content-between" data-aos="fade-up">
 
-                                        <div>
-                                            <div class="product-img spotlight-card__media overflow-hidden">
-                                                <a href="{% url 'core:service_detail' service.store.slug service.slug %}" class="d-block w-100 h-100">
-                                                    {% if service.image %}
-                                                        <img src="{{ service.image.url }}"
-                                                             alt="{{ service.name }}"
-                                                             class="spotlight-card__img w-100 h-100 object-fit-cover"
-                                                             loading="lazy">
-                                                    {% else %}
-                                                        <img src="{% static 'img/default-service.png' %}"
-                                                             alt="{{ service.name }}"
-                                                             class="spotlight-card__img w-100 h-100 object-fit-cover"
-                                                             loading="lazy">
-                                                    {% endif %}
-                                                </a>
-                                            </div>
-
-                                            <div class="product-info">
-                                                <div class="product-meta d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-                                                    <span class="badge bg-dark text-white text-uppercase text-truncate product-badge"
-                                                          title="{{ service.store.get_country_display|default:'Mauritius' }}">
-                                                        {{ service.store.get_country_display|default:"Mauritius" }}
-                                                    </span>
-
-                                                    <div class="ratings d-inline-flex align-items-center gap-1 flex-shrink-0">
-                                                        {% if service.rating_average %}
-                                                            {% with rounded_rating=service.rating_average|floatformat:0|add:0 %}
-                                                                {% for i in "12345" %}
-                                                                    {% if forloop.counter <= rounded_rating %}
-                                                                        <i class="fa-solid fa-star"></i>
-                                                                    {% else %}
-                                                                        <i class="fa-regular fa-star"></i>
-                                                                    {% endif %}
-                                                                {% endfor %}
-                                                            {% endwith %}
-                                                        {% else %}
-                                                            <span class="text-muted"><i class="fa-regular fa-star"></i> 0</span>
-                                                        {% endif %}
-                                                    </div>
-                                                </div>
-
-                                                <div class="product-description">
-                                                    <a href="{% url 'core:service_detail' service.store.slug service.slug %}"
-                                                       class="product-details spotlight-card__title fs-4 d-block text-break lh-sm"
-                                                       title="{{ service.name }}">
-                                                        {{ service.name|truncatechars:30 }}
-                                                    </a>
-                                                    <div class="price d-flex flex-wrap align-items-baseline gap-2 mt-2">
-                                                        {% if service.price_cut and service.price_cut > service.starting_price %}
-                                                            <span class="price-cut">MUR {{ service.price_cut }}</span>
-                                                        {% endif %}
-                                                        <span class="new-price">MUR {{ service.starting_price }}</span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div class="product-cart-btn mt-3">
-                                            <a href="{% url 'transactions:create-booking' service.store.slug service.slug %}"
-                                                class="product-btn w-100 text-center">
-                                                Book Service
+                                    <div class="product-card-top">
+                                        <div class="product-img spotlight-card__media overflow-hidden">
+                                            <a href="{% url 'core:service_detail' service.store.slug service.slug %}" class="d-block w-100 h-100">
+                                                {% if service.image %}
+                                                    <img src="{{ service.image.url }}"
+                                                        alt="{{ service.name }}"
+                                                        class="spotlight-card__img w-100 h-100 object-fit-cover"
+                                                        loading="lazy">
+                                                {% else %}
+                                                    <img src="{% static 'img/default-service.png' %}"
+                                                        alt="{{ service.name }}"
+                                                        class="spotlight-card__img w-100 h-100 object-fit-cover"
+                                                        loading="lazy">
+                                                {% endif %}
                                             </a>
                                         </div>
 
-                                    </div>
-                                </div>
+                                        <div class="product-info">
+                                            <div class="product-meta d-flex flex-wrap align-items-center justify-content-between gap-1 mb-2">
+                                                <span class="badge bg-dark text-white text-uppercase text-truncate product-badge"
+                                                    title="{{ service.store.get_country_display|default:'Mauritius' }}">
+                                                    {{ service.store.get_country_display|default:"Mauritius" }}
+                                                </span>
 
-                                {% if forloop.counter|divisibleby:6 and not forloop.last %}
-                                    <div class="col-12">
-                                        <div class="store-ad-space">
-                                            <span>Advertisement</span>
-                                            <p>Ad placement</p>
+                                                <div class="ratings d-inline-flex align-items-center gap-1 flex-shrink-0">
+                                                    {% if service.rating_average %}
+                                                        {% with rounded_rating=service.rating_average|floatformat:0|add:0 %}
+                                                            {% for i in "12345" %}
+                                                                {% if forloop.counter <= rounded_rating %}
+                                                                    <i class="fa-solid fa-star"></i>
+                                                                {% else %}
+                                                                    <i class="fa-regular fa-star"></i>
+                                                                {% endif %}
+                                                            {% endfor %}
+                                                        {% endwith %}
+                                                    {% else %}
+                                                        <span class="text-muted"><i class="fa-regular fa-star"></i> 0</span>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+
+                                            <div class="product-description">
+                                                <a href="{% url 'core:service_detail' service.store.slug service.slug %}"
+                                                class="product-details spotlight-card__title d-block text-break lh-sm"
+                                                title="{{ service.name }}">
+                                                    {{ service.name|truncatechars:30 }}
+                                                </a>
+                                                <div class="price d-flex flex-wrap align-items-baseline gap-1 gap-md-2 mt-2">
+                                                    {% if service.price_cut and service.price_cut > service.starting_price %}
+                                                        <span class="price-cut text-muted text-decoration-line-through">MUR {{ service.price_cut }}</span>
+                                                    {% endif %}
+                                                    <span class="new-price fw-bold">MUR {{ service.starting_price }}</span>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
-                                {% endif %}
+
+                                    <div class="product-cart-btn">
+                                        <a href="{% url 'transactions:create-booking' service.store.slug service.slug %}"
+                                        class="product-btn w-100 d-block text-center">
+                                            Book Service
+                                        </a>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            {% if forloop.counter|divisibleby:6 and not forloop.last %}
+                            <div class="col-12">
+                                <div class="store-ad-space">
+                                    <span>Advertisement</span>
+                                    <p>Ad placement</p>
+                                </div>
+                            </div>
+                            {% endif %}
                             {% endfor %}
+
+                        </div>
+                    </div>
 
                             {% if not products and not services %}
                                 <div class="col-12">

@@ -3,172 +3,6 @@
 
 {% block title %}Store Listing | The Spotlight{% endblock %}
 
-{% block extra_css %}
-<style>
-    /* Fix sticky being blocked by ancestor overflow: hidden in base template */
-    html,
-    body,
-    .product-sidebar,
-    .product-sidebar .container,
-    .product-sidebar .row {
-        overflow-x: clip !important;
-        overflow-y: visible !important;
-    }
-
-    /* Sidebar Categories (matching reference template) */
-    .sidebar-category-link {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 8px 10px;
-        border-radius: 6px;
-        color: #222;
-        text-decoration: none;
-        font-size: 15px;
-        transition: background-color 0.15s ease;
-    }
-
-    .sidebar-category-link:hover,
-    .sidebar-category-link.active {
-        background-color: #f4f6f8;
-        font-weight: 600;
-    }
-
-    .sidebar-category-name {
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-    /* Unified Spotlight Store Cards (matching reference template) */
-    .spotlight-card .spotlight-card__media {
-        position: relative;
-        width: 100%;
-        height: 24rem;
-        padding: 0 !important;
-        overflow: hidden;
-        border-radius: 0.8rem;
-    }
-
-    .spotlight-card .spotlight-card__img {
-        width: 100% !important;
-        height: 100% !important;
-        object-fit: cover !important;
-        object-position: center;
-        display: block;
-        transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .spotlight-card:hover .spotlight-card__img {
-        transform: scale(1.07);
-    }
-
-    .spotlight-card .spotlight-card__title {
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-    /* Sticky inside this section only (scrolls away when footer enters) */
-    .sticky-sidebar-inner {
-        position: -webkit-sticky;
-        position: sticky;
-        top: 90px;
-        max-height: calc(100vh - 110px);
-        overflow-y: auto;
-        z-index: 1010;
-    }
-
-    .sticky-toolbar {
-        position: -webkit-sticky;
-        position: sticky;
-        top: 90px;
-        z-index: 1020;
-    }
-
-    @media (max-width: 991.98px) {
-        .sticky-toolbar {
-            top: 68px;
-        }
-    }
-
-    #storeResultsContainer {
-        transition: opacity 0.2s ease;
-    }
-
-    .discount-section-two .ad-card {
-        min-height: 280px;
-        height: 100%;
-        padding: 2rem;
-        border-radius: 12px;
-        background-color: #1e293b; /* Fallback while image loads */
-        background-position: center !important;
-        background-size: cover !important;
-        background-repeat: no-repeat !important;
-        }
-
-        /* Dark gradient scrim so text stays legible regardless of image brightness */
-        .discount-section-two .ad-card-overlay {
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(
-            90deg,
-            rgba(15, 23, 42, 0.82) 0%,
-            rgba(15, 23, 42, 0.45) 60%,
-            rgba(15, 23, 42, 0.15) 100%
-        );
-        z-index: 1;
-        }
-
-        .discount-section-two .ad-card-body,
-        .discount-section-two .ad-card-footer {
-        z-index: 2;
-        max-width: 75%;
-        }
-
-        /* Clamp title & description to prevent tall cards from breaking the row */
-        .discount-section-two .ad-title {
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        color: #f8fafc;
-        }
-
-        .discount-section-two .ad-description {
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        color: #e2e8f0;
-        font-size: 0.95rem;
-        }
-
-        .discount-section-two .ad-subtitle {
-        color: #cbd5e1;
-        text-transform: uppercase;
-        font-size: 0.8rem;
-        letter-spacing: 0.05em;
-        }
-
-        @media (max-width: 767.98px) {
-        .discount-section-two .ad-card {
-            min-height: 220px;
-            padding: 1.5rem;
-        }
-
-        .discount-section-two .ad-card-body,
-        .discount-section-two .ad-card-footer {
-            max-width: 100%;
-        }
-        }
-</style>
-
-{% endblock %}
 
 {% block content %}
 <!--------------- stores-sidebar-section --------------->
@@ -292,35 +126,35 @@
 
                             <!-- Stores Loop -->
                             {% for store in stores %}
-                                <div class="col-lg-4 col-sm-6">
+                                <div class="col-6 col-md-4 col-lg-4">
                                     <div class="product-wrapper spotlight-card h-100 d-flex flex-column justify-content-between" data-aos="fade-up">
 
-                                        <div>
+                                        <div class="product-card-top">
                                             <div class="product-img spotlight-card__media overflow-hidden">
                                                 <a href="{% url 'core:store_detail' store.slug %}" class="d-block w-100 h-100">
                                                     {% if store.logo %}
                                                         <img src="{{ store.logo.url }}"
-                                                             alt="{{ store.name }}"
-                                                             class="spotlight-card__img w-100 h-100 object-fit-cover"
-                                                             loading="lazy">
+                                                            alt="{{ store.name }}"
+                                                            class="spotlight-card__img w-100 h-100 object-fit-cover"
+                                                            loading="lazy">
                                                     {% elif store.banner %}
                                                         <img src="{{ store.banner.url }}"
-                                                             alt="{{ store.name }}"
-                                                             class="spotlight-card__img w-100 h-100 object-fit-cover"
-                                                             loading="lazy">
+                                                            alt="{{ store.name }}"
+                                                            class="spotlight-card__img w-100 h-100 object-fit-cover"
+                                                            loading="lazy">
                                                     {% else %}
                                                         <img src="{% static 'img/default-store.jpeg' %}"
-                                                             alt="{{ store.name }}"
-                                                             class="spotlight-card__img w-100 h-100 object-fit-cover"
-                                                             loading="lazy">
+                                                            alt="{{ store.name }}"
+                                                            class="spotlight-card__img w-100 h-100 object-fit-cover"
+                                                            loading="lazy">
                                                     {% endif %}
                                                 </a>
                                             </div>
 
                                             <div class="product-info">
-                                                <div class="product-meta d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                                                <div class="product-meta d-flex flex-wrap align-items-center justify-content-between gap-1 mb-2">
                                                     <span class="badge bg-dark text-white text-uppercase text-truncate product-badge"
-                                                          title="{{ store.get_country_display|default:'Mauritius' }}">
+                                                        title="{{ store.get_country_display|default:'Mauritius' }}">
                                                         {{ store.get_country_display|default:"Mauritius" }}
                                                     </span>
 
@@ -343,12 +177,12 @@
 
                                                 <div class="product-description">
                                                     <a href="{% url 'core:store_detail' store.slug %}"
-                                                       class="product-details spotlight-card__title fs-4 d-block text-break lh-sm"
-                                                       title="{{ store.name }}">
+                                                    class="product-details spotlight-card__title d-block text-break lh-sm"
+                                                    title="{{ store.name }}">
                                                         {{ store.name|truncatechars:30 }}
                                                     </a>
                                                     {% if store.business_type %}
-                                                        <div class="mt-2">
+                                                        <div class="mt-1 mt-md-2">
                                                             <span class="text-muted small">{{ store.business_type.name }}</span>
                                                         </div>
                                                     {% endif %}
@@ -356,8 +190,11 @@
                                             </div>
                                         </div>
 
-                                        <div class="product-cart-btn mt-3">
-                                            <a href="{% url 'core:store_detail' store.slug %}" class="product-btn w-100 text-center">Visit Store</a>
+                                        <div class="product-cart-btn">
+                                            <a href="{% url 'core:store_detail' store.slug %}"
+                                            class="product-btn w-100 d-block text-center">
+                                                Visit Store
+                                            </a>
                                         </div>
 
                                     </div>
@@ -366,46 +203,51 @@
                                 <!-- Advertisement after every 6 stores -->
                                 {% if forloop.counter|divisibleby:6 and not forloop.last %}
                                     {% if random_offers_ads %}
-                                        <div class="col-12 discount-section-two section-content my-4">
-                                            <div class="row g-4">
+                                        <div class="col-12 discount-section-two section-content my-3 my-md-4">
+                                            <div class="row g-2 g-md-4">
                                                 {% for placement in random_offers_ads|slice:":2" %}
                                                 {% with ad=placement.advertisement %}
-                                                <div class="col-12 {% if random_offers_ads|length > 1 %}col-md-6{% endif %}">
-                                                    <div class="ad-card section-content position-relative overflow-hidden d-flex flex-column justify-content-between" style="background: url('{% if ad.banner_image %}{{ ad.banner_image.url }}{% else %}{% static 'core/images/homepage-three/discount-img-1.webp' %}{% endif %}') no-repeat center / cover;">
-                                                    <!-- Readability overlay so white text works on any uploaded image -->
-                                                    <div class="ad-card-overlay"></div>
+                                                <div class="{% if random_offers_ads|length > 1 %}col-6{% else %}col-12{% endif %}">
+                                                    <div class="ad-card section-content position-relative overflow-hidden d-flex flex-column justify-content-between"
+                                                        style="background: url('{% if ad.banner_image %}{{ ad.banner_image.url }}{% else %}{% static 'core/images/homepage-three/discount-img-1.webp' %}{% endif %}') no-repeat center / cover;">
+                                                        <!-- Readability overlay so white text works on any uploaded image -->
+                                                        <div class="ad-card-overlay"></div>
 
-                                                    <div class="ad-card-body position-relative">
-                                                        <p class="subtitle ad-subtitle mb-2">
-                                                        {{ ad.get_ad_type_display }} &bull; {{ ad.store.name }}
-                                                        </p>
-                                                        <h3 class="wrapper-title ad-title mb-2">
-                                                        {{ ad.title }}
-                                                        </h3>
-                                                        {% if ad.description %}
-                                                        <p class="ad-description mb-0">{{ ad.description }}</p>
-                                                        {% endif %}
-                                                    </div>
-
-                                                    <div class="ad-card-footer position-relative mt-3">
-                                                        <a href="{{ ad.target_url|default:'#' }}" class="shop-btn" {% if ad.target_url %}target="_blank" rel="noopener noreferrer"{% endif %}>
-                                                            {% if ad.ad_type == 'service' %}
-                                                                Book Now
-                                                            {% elif ad.ad_type == 'offer' %}
-                                                                Claim Offer
-                                                            {% else %}
-                                                                Shop Now
+                                                        <div class="ad-card-body position-relative">
+                                                            <p class="subtitle ad-subtitle mb-1 mb-md-2">
+                                                                {{ ad.get_ad_type_display }} &bull; {{ ad.store.name }}
+                                                            </p>
+                                                            <h3 class="wrapper-title ad-title mb-1 mb-md-2">
+                                                                {{ ad.title }}
+                                                            </h3>
+                                                            {% if ad.description %}
+                                                            <p class="ad-description mb-0">{{ ad.description }}</p>
                                                             {% endif %}
-                                                            <span>
-                                                                <svg width="25" height="12" viewBox="0 0 25 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                                <path
-                                                                    d="M23.9184 5.44799L19.5004 1.08699C19.0024 0.594988 18.1504 0.943988 18.1504 1.63899V4.99999H1.15039C0.597391 4.99999 0.150391 5.44799 0.150391 5.99999C0.150391 6.55199 0.597391 6.99999 1.15039 6.99999H18.1504V10.361C18.1504 11.056 19.0024 11.405 19.5004 10.913L23.9184 6.55199C24.2274 6.24699 24.2274 5.75299 23.9184 5.44799Z"
-                                                                    fill="#F8FAFC"
-                                                                />
-                                                                </svg>
-                                                            </span>
+                                                        </div>
+
+                                                        <div class="ad-card-footer position-relative mt-2 mt-md-3">
+                                                            <a href="{{ ad.target_url|default:'#' }}"
+                                                            class="shop-btn d-inline-flex align-items-center gap-1 gap-md-2"
+                                                            {% if ad.target_url %}target="_blank" rel="noopener noreferrer"{% endif %}>
+                                                                <span>
+                                                                    {% if ad.ad_type == 'service' %}
+                                                                        Book Now
+                                                                    {% elif ad.ad_type == 'offer' %}
+                                                                        Claim Offer
+                                                                    {% else %}
+                                                                        Shop Now
+                                                                    {% endif %}
+                                                                </span>
+                                                                <span class="shop-btn-arrow d-inline-flex align-items-center">
+                                                                    <svg width="20" height="10" viewBox="0 0 25 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                                        <path
+                                                                            d="M23.9184 5.44799L19.5004 1.08699C19.0024 0.594988 18.1504 0.943988 18.1504 1.63899V4.99999H1.15039C0.597391 4.99999 0.150391 5.44799 0.150391 5.99999C0.150391 6.55199 0.597391 6.99999 1.15039 6.99999H18.1504V10.361C18.1504 11.056 19.0024 11.405 19.5004 10.913L23.9184 6.55199C24.2274 6.24699 24.2274 5.75299 23.9184 5.44799Z"
+                                                                            fill="#F8FAFC"
+                                                                        />
+                                                                    </svg>
+                                                                </span>
                                                             </a>
-                                                    </div>
+                                                        </div>
                                                     </div>
                                                 </div>
                                                 {% endwith %}
@@ -413,7 +255,6 @@
                                             </div>
                                         </div>
                                     {% endif %}
-                                    
                                 {% endif %}
                             {% empty %}
                                 <div class="col-12">
