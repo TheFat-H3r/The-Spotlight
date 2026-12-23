@@ -25,11 +25,11 @@
 
                     <!-- Dynamic One Time Deals -->
                     {% for item in deal_items %}
-                        <div class="col-lg-3 col-sm-6">
+                        <div class="col-6 col-md-4 col-lg-3">
                             <div class="product-wrapper spotlight-card h-100 d-flex flex-column justify-content-between"
-                                 data-aos="fade-up">
+                                data-aos="fade-up">
 
-                                <div>
+                                <div class="product-card-top">
                                     <!-- Full-bleed image wrapper with hover zoom -->
                                     <div class="product-img spotlight-card__media overflow-hidden">
                                         {% if item.listing_kind == 'service' %}
@@ -39,20 +39,22 @@
                                         {% endif %}
                                             {% if item.image %}
                                                 <img src="{{ item.image.url }}"
-                                                     alt="{{ item.name }}"
-                                                     class="spotlight-card__img w-100 h-100 object-fit-cover">
+                                                    alt="{{ item.name }}"
+                                                    class="spotlight-card__img w-100 h-100 object-fit-cover"
+                                                    loading="lazy">
                                             {% else %}
                                                 <img src="{% static 'img/default-product.jpg' %}"
-                                                     alt="{{ item.name }}"
-                                                     class="spotlight-card__img w-100 h-100 object-fit-cover">
+                                                    alt="{{ item.name }}"
+                                                    class="spotlight-card__img w-100 h-100 object-fit-cover"
+                                                    loading="lazy">
                                             {% endif %}
                                         </a>
                                     </div>
 
                                     <div class="product-info">
-                                        <div class="product-meta d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                                        <div class="product-meta d-flex flex-wrap align-items-center justify-content-between gap-1 mb-2">
                                             <span class="badge bg-dark text-white text-uppercase text-truncate product-badge"
-                                                  title="{{ item.store.get_country_display|default:'Mauritius' }}">
+                                                title="{{ item.store.get_country_display|default:'Mauritius' }}">
                                                 {{ item.store.get_country_display|default:"Mauritius" }}
                                             </span>
 
@@ -76,35 +78,35 @@
                                         <div class="product-description">
                                             {% if item.listing_kind == 'service' %}
                                                 <a href="{% url 'core:service_detail' item.store.slug item.slug %}"
-                                                   class="product-details spotlight-card__title fs-4 d-block text-break lh-sm"
-                                                   title="{{ item.name }}">
+                                                class="product-details spotlight-card__title d-block text-break lh-sm"
+                                                title="{{ item.name }}">
                                                     {{ item.name|truncatechars:30 }}
                                                 </a>
                                             {% else %}
                                                 <a href="{% url 'core:product_detail' item.slug %}"
-                                                   class="product-details spotlight-card__title fs-4 d-block text-break lh-sm"
-                                                   title="{{ item.name }}">
+                                                class="product-details spotlight-card__title d-block text-break lh-sm"
+                                                title="{{ item.name }}">
                                                     {{ item.name|truncatechars:30 }}
                                                 </a>
                                             {% endif %}
 
-                                            <div class="price d-flex flex-wrap align-items-baseline gap-2 mt-2">
+                                            <div class="price d-flex flex-wrap align-items-baseline gap-1 gap-md-2 mt-2">
                                                 {% if item.listing_kind == 'service' %}
                                                     {% if item.price_cut and item.price_cut > item.starting_price %}
-                                                        <span class="price-cut">
+                                                        <span class="price-cut text-muted text-decoration-line-through">
                                                             MUR {{ item.price_cut }}
                                                         </span>
                                                     {% endif %}
-                                                    <span class="new-price">
+                                                    <span class="new-price fw-bold">
                                                         MUR {{ item.starting_price }}
                                                     </span>
                                                 {% else %}
                                                     {% if item.price_cut and item.price_cut > item.price %}
-                                                        <span class="price-cut">
+                                                        <span class="price-cut text-muted text-decoration-line-through">
                                                             MUR {{ item.price_cut }}
                                                         </span>
                                                     {% endif %}
-                                                    <span class="new-price">
+                                                    <span class="new-price fw-bold">
                                                         MUR {{ item.price }}
                                                     </span>
                                                 {% endif %}
@@ -113,13 +115,13 @@
                                     </div>
                                 </div>
 
-                                <div class="product-cart-btn mt-3">
+                                <div class="product-cart-btn">
                                     {% if item.listing_kind == 'service' %}
-                                        <a href="{% url 'transactions:create-booking' item.store.slug item.slug %}" class="product-btn w-100 text-center">
+                                        <a href="{% url 'transactions:create-booking' item.store.slug item.slug %}" class="product-btn w-100 d-block text-center">
                                             Book Service
                                         </a>
                                     {% else %}
-                                        <a href="{% url 'transactions:add_to_cart' item.id %}" class="product-btn w-100 text-center">
+                                        <a href="{% url 'transactions:add_to_cart' item.id %}" class="product-btn w-100 d-block text-center">
                                             Add To Cart
                                         </a>
                                     {% endif %}
