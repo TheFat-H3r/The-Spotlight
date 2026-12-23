@@ -5,7 +5,6 @@ from django.db import models
 from django.utils import timezone
 from django.utils.text import slugify
 from stores.models import Store
-from cloudinary.models import CloudinaryField
 
 
 class AdvertisementQuerySet(models.QuerySet):
@@ -56,7 +55,7 @@ class Advertisement(models.Model):
   slug = models.SlugField(max_length=220, unique=True, blank=True)
   description = models.TextField(blank=True)
   button_text = models.CharField(max_length=15, blank=True, help_text="display button eg. Claim Offer")
-  banner_image = CloudinaryField('image', folder='ads/banners', blank=True, null=True)
+  banner_image = models.ImageField(upload_to='ads/banners/', blank=True, null=True)
   target_url = models.URLField(blank=True)
   is_active = models.BooleanField(default=True)
 
@@ -120,7 +119,7 @@ class AdPlacement(models.Model):
       help_text='Higher number appears first (useful for Special/Trendy).',
   )
   # Optional: allow per-slot image dimensions if your slider & special boxes differ
-  custom_image = CloudinaryField('image', folder='ads/placements', blank=True, null=True)
+  custom_image = models.ImageField(upload_to='ads/placements/', blank=True, null=True)
   is_active = models.BooleanField(default=True)
 
   class Meta:
@@ -159,7 +158,7 @@ class Announcement(models.Model):
   title = models.CharField(max_length=200)
   slug = models.SlugField(max_length=220, unique=True, blank=True)
   content = models.TextField()
-  banner_image = CloudinaryField('image', folder='announcements', blank=True, null=True)
+  banner_image = models.ImageField(upload_to='announcements/banners/', blank=True, null=True)
 
   # Visibility & Scheduling
   is_active = models.BooleanField(default=True)
