@@ -1,0 +1,192 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Review {{ store.name }} — The Spotlight{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* Interactive reverse-ordered star rating bar */
+  .star-rating {
+    display: inline-flex;
+    flex-direction: row-reverse;
+    gap: 0.35rem;
+  }
+  .star-rating input {
+    display: none;
+  }
+  .star-rating label {
+    font-size: 2.25rem;
+    color: #dee2e6;
+    cursor: pointer;
+    transition: color 0.15s ease, transform 0.1s ease;
+  }
+  .star-rating label:hover,
+  .star-rating label:hover ~ label,
+  .star-rating input:checked ~ label {
+    color: #ffc107;
+  }
+  .star-rating label:hover {
+    transform: scale(1.1);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      <div class="mb-4">
+        <a href="{% url 'core:store_detail' slug=store.slug %}" class="paragraph text-decoration-none fs-5 btn btn-outline">
+          <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>Back to {{ store.name }}
+        </a>
+      </div>
+
+      <section class="card border-0 shadow-sm">
+        <div class="card-header bg-dark text-white py-3 d-flex align-items-center justify-content-between">
+          <div>
+            <h1 class="h5 fw-bold mb-0 text-warning">
+              {% if existing_review %}Update Your Review{% else %}Rate & Review{% endif %}
+            </h1>
+            <div class="paragraph fs-5 text-white-50 mb-0">{{ store.name }}</div>
+          </div>
+          <i class="fa-solid fa-comment-dots fs-3 text-warning" aria-hidden="true"></i>
+        </div>
+
+        <div class="card-body p-4">
+          <form method="post" action="{% url 'core:submit-review' slug=store.slug %}">
+            {% csrf_token %}
+
+            <!-- Star Rating Selector -->
+            <div class="mb-4 text-center">
+              <label class="form-label d-block fs-4 fw-semibold text-uppercase text-muted mb-2">
+                Overall Experience *
+              </label>
+              <div class="star-rating" role="radiogroup" aria-label="Star rating">
+                {% for star in "54321" %}
+                  <input type="radio"
+                         id="star-{{ star }}"
+                         name="rating"
+                         value="{{ star }}"
+                         {% if submitted_rating|stringformat:"s" == star %}checked{% endif %}
+                         required>
+                  <label for="star-{{ star }}" title="{{ star }} star{{ star|pluralize }}">
+                    <i class="fa-solid fa-star" aria-hidden="true"></i>
+                  </label>
+                {% endfor %}
+              </div>
+              <div id="rating-label" class="paragraph fs-5 text-muted mt-1">Click a star to rate</div>
+            </div>
+
+            <!-- Verified Source Selector (Booking for service stores, Order Item for product stores) -->
+            {% if is_service %}
+              <div class="mb-3">
+                <label for="id_booking" class="form-label fs-4 fw-semibold">
+                  Verified Booking <span aria-hidden="true">*</span>
+                </label>
+                <select id="id_booking"
+                        name="booking_id"
+                        class="form-select form-select-lg fs-4"
+                        required>
+                  {% for booking in bookings %}
+                    <option value="{{ booking.pk }}"
+                            {% if existing_review and existing_review.booking_id == booking.pk %}selected{% endif %}>
+                      Booking #{{ booking.pk }} ({{ booking.created_at|date:"d M Y" }}) — {{ booking.service.name }}
+                    </option>
+                  {% endfor %}
+                </select>
+                <div class="form-text paragraph">
+                  Select the completed booking you are reviewing.
+                </div>
+              </div>
+            {% else %}
+              <div class="mb-3">
+                <label for="id_order_item" class="form-label fs-4 fw-semibold">
+                  Verified Order Item <span aria-hidden="true">*</span>
+                </label>
+                <select id="id_order_item"
+                        name="order_item_id"
+                        class="form-select form-select-lg fs-4"
+                        required>
+                  {% for order in orders %}
+                    {% for item in order.items.all %}
+                      <option value="{{ item.pk }}"
+                              {% if existing_review and existing_review.order_item_id == item.pk %}selected{% endif %}>
+                        Order #{{ order.pk }} ({{ order.created_at|date:"d M Y" }}) — {{ item.quantity }}× {{ item.product.name|default:item }}
+                      </option>
+                    {% endfor %}
+                  {% endfor %}
+                </select>
+                <div class="form-text paragraph">
+                  Select the completed order item you are reviewing.
+                </div>
+              </div>
+            {% endif %}
+
+            <!-- Optional Headline -->
+            <div class="mb-3">
+              <label for="id_title" class="form-label fs-4 fw-semibold">
+                Review Headline <span class="text-muted fw-normal">(Optional)</span>
+              </label>
+              <input type="text"
+                     id="id_title"
+                     name="title"
+                     value="{{ submitted_title }}"
+                     maxlength="120"
+                     class="form-control form-control-lg fs-4"
+                     placeholder="e.g., Fast campus delivery & great quality">
+            </div>
+
+            <!-- Review Comment -->
+            <div class="mb-4">
+              <label for="id_comment" class="form-label fs-4 fw-semibold">
+                Your Feedback
+              </label>
+              <textarea id="id_comment"
+                        name="comment"
+                        rows="4"
+                        class="form-control form-control-lg fs-4"
+                        placeholder="Share how the communication, quality, and pickup/delivery went...">{{ submitted_comment }}</textarea>
+            </div>
+
+            <div class="d-grid gap-2">
+              <button type="submit" class="btn shop-btn w-100 fw-bold py-3 fs-4">
+                <i class="fa-solid fa-paper-plane me-1" aria-hidden="true"></i>
+                {% if existing_review %}Update Review{% else %}Submit Review{% endif %}
+              </button>
+              <a href="{% url 'core:store_detail' slug=store.slug %}" class="btn btn-outline-secondary w-100 py-2 fs-4">
+                Cancel
+              </a>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const labels = {
+      "1": "1 / 5 — Poor",
+      "2": "2 / 5 — Fair",
+      "3": "3 / 5 — Good",
+      "4": "4 / 5 — Very Good",
+      "5": "5 / 5 — Excellent"
+    };
+    const ratingText = document.getElementById("rating-label");
+    const inputs = document.querySelectorAll('input[name="rating"]');
+
+    function updateLabel() {
+      const checked = document.querySelector('input[name="rating"]:checked');
+      if (checked && labels[checked.value]) {
+        ratingText.textContent = labels[checked.value];
+      }
+    }
+
+    inputs.forEach((input) => input.addEventListener("change", updateLabel));
+    updateLabel();
+  });
+</script>
+{% endblock %}

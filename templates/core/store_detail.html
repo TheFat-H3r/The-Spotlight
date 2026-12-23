@@ -249,19 +249,25 @@
                                 <span class="store-category-pill" title="{{ store.business_type }}">
                                     {{ store.business_type }}
                                 </span>
-                                {% if store.rating_average %}
-                                    {% with store_rating=store.rating_average|floatformat:0|add:0 %}
-                                        <div class="store-header-ratings">
-                                            {% for i in "12345" %}
-                                                {% if forloop.counter <= store_rating %}
-                                                    <i class="fa-solid fa-star" style="color: #FFA800;"></i>
-                                                {% else %}
-                                                    <i class="fa-regular fa-star" style="color: #FFA800;"></i>
-                                                {% endif %}
-                                            {% endfor %}
-                                            <span>({{ store.rating_average|floatformat:"1" }})</span>
-                                        </div>
-                                    {% endwith %}
+                                {% with store_rating=store.rating_average|floatformat:0|add:0 %}
+                                    <div class="store-header-ratings">
+                                        {% for i in "12345" %}
+                                            {% if forloop.counter <= store_rating %}
+                                                <i class="fa-solid fa-star" style="color: #FFA800;"></i>
+                                            {% else %}
+                                                <i class="fa-regular fa-star" style="color: #FFA800;"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                        <span>({{ store.rating_average|floatformat:"1" }})</span>
+                                    </div>
+                                {% endwith %}
+
+                                {% if user.is_authenticated and user.id != store.owner_id %}
+                                    <a href="{% url 'core:submit-review' slug=store.slug %}"
+                                        class="btn shop-btn fw-bold py-2 px-4 fs-4">
+                                        <i class="fa-solid fa-star me-2" aria-hidden="true"></i>
+                                        Write a Review
+                                    </a>
                                 {% endif %}
                             </div>
                         </div>

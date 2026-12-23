@@ -39,7 +39,7 @@
         {% for store in stores %}
             <div class="col-12 col-md-6 col-lg-4">
                 <article class="market-card h-100">
-                    <a href="{% url 'core:store-profile' store.slug %}"
+                    <a href="{% url 'core:store_detail' store.slug %}"
                        class="text-decoration-none d-block p-3">
                         <div class="vendor-logo mx-auto mb-3">
                             {% if store.logo %}

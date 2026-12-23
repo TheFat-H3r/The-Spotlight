@@ -26,7 +26,7 @@ load_dotenv(os.path.join(BASE_DIR, '.env'))
 SECRET_KEY = 'django-insecure-+x^#4!(*^$j2gy*68+i*a=s)*h)xij2kwro8t-q+z$ryd^3muq'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 
 ALLOWED_HOSTS = ["aluspotlight.com", "www.aluspotlight.com", "127.0.0.1"]
 
@@ -189,7 +189,7 @@ USE_TZ = True
 # EMAIL & BREVO CONFIGURATION
 # ==========================================
 
-DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'The Spotlight <noreply@example.com>')
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'The Spotlight <e.mugisha7@alustudent.com>')
 
 # Brevo HTTP API Key
 BREVO_API_KEY = os.environ.get('BREVO_API_KEY', '')
@@ -215,6 +215,12 @@ STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+# Orders necessities
+SUPPORT_EMAIL = "support@aluspotlight.com"
+DEFAULT_FROM_EMAIL = "e.mugisha7@alustudent.com"
+SITE_URL = "https://aluspotlight.com"
+
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

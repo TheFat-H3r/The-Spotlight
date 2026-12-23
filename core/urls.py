@@ -1,7 +1,7 @@
 from django.conf import settings
 
 from .views import (
-    category_items_view, home, ContactView, about, faq, one_time_deals, privacy, report, submit_complaint, terms,
+    category_items_view, home, ContactView, about, faq, one_time_deals, privacy, report, submit_complaint, submit_store_review, terms,
     product_list, product_detail,
     service_list, service_detail, store_list, store_detail, flash_sale,
     custom_401, custom_408, custom_429, custom_503,
@@ -34,6 +34,7 @@ urlpatterns = [
     path('services/<slug:store_slug>/<slug:service_slug>/', service_detail, name='service_detail'),
     path('stores/', store_list, name='store_list'),
     path('stores/<slug:slug>/', store_detail, name='store_detail'),
+    path('stores/<slug:slug>/reviews/new/', submit_store_review, name="submit-review"),
     path('flash-sale/', flash_sale, name='flash_sale'),
     path('one-time-deals/', one_time_deals, name='one_time_deals'),
     

@@ -66,7 +66,7 @@ def checkout(request):
         return redirect("transactions:cart_detail")
 
     # Pre-fill contact & campus residence details from CustomerProfile if available
-    profile = getattr(request.user, "customer_profile", None)
+    profile = request.user
     default_phone = getattr(profile, "phone", "") or getattr(request.user, "phone", "")
     residence = User.objects.filter(id=request.user.id).first().residence if hasattr(request.user, "residence") else "" # type: ignore
     room_number = User.objects.filter(id=request.user.id).first().room_number if hasattr(request.user, "room_number") else "" # type: ignore
@@ -262,10 +262,10 @@ def _build_order_email_payload(store, order, base_url: str, support_email: str) 
         store_logo_url = _abs_url(base_url, store.logo.url)
 
     store_url = _abs_url(
-        base_url, reverse("store:store-profile", kwargs={"slug": store.slug})
+        base_url, reverse("core:store_detail", kwargs={"slug": store.slug})
     )
     review_url = _abs_url(
-        base_url, reverse("store:submit-review", kwargs={"slug": store.slug})
+        base_url, reverse("core:submit-review", kwargs={"slug": store.slug})
     )
     # Adjust 'accounts:user_profile' to your dedicated order-tracking URL if you add one later
     track_url = f"{_abs_url(base_url, reverse('accounts:user_profile'))}?ref={order.checkout_reference}"
@@ -317,13 +317,13 @@ def _build_order_email_payload(store, order, base_url: str, support_email: str) 
 
 def _send_order_notifications(customer, customer_name, created_orders, request=None):
     sender = getattr(
-        settings, "DEFAULT_FROM_EMAIL", "The Spotlight <e.mugisha7@gmail.com>"
+        settings, "DEFAULT_FROM_EMAIL", "The Spotlight <e.mugisha7@alustudent.com>"
     )
-    support_email = getattr(settings, "SUPPORT_EMAIL", "e.mugisha7@gmail.com")
+    support_email = getattr(settings, "SUPPORT_EMAIL", "support@aluspotlight.com")
     base_url = (
         request.build_absolute_uri("/").rstrip("/")
         if request is not None
-        else getattr(settings, "SITE_URL", "http://127.0.0.1:8000").rstrip("/")
+        else getattr(settings, "SITE_URL", "https://aluspotlight.com").rstrip("/")
     )
 
     enriched_orders = [
@@ -550,7 +550,7 @@ def customer_orders_list(request):
         .prefetch_related("items__product")
         .order_by("-created_at")
     )
-    support_email = getattr(settings, "SUPPORT_EMAIL", "e.mugisha7@gmail.com")
+    support_email = getattr(settings, "SUPPORT_EMAIL", "support@aluspotlight.com")
     for order in my_orders:
         vendor_email = order.store.contact_email or order.store.owner.email
         edit_subject = quote(f"Edit request for order {order.order_number}")
@@ -633,7 +633,7 @@ def customer_bookings_list(request):
         .select_related("service", "service__store", "service__store__owner", "slot")
         .order_by("-created_at")
     )
-    support_email = getattr(settings, "SUPPORT_EMAIL", "e.mugisha7@gmail.com")
+    support_email = getattr(settings, "SUPPORT_EMAIL", "support@aluspotlight.com")
     for booking in my_bookings:
         vendor_email = booking.service.store.contact_email or booking.service.store.owner.email
         edit_subject = quote(f"Edit request for booking {booking.reference}")
@@ -800,7 +800,7 @@ def create_booking(request, store_slug, service_slug):
 def _send_booking_notifications(request, booking):
     store = booking.service.store
     vendor_email = store.contact_email or store.owner.email
-    sender = getattr(settings, "DEFAULT_FROM_EMAIL", "The Spotlight <noreply@example.com>")
+    sender = getattr(settings, "DEFAULT_FROM_EMAIL", "The Spotlight <e.mugisha7@alustudent.com>")
     base_url = request.build_absolute_uri("/").rstrip("/")
     store_logo_url = _abs_url(base_url, store.logo.url) if store.logo else ""
     service_image_url = (
@@ -815,7 +815,7 @@ def _send_booking_notifications(request, booking):
         "service_image_url": service_image_url,
         "store_url": _abs_url(
             base_url,
-            reverse("store:store-profile", kwargs={"slug": store.slug}),
+            reverse("core:store_detail", kwargs={"slug": store.slug}),
         ),
         "global_track_url": _abs_url(
             base_url,

@@ -3,8 +3,10 @@ from itertools import chain
 from operator import attrgetter
 
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db.models import F, Q, CharField, Value
+from django.forms import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -13,7 +15,7 @@ from core.forms import ComplaintForm, ContactForm
 from marketing.models import AdPlacement, Advertisement, Announcement
 from operations.models import AdminNotification, Complaint
 from stores.models import BusinessType, Category, Product, Review, Service, Store
-from transactions.models import Booking, Order
+from transactions.models import Booking, Order, OrderItem
 
 base_live = Advertisement.objects.live() # type: ignore
 
@@ -778,8 +780,154 @@ def one_time_deals(request):
     }
     return render(request, "core/one-time-deals.html", context)
 
-    #Status pages 
+@login_required
+def submit_store_review(request, slug):
+    store = get_object_or_404(Store.objects.select_related("business_type"), slug=slug)
 
+    # Prevent store owners from reviewing their own store
+    if getattr(store, "owner_id", None) == request.user.id:
+        messages.warning(request, "You cannot submit a review for your own store.")
+        return redirect("core:store_detail", slug=store.slug)
+
+    store_type = getattr(getattr(store, "business_type", None), "store_type", "products")
+    is_service = store_type == "services"
+    
+
+    orders = Order.objects.none()
+    bookings = Booking.objects.none()
+
+    if is_service:
+        bookings = (
+            Booking.objects.filter(
+                customer=request.user,
+                service__store=store,
+                status="completed",
+            )
+            .select_related("service")
+            .order_by("-created_at")
+        )
+        if not bookings.exists():
+            messages.warning(
+                request,
+                "You can only review a service provider after completing a booking.",
+            )
+            return redirect("core:store_detail", slug=store.slug)
+    else:
+        orders = (
+            Order.objects.filter(
+                customer=request.user,
+                store=store,
+                status="completed",
+            )
+            .prefetch_related("items")
+            .order_by("-created_at")
+        )
+        if not orders.exists():
+            messages.warning(
+                request,
+                "You can only review a store after completing an order from it.",
+            )
+            return redirect("core:store_detail", slug=store.slug)
+
+    existing_review = Review.objects.filter(store=store, author=request.user).first()
+
+    if request.method == "POST":
+        try:
+            rating = int(request.POST.get("rating", 0))
+        except (ValueError, TypeError):
+            rating = 0
+
+        title = request.POST.get("title", "").strip()
+        comment = request.POST.get("comment", "").strip()
+
+        def render_form(error_msg):
+            messages.error(request, error_msg)
+            return render(
+                request,
+                "core/review_form.html",
+                {
+                    "store": store,
+                    "is_service": is_service,
+                    "orders": orders,
+                    "bookings": bookings,
+                    "existing_review": existing_review,
+                    "submitted_rating": rating,
+                    "submitted_title": title,
+                    "submitted_comment": comment,
+                },
+            )
+
+        if rating < 1 or rating > 5:
+            return render_form("Please select a star rating between 1 and 5.")
+
+        review_defaults = {
+            "overall_rating": rating,
+            "body": comment,
+            "title": title,
+        }
+
+        if is_service:
+            selected_booking_id = request.POST.get("booking_id")
+            if selected_booking_id:
+                booking = bookings.filter(pk=selected_booking_id).first()
+            elif existing_review and existing_review.booking:
+                booking = existing_review.booking
+            else:
+                booking = bookings.first()
+
+            if not booking:
+                return render_form("A valid completed booking is required to submit a review.")
+
+            review_defaults["booking"] = booking
+            review_defaults["order_item"] = None
+        else:
+            selected_item_id = request.POST.get("order_item_id")
+            if selected_item_id:
+                order_item = OrderItem.objects.filter(
+                    pk=selected_item_id,
+                    order__in=orders,
+                ).first()
+            elif existing_review and existing_review.order_item:
+                order_item = existing_review.order_item
+            else:
+                order = orders.first()
+                order_item = OrderItem.objects.filter(order=order).first()
+
+            if not order_item:
+                return render_form("A valid completed order item is required to submit a review.")
+
+            review_defaults["order_item"] = order_item
+            review_defaults["booking"] = None
+
+        try:
+            _, created = Review.objects.update_or_create(
+                store=store,
+                author=request.user,
+                defaults=review_defaults,
+            )
+        except ValidationError as exc:
+            return render_form(exc.messages[0] if exc.messages else "Could not submit review.")
+
+        if created:
+            messages.success(request, f"Thank you! Your review for {store.name} has been posted.")
+        else:
+            messages.success(request, f"Your review for {store.name} has been updated.")
+
+        return redirect("core:store_detail", slug=store.slug)
+
+    context = {
+        "store": store,
+        "is_service": is_service,
+        "orders": orders,
+        "bookings": bookings,
+        "existing_review": existing_review,
+        "submitted_rating": existing_review.overall_rating if existing_review else 5,
+        "submitted_title": getattr(existing_review, "title", "") if existing_review else "",
+        "submitted_comment": existing_review.body if existing_review else "",
+    }
+    return render(request, "core/review_form.html", context)
+
+#Status pages 
 
 def custom_401(request): return render(request, 'errors/401.html', status=401)
 
