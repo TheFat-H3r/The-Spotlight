@@ -23,6 +23,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST, require_http_methods
 from accounts.models import User
 from stores.models import Product, Service, Store
+from transactions.whatsapp import dispatch_booking_notifications_async, dispatch_order_notifications_async
 from .models import AvailabilitySlot, Booking, Cart, CartItem, Order, OrderItem, OrderStatusHistory, VendorNotification
 
 logger = logging.getLogger(__name__)
@@ -57,23 +58,21 @@ def cart_detail(request):
 def checkout(request):
     cart = get_object_or_404(Cart, customer=request.user)
     cart_items = list(
-        cart.items.select_related("product", "product__store", "product__store__owner") # type: ignore
+        cart.items.select_related("product", "product__store", "product__store__owner")  # type: ignore
     )
-    store = CartItem.objects.filter(cart=cart).first().product.store if cart_items else None # type: ignore
-    
+    store = cart_items[0].product.store if cart_items else None  # type: ignore
+
     if not cart_items:
         messages.warning(request, "Your cart is empty.")
         return redirect("transactions:cart_detail")
 
-    # Pre-fill contact & campus residence details from CustomerProfile if available
-    profile = request.user
-    default_phone = getattr(profile, "phone", "") or getattr(request.user, "phone", "")
-    residence = User.objects.filter(id=request.user.id).first().residence if hasattr(request.user, "residence") else "" # type: ignore
-    room_number = User.objects.filter(id=request.user.id).first().room_number if hasattr(request.user, "room_number") else "" # type: ignore
+    # Pre-fill contact & campus residence details
+    default_phone = getattr(request.user, "phone", "") or ""
+    residence = getattr(request.user, "residence", "") or ""
+    room_number = getattr(request.user, "room_number", "") or ""
 
     delivery_location = f"{residence} {room_number}".strip()
-    pickup_location = Store.objects.filter(name=store.name).first().pickup_location if store else "" # type: ignore
-    
+    pickup_location = getattr(store, "pickup_location", "") if store else ""
 
     # Group items by store for display and per-store order creation
     items_by_store = defaultdict(list)
@@ -97,18 +96,24 @@ def checkout(request):
         )
         customer_note = request.POST.get("customer_note", "").strip()
 
-        # Validate choice values against your TextChoices
+        # Validate choice values against TextChoices
         if fulfilment_method not in Order.Fulfilment.values:
             fulfilment_method = Order.Fulfilment.PICKUP
         if payment_method not in Order.PaymentMethod.values:
             payment_method = Order.PaymentMethod.CASH
 
         if not customer_phone:
-            messages.error(request, "Please provide a phone or WhatsApp number so the store can contact you.")
+            messages.error(
+                request,
+                "Please provide a phone or WhatsApp number so the store can contact you.",
+            )
             return redirect("transactions:checkout")
 
         if fulfilment_method == Order.Fulfilment.DELIVERY and not delivery_address:
-            messages.error(request, "Please enter a delivery address or campus hall/room.")
+            messages.error(
+                request,
+                "Please enter a delivery address or campus hall/room.",
+            )
             return redirect("transactions:checkout")
 
         shared_checkout_ref = uuid.uuid4()
@@ -133,11 +138,11 @@ def checkout(request):
                             )
 
                 # Create one Order per store sharing the same checkout_reference
-                for store, store_items in items_by_store.items():
+                for order_store, store_items in items_by_store.items():
                     order = Order.objects.create(
                         checkout_reference=shared_checkout_ref,
                         customer=request.user,
-                        store=store,
+                        store=order_store,
                         customer_name=customer_name,
                         customer_phone=customer_phone,
                         customer_email=request.user.email,
@@ -168,7 +173,7 @@ def checkout(request):
                                 stock=F("stock") - item.quantity
                             )
 
-                    # Calculate and freeze subtotal & total using your model method
+                    # Calculate and freeze subtotal & total
                     order.recalculate_totals()
                     order.save(update_fields=["subtotal", "total"])
 
@@ -206,23 +211,32 @@ def checkout(request):
                     )
 
                     VendorNotification.objects.create(
-                        store=store,
+                        store=order_store,
                         order=order,
                         title=f"New Order {order.order_number} (MUR {order.total})",
                         message=portal_message,
                     )
 
-                    created_orders.append((store, order, portal_message))
+                    created_orders.append((order_store, order, portal_message))
 
                 # Clear the cart once all orders succeed
-                cart.items.all().delete() # type: ignore
+                cart.items.all().delete()  # type: ignore
+
+                # Trigger WhatsApp (vendor -> 3s wait -> customer) with email fallback
+                # strictly AFTER the DB transaction commits
+                transaction.on_commit(
+                    lambda: dispatch_order_notifications_async(
+                        request.user,
+                        customer_name,
+                        created_orders,
+                        email_fallback_fn=_send_order_notifications,
+                        delay_seconds=3.0,
+                    )
+                )
 
         except ValidationError as exc:
             messages.error(request, exc.message)
             return redirect("transactions:cart_detail")
-
-        # Send emails AFTER transaction commits so SMTP issues never roll back orders
-        _send_order_notifications(request.user, customer_name, created_orders)
 
         return render(
             request,
@@ -715,10 +729,11 @@ def create_booking(request, store_slug, service_slug):
     if not service:
         return redirect("stores-home")
 
-    slots = AvailabilitySlot.objects.all().filter(
+    slots = AvailabilitySlot.objects.filter(
         service=service,
         is_active=True,
     ).order_by("start_at")
+
     default_phone = getattr(request.user, "phone", "")
     form_data = {
         "customer_phone": default_phone,
@@ -760,24 +775,34 @@ def create_booking(request, store_slug, service_slug):
                             note=form_data["customer_note"],
                             phone=form_data["customer_phone"],
                         )
+                        customer_name = request.user.get_full_name() or request.user.email
+                        portal_message = (
+                            f"New booking request from {customer_name}\n"
+                            f"Service: {service.name}\n"
+                            f"Date and time: {booking.start_at:%a, %d %b %Y, %H:%M}\n"
+                            f"People: {booking.seats}\n"
+                            f"Phone/WhatsApp: {booking.customer_phone}\n"
+                            f"Customer email: {request.user.email}\n"
+                            f"Customer note: {booking.customer_note or 'None'}\n"
+                            f"Estimated total: MUR {booking.total_price}"
+                        )
                         VendorNotification.objects.create(
                             store=store,
                             title=f"New booking {booking.reference}",
-                            message=(
-                                f"New booking request from {request.user.get_full_name() or request.user.email}\n"
-                                f"Service: {service.name}\n"
-                                f"Date and time: {booking.start_at:%a, %d %b %Y, %H:%M}\n"
-                                f"People: {booking.seats}\n"
-                                f"Phone/WhatsApp: {booking.customer_phone}\n"
-                                f"Customer email: {request.user.email}\n"
-                                f"Customer note: {booking.customer_note or 'None'}\n"
-                                f"Estimated total: MUR {booking.total_price}"
-                            ),
+                            message=portal_message,
+                        )
+                        transaction.on_commit(
+                            lambda: dispatch_booking_notifications_async(
+                                customer_name,
+                                booking,
+                                portal_message,
+                                email_fallback_fn=lambda b: _send_booking_notifications(request, b),
+                                delay_seconds=3.0,
+                            )
                         )
                 except ValidationError as error:
                     form_error = " ".join(error.messages)
                 else:
-                    _send_booking_notifications(request, booking)
                     messages.success(request, "Your booking request has been submitted.")
                     return render(
                         request,

@@ -26,7 +26,7 @@ load_dotenv(os.path.join(BASE_DIR, '.env'))
 SECRET_KEY = 'django-insecure-+x^#4!(*^$j2gy*68+i*a=s)*h)xij2kwro8t-q+z$ryd^3muq'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 
 ALLOWED_HOSTS = ["aluspotlight.com", "www.aluspotlight.com", "127.0.0.1"]
 
@@ -220,6 +220,13 @@ MEDIA_ROOT = BASE_DIR / 'media'
 SUPPORT_EMAIL = "support@aluspotlight.com"
 DEFAULT_FROM_EMAIL = "e.mugisha7@alustudent.com"
 SITE_URL = "https://aluspotlight.com"
+MY_ORDERS_URL = "https://aluspotlight.com/my-orders/"
+MY_BOOKINGS_URL = "https://aluspotlight.com/my-bookings/"
+SUPPORT_URL = "https://aluspotlight.com/support/"
+
+# Sending a whatsapp notification
+WHATSAPP_API_URL = os.environ.get("WHATSAPP_API_URL", "http://127.0.0.1:3000")
+WHATSAPP_API_KEY = os.environ.get("WHATSAPP_API_KEY", "")
 
 
 # Default primary key field type
