@@ -407,10 +407,53 @@
                                         <span><i class="fa-solid fa-xmark text-danger"></i></span>
                                     </div>
                                     <div class="wrapper-main">
-                                        <form action="{% url 'core:product_list' %}" method="get" class="search-section">
-                                            <input type="text" name="q" placeholder="Search products, services, or shops..." style="color: #000;">
+                                        <form action="{% url 'core:global_search' %}" method="get" class="search-section">
+                                            <input 
+                                                type="text" 
+                                                name="q" 
+                                                value="{{ request.GET.q|default:'' }}" 
+                                                placeholder="Search products, services, or shops..." 
+                                                style="color: #000;"
+                                            >
                                             <div class="divider"></div>
-                                            <button type="button" style="color: #000;">All Categories</button>
+
+                                            <!-- Hidden input that actually submits the selected category -->
+                                            <input type="hidden" name="type" id="search-type-input" value="{{ request.GET.type|default:'all' }}">
+
+                                            <div id="allcat">
+                                                <button class="search-btn" type="button" onclick="selectBoxHandler('allcat')">
+                                                    <span class="item-text" id="selected-cat-label">
+                                                        {% if request.GET.type == 'store' %}Stores
+                                                        {% elif request.GET.type == 'product' %}Products
+                                                        {% elif request.GET.type == 'service' %}Services
+                                                        {% else %}All Categories{% endif %}
+                                                    </span>
+                                                    <span>
+                                                        <svg width="10" height="5" viewBox="0 0 10 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                            <rect x="9.18359" y="0.90918" width="5.78538" height="1.28564" transform="rotate(135 9.18359 0.90918)" fill="#8E8E8E"></rect>
+                                                            <rect x="5.08984" y="5" width="5.78538" height="1.28564" transform="rotate(-135 5.08984 5)" fill="#8E8E8E"></rect>
+                                                        </svg>
+                                                    </span>
+                                                </button>
+                                                <div class="slectbox-body" style="display: none;">
+                                                    <div class="clickAway position-fixed" onclick="selectBoxHandler('allcat')"></div>
+                                                    <ul class="country-options">
+                                                        <li class="all-option" onclick="selectSearchCategory('all', 'All Categories')">
+                                                            <span class="option-text item-text">All Categories</span>
+                                                        </li>
+                                                        <li class="all-option" onclick="selectSearchCategory('store', 'Stores')">
+                                                            <span class="option-text item-text">Stores</span>
+                                                        </li>
+                                                        <li class="all-option" onclick="selectSearchCategory('product', 'Products')">
+                                                            <span class="option-text item-text">Products</span>
+                                                        </li>
+                                                        <li class="all-option" onclick="selectSearchCategory('service', 'Services')">
+                                                            <span class="option-text item-text">Services</span>
+                                                        </li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+
                                             <button type="submit" class="shop-btn border-0">Search</button>
                                         </form>
                                     </div>
@@ -827,6 +870,11 @@
     <script src="{% static 'core/js/shopus.js' %}"></script>
     {% block extra_js %}{% endblock %}
     <script>
+        function selectSearchCategory(value, label) {
+            document.getElementById('search-type-input').value = value;
+            document.getElementById('selected-cat-label').textContent = label;
+            selectBoxHandler('allcat'); // closes the dropdown using your existing handler
+        }
         document.addEventListener("DOMContentLoaded", function () {
             if (typeof Swiper !== "undefined" && document.querySelector("#spotlightAdsSwiper")) {
                 new Swiper("#spotlightAdsSwiper", {

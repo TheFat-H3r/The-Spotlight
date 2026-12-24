@@ -299,53 +299,61 @@
         </div>
 
         <div class="weekly-sale-section">
-            <div class="row g-5">
+            <div class="row g-2 g-md-4 align-items-stretch">
 
-                {% for Product in related_products %}
+                {% for product in related_products %}
+                <div class="col-6 col-md-4 col-lg-3">
+                    <div class="product-wrapper spotlight-card h-100 d-flex flex-column justify-content-between" data-aos="fade-up">
 
-                    <div class="col-lg-3 col-md-6">
-                        <div class="product-wrapper" data-aos="fade-up">
-
+                        <div class="product-card-top">
                             <!-- Product image -->
-                            <div class="product-img">
-
-                                {% if product.image %}
-                                    <img src="{{ product.image.url }}"
-                                         alt="{{ product.name }}">
-                                {% else %}
-                                    <img src="{% static 'img/default-product.jpg' %}"
-                                         alt="{{ product.name }}">
-                                {% endif %}
-
+                            <div class="product-img spotlight-card__media overflow-hidden">
+                                <a href="{% url 'core:product_detail' product.slug %}" class="d-block w-100 h-100">
+                                    {% if product.image %}
+                                        <img src="{{ product.image.url }}"
+                                             alt="{{ product.name }}"
+                                             class="spotlight-card__img w-100 h-100 object-fit-cover"
+                                             loading="lazy">
+                                    {% else %}
+                                        <img src="{% static 'img/default-product.jpg' %}"
+                                             alt="{{ product.name }}"
+                                             class="spotlight-card__img w-100 h-100 object-fit-cover"
+                                             loading="lazy">
+                                    {% endif %}
+                                </a>
                             </div>
 
                             <!-- Product information -->
                             <div class="product-info">
-
                                 <div class="product-description">
-
                                     <a href="{% url 'core:product_detail' product.slug %}"
-                                       class="product-details">
-                                        {{ product.name }}
+                                       class="product-details spotlight-card__title d-block text-break lh-sm"
+                                       title="{{ product.name }}">
+                                        {{ product.name|truncatechars:30 }}
                                     </a>
 
-                                    <div class="price">
-                                        <span class="new-price">
+                                    <div class="price d-flex flex-wrap align-items-baseline gap-1 gap-md-2 mt-2">
+                                        <span class="new-price fw-bold">
                                             From {{ product.price }}
                                         </span>
                                     </div>
-
                                 </div>
                             </div>
-
-                            <div class="product-cart-btn">
-                                <a href="{% url 'transactions:add_to_cart' product.id %}" class="product-btn">Add to cart</a>
-                                <a href="{% url 'core:product_detail' product.slug %}" class="product-btn">View Product</a>
-                            </div>
-
                         </div>
-                    </div>
 
+                        <div class="product-cart-btn d-flex flex-column gap-1 gap-md-2">
+                            <a href="{% url 'transactions:add_to_cart' product.id %}"
+                               class="product-btn w-100 d-block text-center">
+                                Add to Cart
+                            </a>
+                            <a href="{% url 'core:product_detail' product.slug %}"
+                               class="product-btn w-100 d-block text-center">
+                                View Product
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
                 {% endfor %}
 
             </div>

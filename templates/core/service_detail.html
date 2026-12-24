@@ -299,55 +299,57 @@
         </div>
 
         <div class="weekly-sale-section">
-            <div class="row g-5">
+            <div class="row g-2 g-md-4 align-items-stretch">
 
                 {% for service in related_services %}
+                <div class="col-6 col-md-4 col-lg-3">
+                    <div class="product-wrapper spotlight-card h-100 d-flex flex-column justify-content-between" data-aos="fade-up">
 
-                    <div class="col-lg-3 col-md-6">
-                        <div class="product-wrapper" data-aos="fade-up">
-
+                        <div class="product-card-top">
                             <!-- Service image -->
-                            <div class="product-img">
-
-                                {% if service.image %}
-                                    <img src="{{ service.image.url }}"
-                                         alt="{{ service.name }}">
-                                {% else %}
-                                    <img src="{% static 'img/default-service.png' %}"
-                                         alt="{{ service.name }}">
-                                {% endif %}
-
+                            <div class="product-img spotlight-card__media overflow-hidden">
+                                <a href="{% url 'core:service_detail' service.store.slug service.slug %}" class="d-block w-100 h-100">
+                                    {% if service.image %}
+                                        <img src="{{ service.image.url }}"
+                                             alt="{{ service.name }}"
+                                             class="spotlight-card__img w-100 h-100 object-fit-cover"
+                                             loading="lazy">
+                                    {% else %}
+                                        <img src="{% static 'img/default-service.png' %}"
+                                             alt="{{ service.name }}"
+                                             class="spotlight-card__img w-100 h-100 object-fit-cover"
+                                             loading="lazy">
+                                    {% endif %}
+                                </a>
                             </div>
 
                             <!-- Service information -->
                             <div class="product-info">
-
                                 <div class="product-description">
-
                                     <a href="{% url 'core:service_detail' service.store.slug service.slug %}"
-                                       class="product-details">
-                                        {{ service.name }}
+                                       class="product-details spotlight-card__title d-block text-break lh-sm"
+                                       title="{{ service.name }}">
+                                        {{ service.name|truncatechars:30 }}
                                     </a>
 
-                                    <div class="price">
-                                        <span class="new-price">
+                                    <div class="price d-flex flex-wrap align-items-baseline gap-1 gap-md-2 mt-2">
+                                        <span class="new-price fw-bold">
                                             From {{ service.starting_price }}
                                         </span>
                                     </div>
-
                                 </div>
                             </div>
-
-                            <div class="product-cart-btn">
-                                <a href="{% url 'core:service_detail' service.store.slug service.slug %}"
-                                   class="product-btn">
-                                    View Service
-                                </a>
-                            </div>
-
                         </div>
-                    </div>
 
+                        <div class="product-cart-btn">
+                            <a href="{% url 'core:service_detail' service.store.slug service.slug %}"
+                               class="product-btn w-100 d-block text-center">
+                                View Service
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
                 {% endfor %}
 
             </div>

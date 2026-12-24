@@ -318,6 +318,43 @@ def terms(request):
 
 
 # --- Catalog: Products, Services & Stores ---
+def global_search(request):
+    query = request.GET.get('q', '').strip()
+    search_type = request.GET.get('type', 'all')
+
+    stores = Store.objects.none()
+    products = Product.objects.none()
+    services = Service.objects.none()
+
+    if query:
+        if search_type in ('all', 'store'):
+            stores = Store.objects.filter(
+                Q(name__icontains=query) | Q(description__icontains=query)
+            )
+
+        if search_type in ('all', 'product'):
+            products = Product.objects.filter(
+                Q(name__icontains=query) | Q(description__icontains=query)
+            )
+
+        if search_type in ('all', 'service'):
+            services = Service.objects.filter(
+                Q(name__icontains=query) | Q(description__icontains=query)
+            )
+
+    total_results = stores.count() + products.count() + services.count()
+
+    context = {
+        'query': query,
+        'search_type': search_type,
+        'stores': stores,
+        'products': products,
+        'services': services,
+        'total_results': total_results,
+    }
+    return render(request, 'core/search_results.html', context)
+
+
 def product_list(request):
     products = (
         Product.objects
