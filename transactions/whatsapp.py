@@ -2,6 +2,7 @@ import logging
 import re
 import threading
 import time
+import random
 
 import requests
 from django.conf import settings
@@ -29,6 +30,9 @@ SUPPORTED_COUNTRY_CODES = (
 def _get_base_url() -> str:
     return getattr(settings, "SITE_URL", "https://aluspotlight.com").rstrip("/")
 
+def human_delay(min_seconds: float = 3.0, max_seconds: float = 7.0) -> None:
+    """Pause for a randomized interval to avoid uniform burst timing."""
+    time.sleep(random.uniform(min_seconds, max_seconds))
 
 def _get_my_orders_url() -> str:
     return getattr(settings, "MY_ORDERS_URL", f"{_get_base_url()}/my-orders/")
@@ -222,8 +226,7 @@ def send_order_whatsapp_with_email_fallback(
         vendor_ok = send_whatsapp_message(vendor_phone, vendor_msg)
 
         # 2. Delay before sending to Customer (reduces burst/ban risk)
-        if delay_seconds > 0:
-            time.sleep(delay_seconds)
+        human_delay(3.5, 8.5)
 
         # 3. Send to Customer
         customer_msg = build_customer_order_whatsapp(customer_name, order, store)
@@ -299,7 +302,6 @@ def send_booking_whatsapp_with_email_fallback(
     booking,
     portal_message: str,
     email_fallback_fn,
-    delay_seconds: float = 3.0,
 ) -> None:
     """
     Sends vendor WhatsApp -> waits `delay_seconds` -> sends customer WhatsApp.
@@ -314,8 +316,7 @@ def send_booking_whatsapp_with_email_fallback(
     vendor_ok = send_whatsapp_message(vendor_phone, vendor_msg)
 
     # 2. Delay before sending to Customer (reduces burst/ban risk)
-    if delay_seconds > 0:
-        time.sleep(delay_seconds)
+    human_delay(3.5, 8.5)
 
     # 3. Send to Customer
     customer_msg = build_customer_booking_whatsapp(customer_name, booking)

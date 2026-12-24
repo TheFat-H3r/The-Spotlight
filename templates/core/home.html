@@ -252,13 +252,13 @@
     <!--------------- products-section--------------->
     <section class="product arrival">
         <div class="container">
-            <div class="section-title">
+            <div class="section-title d-flex align-items-center justify-content-between mb-4">
                 <h5>Products</h5>
-                <a href="{% url 'core:product_list' %}" class="view">View All</a>
+                <a href="{% url 'core:product_list' %}" class="view d-none d-sm-inline-block">View All</a>
             </div>
             <div class="arrival-section">
                 <div class="row g-5">
-                    {% for product in all_products|slice:":5" %}
+                    {% for product in all_products %}
                     <div class="col-6 col-md-4 col-lg-3">
                         <div class="product-wrapper spotlight-card h-100 d-flex flex-column justify-content-between" data-aos="fade-up">
 
@@ -320,11 +320,23 @@
 
                         </div>
                     </div>
-                     {% empty %}
-                        <p class="text-muted">No products are available at the moment.</p>                    
+                    {% empty %}
+                        <div class="col-12">
+                            <p class="text-muted">No products are available at the moment.</p>
+                        </div>
                     {% endfor %}
                 </div>
             </div>
+
+            {% if all_products %}
+            <div class="row mt-5">
+                <div class="col-12 text-center">
+                    <a href="{% url 'core:product_list' %}" class="view btn btn-outline-dark px-4 py-2 rounded-pill fw-semibold">
+                        View All Products <i class="fa-solid fa-arrow-right ms-2 small"></i>
+                    </a>
+                </div>
+            </div>
+            {% endif %}
         </div>
     </section>
     <!--------------- products-section-end--------------->
@@ -332,7 +344,7 @@
     <!--------------- flash-section--------------->
     <section class="product flash-sale">
         <div class="container">
-            <div class="section-title">
+            <div class="section-title d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
                 <h5>Flash Sale</h5>
                 <div class="countdown-section"
                     id="home-flash-countdown"
@@ -354,7 +366,7 @@
                         <span class="text">Seconds</span>
                     </div>
                 </div>
-                <a href="{% url 'core:flash_sale' %}" class="view">View All</a>
+                <a href="{% url 'core:flash_sale' %}" class="view d-none d-sm-inline-block">View All</a>
             </div>
 
             <div class="flash-sale-section">
@@ -463,15 +475,27 @@
                         </div>
                     </div>
                     {% empty %}
-                        <p class="text-muted">No active flash sale deals right now. Check back soon!</p>
+                        <div class="col-12">
+                            <p class="text-muted">No active flash sale deals right now. Check back soon!</p>
+                        </div>
                     {% endfor %}
                 </div>
             </div>
+
+            {% if flash_sales %}
+            <div class="row mt-5">
+                <div class="col-12 text-center">
+                    <a href="{% url 'core:flash_sale' %}" class="view btn btn-outline-dark px-4 py-2 rounded-pill fw-semibold">
+                        View All Flash Sales <i class="fa-solid fa-arrow-right ms-2 small"></i>
+                    </a>
+                </div>
+            </div>
+            {% endif %}
         </div>
     </section>
     <!--------------- flash-section-end--------------->
 
-        <!--------------- style-section --------------->
+    <!--------------- style-section --------------->
     <section class="product fashion-style">
         <div class="container">
             <div class="style-section">
@@ -546,9 +570,9 @@
     <!--------------- service-section--------------->
     <section class="product top-selling">
         <div class="container">
-            <div class="section-title">
+            <div class="section-title d-flex align-items-center justify-content-between mb-4">
                 <h5>Services</h5>
-                <a href="{% url 'core:service_list' %}" class="view">View All</a>
+                <a href="{% url 'core:service_list' %}" class="view d-none d-sm-inline-block">View All</a>
             </div>
             <div class="arrival-section">
                 <div class="row g-5">
@@ -618,10 +642,22 @@
                         </div>
                     </div>
                     {% empty %}
-                        <p class="text-muted">No service are available at the moment.</p>                    
+                        <div class="col-12">
+                            <p class="text-muted">No service are available at the moment.</p>
+                        </div>
                     {% endfor %}
                 </div>
             </div>
+
+            {% if all_services %}
+            <div class="row mt-5">
+                <div class="col-12 text-center">
+                    <a href="{% url 'core:service_list' %}" class="view btn btn-outline-dark px-4 py-2 rounded-pill fw-semibold">
+                        View All Services <i class="fa-solid fa-arrow-right ms-2 small"></i>
+                    </a>
+                </div>
+            </div>
+            {% endif %}
         </div>
     </section>
     <!--------------- service-section-end--------------->
@@ -630,9 +666,9 @@
     <section class="product best-seller">
         <div class="container">
             <div class="best-selling-section">
-                <div class="section-title">
+                <div class="section-title d-flex align-items-center justify-content-between mb-4">
                     <h5>Best Sellers</h5>
-                    <a href="{% url 'core:store_list' %}" class="view">View All</a>
+                    <a href="{% url 'core:store_list' %}" class="view d-none d-sm-inline-block">View All</a>
                 </div>
 
                 {% if best_sellers %}
@@ -662,6 +698,14 @@
                             </a>
                         {% endfor %}
                     </div>
+
+                    <div class="row mt-5">
+                        <div class="col-12 text-center">
+                            <a href="{% url 'core:store_list' %}" class="view btn btn-outline-dark px-4 py-2 rounded-pill fw-semibold">
+                                View All Stores <i class="fa-solid fa-arrow-right ms-2 small"></i>
+                            </a>
+                        </div>
+                    </div>
                 {% else %}
                     <p class="text-muted text-center py-4">No stores are available at the moment.</p>
                 {% endif %}
@@ -674,9 +718,9 @@
     <a name="one-time-deals"></a>
     <section class="product weekly-sale">
         <div class="container">
-            <div class="section-title">
+            <div class="section-title d-flex align-items-center justify-content-between mb-4">
                 <h5>One Time Deals</h5>
-                <a href="{% url 'core:one_time_deals' %}" class="view">View All</a>
+                <a href="{% url 'core:one_time_deals' %}" class="view d-none d-sm-inline-block">View All</a>
             </div>
             <div class="weekly-sale-section">
                 <div class="row g-5">
@@ -739,10 +783,22 @@
                         </div>
                     </div>
                     {% empty %}
-                        <p class="text-muted">No product are available at the moment.</p>                    
+                        <div class="col-12">
+                            <p class="text-muted">No product are available at the moment.</p>
+                        </div>
                     {% endfor %}
                 </div>
             </div>
+
+            {% if one_time_deals %}
+            <div class="row mt-5 mb-5">
+                <div class="col-12 text-center">
+                    <a href="{% url 'core:one_time_deals' %}" class="view btn btn-outline-dark px-4 py-2 rounded-pill fw-semibold">
+                        View All Deals <i class="fa-solid fa-arrow-right ms-2 small"></i>
+                    </a>
+                </div>
+            </div>
+            {% endif %}
 
             <div class="style-section">
                 <div class="row gy-4 gx-5 gy-lg-0">

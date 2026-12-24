@@ -90,7 +90,7 @@ def home(request):
     
     products = (
         Product.objects.filter(is_available=True)
-        .filter(is_flash_sale=False, is_one_time_deal=False)
+        #.filter(is_flash_sale=False, is_one_time_deal=False)
         .select_related("store", "store__business_type", "category")
         .order_by("-is_featured", "-created_at")[:8]
     )
