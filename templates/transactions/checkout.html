@@ -123,6 +123,11 @@
             <div class="form-text paragraph mt-2">
               Payment is settled directly with the vendor upon confirmation, pickup, or delivery.
             </div>
+            <div class="alert alert-danger mt-2 mb-0 d-none" id="payment_method_error" role="alert">
+              <i class="fa-solid fa-triangle-exclamation me-2 d-none"></i>
+              <strong>Cash Payment Only:</strong>
+              Payment is currently accepted in cash only, either upon pickup or delivery.
+          </div>
           </div>
         </section>
       </div>
@@ -160,7 +165,7 @@
               <span class="paragraph fs-4 fw-bold mb-0">MUR {{ cart.subtotal }}</span>
             </div>
 
-            <button type="submit" class="btn shop-btn w-100 fw-bold py-3 fs-4">
+            <button type="submit" id="id_submit" class="btn shop-btn w-100 fw-bold py-3 fs-4">
               <i class="fa-solid fa-circle-check me-1" aria-hidden="true"></i>Confirm & Place Order
             </button>
             <a href="{% url 'transactions:cart_detail' %}"
@@ -182,6 +187,7 @@
     const pickupFields = document.getElementById("pickup-fields");
     const deliveryFields = document.getElementById("delivery-fields");
     const deliveryInput = document.getElementById("id_delivery_address");
+    
 
     function toggleFulfilmentFields() {
       const isDelivery = fulfilmentSelect.value === "delivery";
@@ -192,6 +198,18 @@
 
     fulfilmentSelect.addEventListener("change", toggleFulfilmentFields);
     toggleFulfilmentFields();
+
+    const paymentMethod = document.getElementById('id_payment_method');
+    const paymentError = document.getElementById('payment_method_error');
+    const submitButton = document.getElementById('id_submit');
+
+    paymentMethod.addEventListener('change', function () {
+        const isNotCash = this.value !== 'cash';
+
+        paymentError.classList.toggle('d-none', !isNotCash);
+        submitButton.disabled = isNotCash;
+    });
+    
   });
 </script>
 {% endblock %}
