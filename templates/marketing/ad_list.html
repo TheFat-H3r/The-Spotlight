@@ -1,0 +1,194 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    .ad-media-box {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+        background-color: #f3f4f6;
+        border-radius: 8px;
+    }
+    .ad-media-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        display: block;
+    }
+    .ad-detail-hero {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        max-height: 480px;
+        overflow: hidden;
+        background-color: #f3f4f6;
+        border-radius: 12px;
+    }
+    .ad-detail-hero img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        display: block;
+    }
+</style>
+
+<section class="product fashion-style py-5">
+    <div class="container">
+        <div class="section-title offcanvas-body d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+            <h5 class="mb-0">All Advertisements</h5>
+
+            <!-- Search & Filter using existing header-search-btn classes -->
+            <form id="adFilterForm" method="get" action="{% url 'marketing:advertisement-list' %}">
+                <input type="hidden" name="type" id="adTypeInput" value="{{ selected_type }}">
+
+                <div class="header-search-btn">
+                    <input class="header-input"
+                           type="text"
+                           name="q"
+                           value="{{ search_query }}"
+                           placeholder="Search advertisements.....">
+                    <div class="divider"></div>
+                    <div id="adcat">
+                        <button class="search-btn" type="button" onclick="selectBoxHandler('adcat')">
+                            <span class="item-text" id="adcatLabel">{{ selected_type_label }}</span>
+                            <span>
+                                <svg width="10" height="5" viewBox="0 0 10 5" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <rect x="9.18359" y="0.90918" width="5.78538" height="1.28564" transform="rotate(135 9.18359 0.90918)" fill="#8E8E8E"></rect>
+                                    <rect x="5.08984" y="5" width="5.78538" height="1.28564" transform="rotate(-135 5.08984 5)" fill="#8E8E8E"></rect>
+                                </svg>
+                            </span>
+                        </button>
+                        <div class="slectbox-body" style="display: none;">
+                            <div class="clickAway position-fixed" onclick="selectBoxHandler('adcat')"></div>
+                            <ul class="country-options">
+                                <li class="all-option" onclick="selectAdType('', 'All Types')">
+                                    <span class="option-text item-text">All Types</span>
+                                </li>
+                                {% for value, label in ad_types %}
+                                    <li class="all-option" onclick="selectAdType('{{ value }}', '{{ label|escapejs }}')">
+                                        <span class="option-text item-text">{{ label }}</span>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                    <button type="submit" class="shop-btn border-0"><span>Search</span></button>
+                </div>
+            </form>
+        </div>
+
+        <div class="style-section">
+            <div class="row g-4">
+                {% for ad in advertisements %}
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="ad-card-wrapper h-100 d-flex flex-column justify-content-between" data-aos="fade-up">
+                            <div>
+                                <!-- Responsive Auto-Fill Image -->
+                                <a href="{% url 'marketing:advertisement-detail' ad.slug %}" class="d-block ad-media-box">
+                                    <img
+                                        src="{% if ad.banner_image %}{{ ad.banner_image.url }}{% else %}{% static 'core/images/default-ad.webp' %}{% endif %}"
+                                        alt="{{ ad.title }}"
+                                        loading="lazy"
+                                    >
+                                </a>
+
+                                <!-- Content -->
+                                <div class="ad-card-content">
+                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                                        <span class="badge bg-dark text-white text-uppercase">
+                                            {{ ad.get_ad_type_display }}
+                                        </span>
+                                        <small class="text-muted text-truncate">
+                                            {{ ad.store.name }}
+                                        </small>
+                                    </div>
+
+                                    <h4 class="ad-card-title">
+                                        <a href="{% url 'marketing:advertisement-detail' ad.slug %}" class="text-reset text-decoration-none">
+                                            {{ ad.title }}
+                                        </a>
+                                    </h4>
+
+                                    {% if ad.description %}
+                                        <p class="text-muted small mb-3">
+                                            {{ ad.description|truncatechars:120 }}
+                                        </p>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="ad-card-content pt-0 d-flex flex-wrap gap-2">
+                                <a href="{% url 'marketing:advertisement-detail' ad.slug %}" class="shop-btn">
+                                    View Details
+                                    <span>
+                                        <i class="fa-solid fa-arrow-right"></i>
+                                    </span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="col-12">
+                        <div class="text-center py-5">
+                            <p class="text-muted mb-3">No active advertisements found.</p>
+                            {% if selected_type or search_query %}
+                                <a href="{% url 'marketing:advertisement-list' %}" class="btn btn-outline-dark rounded-pill px-4">
+                                    Show All Advertisements
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+            <nav class="mt-5" aria-label="Advertisements pagination">
+                <ul class="pagination justify-content-center flex-wrap gap-1">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="?page={{ page_obj.previous_page_number }}{% if selected_type %}&type={{ selected_type }}{% endif %}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}">
+                                Previous
+                            </a>
+                        </li>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                            <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link"
+                                   href="?page={{ num }}{% if selected_type %}&type={{ selected_type }}{% endif %}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}">
+                                    {{ num }}
+                                </a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="?page={{ page_obj.next_page_number }}{% if selected_type %}&type={{ selected_type }}{% endif %}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}">
+                                Next
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    </div>
+</section>
+
+<script>
+    function selectAdType(value, label) {
+        document.getElementById('adTypeInput').value = value;
+        document.getElementById('adcatLabel').textContent = label;
+        selectBoxHandler('adcat');
+    }
+</script>
+{% endblock %}

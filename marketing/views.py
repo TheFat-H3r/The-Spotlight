@@ -1,5 +1,8 @@
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
+from django.db.models import F, Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from stores.models import Store
 from .models import Advertisement, Announcement
 
@@ -9,92 +12,86 @@ from .models import Advertisement, Announcement
 # ==========================================
 
 def advertisement_list(request):
+    now = timezone.now()
+    ad_type = request.GET.get('type', '').strip().lower()
+    query = request.GET.get('q', '').strip()
 
-  ads = Advertisement.objects.filter(status=Advertisement.Status.ACTIVE).order_by('-created_at')
-  context = {'ads': ads}
-  return render(request, 'marketing/ad_list.html', context)
+    ads = (
+        Advertisement.objects.filter(
+            status=Advertisement.Status.ACTIVE,
+            is_active=True,
+            start_date__lte=now,
+            end_date__gte=now,
+        )
+        .select_related('store')
+        .prefetch_related('placements')
+        .order_by('-created_at')
+    )
+
+    type_labels = dict(Advertisement.AdType.choices)
+    if ad_type in type_labels:
+        ads = ads.filter(ad_type=ad_type)
+        selected_type_label = type_labels[ad_type]
+    else:
+        ad_type = ''
+        selected_type_label = 'All Types'
+
+    if query:
+        ads = ads.filter(
+            Q(title__icontains=query)
+            | Q(description__icontains=query)
+            | Q(store__name__icontains=query)
+        )
+
+    paginator = Paginator(ads, 12)
+    page_obj = paginator.get_page(request.GET.get('page'))
+
+    context = {
+        'advertisements': page_obj,
+        'page_obj': page_obj,
+        'ad_types': Advertisement.AdType.choices,
+        'selected_type': ad_type,
+        'selected_type_label': selected_type_label,
+        'search_query': query,
+    }
+    return render(request, 'marketing/ad_list.html', context)
 
 
 def advertisement_detail(request, slug):
-  ad = get_object_or_404(Advertisement, slug=slug)
-  
-  # Increment impressions view counter
-  ad.impressions_count += 1
-  ad.save(update_fields=['impressions_count'])
-
-  context = {'ad': ad}
-  return render(request, 'marketing/ad_detail.html', context)
-
-
-@login_required
-def advertisement_create(request):
-  # Get stores owned by the user so they can optionally link the ad to their store
-  user_stores = Store.objects.filter(vendor__user=request.user)
-
-  if request.method == 'POST':
-    title = request.POST.get('title')
-    description = request.POST.get('description')
-    target_url = request.POST.get('target_url')
-    start_date = request.POST.get('start_date')
-    end_date = request.POST.get('end_date')
-    budget = request.POST.get('budget', 0.00)
-    store_id = request.POST.get('store_id')  # Optional store selection
-    banner_image = request.FILES.get('banner_image')
-
-    store = user_stores.filter(id=store_id).first() if store_id else None
-
-    Advertisement.objects.create(
-        user=request.user,
-        store=store,
-        title=title,
-        description=description,
-        target_url=target_url,
-        start_date=start_date,
-        end_date=end_date,
-        budget=budget,
-        banner_image=banner_image,
-        status=Advertisement.Status.PENDING # Default to pending approval
+    now = timezone.now()
+    ad = get_object_or_404(
+        Advertisement.objects.select_related('store').prefetch_related('placements'),
+        slug=slug,
+        status=Advertisement.Status.ACTIVE,
+        is_active=True,
     )
-    return redirect('advertisement-list')
 
-  context = {'user_stores': user_stores}
-  return render(request, 'marketing/ad_form.html', context)
+    # Track impression atomically
+    Advertisement.objects.filter(pk=ad.pk).update(
+        impressions_count=F('impressions_count') + 1
+    )
 
+    related_ads = (
+        Advertisement.objects.filter(
+            status=Advertisement.Status.ACTIVE,
+            is_active=True,
+            start_date__lte=now,
+            end_date__gte=now,
+            ad_type=ad.ad_type,
+        )
+        .exclude(pk=ad.pk)
+        .select_related('store')
+        .order_by('-created_at')[:4]
+    )
 
-@login_required
-def advertisement_update(request, slug):
-  ad = get_object_or_404(Advertisement, slug=slug, user=request.user)
-  user_stores = Store.objects.filter(vendor__user=request.user)
-
-  if request.method == 'POST':
-    ad.title = request.POST.get('title', ad.title)
-    ad.description = request.POST.get('description', ad.description)
-    ad.target_url = request.POST.get('target_url', ad.target_url)
-    
-    store_id = request.POST.get('store_id')
-    ad.store = user_stores.filter(id=store_id).first() if store_id else None
-
-    if 'banner_image' in request.FILES:
-      ad.banner_image = request.FILES['banner_image']
-
-    ad.save()
-    return redirect('advertisement-detail', slug=ad.slug)
-
-  context = {'ad': ad, 'user_stores': user_stores}
-  return render(request, 'marketing/ad_form.html', context)
-
-
-@login_required
-def advertisement_delete(request, slug):
-  ad = get_object_or_404(Advertisement, slug=slug, user=request.user)
-  if request.method == 'POST':
-    ad.delete()
-    return redirect('advertisement-list')
-
-  context = {'ad': ad}
-  return render(request, 'marketing/ad_confirm_delete.html', context)
-
-
+    context = {
+        'ad': ad,
+        'related_ads': related_ads,
+        'is_live': ad.start_date <= now <= ad.end_date,
+    }
+    return render(request, 'marketing/ad_detail.html', context)
+  
+  
 # ==========================================
 # 2. ANNOUNCEMENT VIEWS
 # ==========================================
