@@ -1,7 +1,10 @@
 
+from django.utils import timezone
+
 from marketing.models import AdPlacement, Advertisement
 from stores.models import BusinessType
 from transactions.models import Cart
+from marketing.models import Announcement
 
 
 def navbar_context(request):
@@ -26,6 +29,11 @@ def navbar_context(request):
             .order_by('-priority', '-advertisement__created_at')
             .first()
     )
+    
+    navbar_announcements = Announcement.objects.filter(
+        is_active=True,
+        end_date__gte=timezone.now()
+    )
 
     if request.user.is_authenticated:
         cart = Cart.objects.filter(customer=request.user).first()
@@ -41,4 +49,5 @@ def navbar_context(request):
         'navbar_cart_subtotal': cart_subtotal,
         'navbar_cart_count': cart_count,
         'trendy_ad': trendy_ad,
+        'navbar_announcements': navbar_announcements,
     }
